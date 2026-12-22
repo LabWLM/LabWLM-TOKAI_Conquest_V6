@@ -1,4 +1,23 @@
-# 収録マップ / Included Maps
+# ver261220 のマップ配置データ
+
+[配置ファイル一覧](layouts/) · [SHA-256](layouts/SHA256.txt)
+
+Portal の公式エクスポートから取り出した8面の配置データです。下表は ver261220 の登録順です。Portal で対応するマップを選び、各行の .spatial.json を読み込んでください。個別に保存する場合は GitHub の「Download raw file」を使用します。
+
+| 順番 | マップID | Portal投入用 |
+| ---: | --- | --- |
+| 1 | MP_Capstone | [Lab_MP_Capstone_1.5.spatial.json](layouts/Lab_MP_Capstone_1.5.spatial.json) |
+| 2 | MP_Paradise | [Lab_MP_Paradise_1.2.spatial.json](layouts/Lab_MP_Paradise_1.2.spatial.json) |
+| 3 | MP_Plaza | [Lab_MP_Plaza_1.0.spatial.json](layouts/Lab_MP_Plaza_1.0.spatial.json) |
+| 4 | MP_Aftermath | [Lab_MP_Aftermath_1.3.spatial.json](layouts/Lab_MP_Aftermath_1.3.spatial.json) |
+| 5 | MP_Abbasid | [Lab_MP_Abbasid_2.2.3.spatial.json](layouts/Lab_MP_Abbasid_2.2.3.spatial.json) |
+| 6 | MP_Eastwood | [Lab_mp_eastwood_1.2.spatial.json](layouts/Lab_mp_eastwood_1.2.spatial.json) |
+| 7 | MP_Battery | [Lab_MP_Iberian_1.2.spatial.json](layouts/Lab_MP_Iberian_1.2.spatial.json) |
+| 8 | MP_Aftermath_Portal | [Lab_MP_Metro_1.0.spatial.json](layouts/Lab_MP_Metro_1.0.spatial.json) |
+
+ver261220 と Request35 は同じ8ファイルを使用し、登録順が異なります。Godot 編集用の .tscn、ゲーム本体の地形や建物、サーバー設定は含みません。
+
+## 旧版の資料
 
 TOKAI Conquest 2.4.0と2.5.0の手動Release ZIPには、同一内容の7組のMAPファイルが収録されています。各組は、Portalアップロード用の `.spatial.json` とGodot編集用の `.tscn` です。
 

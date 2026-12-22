@@ -23,8 +23,10 @@ Battlefield 6 の Portal でエクスペリエンスコード `19xfn` を検索�
 
 - [script.ts](src/script.ts) — ゲームルール
 - [strings.json](src/strings.json) — 同じ版の表示文字列
+- [8マップの配置データと登録順](maps/README.md) — Portal 用 .spatial.json
+- [スクリプト・文字列・8マップをまとめてダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/archive/refs/heads/main.zip)
 
-この2ファイルは公式エクスポートに含まれる原本です。8マップの配置データとサーバー設定は含まれないため、この2ファイルだけでは公開環境を再現できません。
+上記のファイルは公式エクスポートに含まれる原本です。公開時のリリースZIPはソースのみです。サーバー設定は別途必要です。
 
 ## 主な仕様
 
@@ -48,11 +50,11 @@ Battlefield 6 の Portal でエクスペリエンスコード `19xfn` を検索�
 
 [旧安定版 v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0) と [プレリリース v2.5.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.5.0) の配布物には旧7マップが含まれます。各版のスクリプトとマップは同じ配布物の組み合わせで使用してください。
 
-[旧版のマップ資料](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/main/maps) · [過去の配布ソース履歴](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) · [ver261220 の元ソース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/e895e979cce158da910dbe79c8cc349dfd8f983f)
+[マップ資料](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/main/maps) · [過去の配布ソース履歴](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) · [ver261220 の元ソース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/e895e979cce158da910dbe79c8cc349dfd8f983f)
 
 ## English summary
 
-**ver261220** is the current stable release. Search for `19xfn` in Battlefield 6 Portal to play. The download contains the original TypeScript rules and matching strings. Recreating the hosted experience also requires the eight map layouts and server settings, which are outside this package.
+**ver261220** is the current stable release. Search for `19xfn` in Battlefield 6 Portal to play. The download contains the original TypeScript rules and matching strings. The [eight map layouts](maps/README.md) are available on main. The original release ZIP omits maps. Configure server settings separately.
 
 Squad leaders can spend 1,500 points on smoke (8 seconds) or 5,000 on artillery (12 seconds to first impact). Artillery can hit friendlies. Full teams can prevent shuffling and manual transfers. Late joiners may change teams on first deployment.
 
