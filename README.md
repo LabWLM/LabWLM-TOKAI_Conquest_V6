@@ -8,7 +8,7 @@ Battlefield 6 Portal の **TOKAI_Server_JPN CustomConquest ver261220**（コー�
 
 | 目的 | ブランチ | 内容 |
 | --- | --- | --- |
-| 通常プレイ・正式版の参照 | [main](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/main) | ver261220 · Portal コード `19xfn` |
+| 通常プレイ・正式版の参照 | [最新正式版](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) | ver261220 · Portal コード `19xfn` |
 | 開発・実機検証 | [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | 日本語の分割開発環境。満員時のシャッフルを検証中 |
 | 公開時の原本と比較 | [公開保存版/ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E5%85%AC%E9%96%8B%E4%BF%9D%E5%AD%98%E7%89%88/ver261220) | 公開時点のスクリプトと表示文字列 |
 | 旧リリースの比較 | [source-history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) | 過去の配布物から復元した履歴 |
@@ -24,7 +24,7 @@ Battlefield 6 の Portal でエクスペリエンスコード `19xfn` を検索�
 - [script.ts](src/script.ts) — ゲームルール
 - [strings.json](src/strings.json) — 同じ版の表示文字列
 - [8マップの配置データと登録順](maps/README.md) — Portal 用 .spatial.json
-- [スクリプト・文字列・8マップをまとめてダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/archive/refs/heads/main.zip)
+- [スクリプト・文字列・8マップをまとめてダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/archive/refs/heads/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88.zip)
 
 上記のファイルは公式エクスポートに含まれる原本です。公開時のリリースZIPはソースのみです。サーバー設定は別途必要です。
 
@@ -50,11 +50,11 @@ Battlefield 6 の Portal でエクスペリエンスコード `19xfn` を検索�
 
 [旧安定版 v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0) と [プレリリース v2.5.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.5.0) の配布物には旧7マップが含まれます。各版のスクリプトとマップは同じ配布物の組み合わせで使用してください。
 
-[マップ資料](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/main/maps) · [過去の配布ソース履歴](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) · [ver261220 の元ソース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/e895e979cce158da910dbe79c8cc349dfd8f983f)
+[マップ資料](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88/maps) · [過去の配布ソース履歴](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) · [ver261220 の元ソース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/e895e979cce158da910dbe79c8cc349dfd8f983f)
 
 ## English summary
 
-**ver261220** is the current stable release. Search for `19xfn` in Battlefield 6 Portal to play. The download contains the original TypeScript rules and matching strings. The [eight map layouts](maps/README.md) are available on main. The original release ZIP omits maps. Configure server settings separately.
+**ver261220** is the current stable release. Search for `19xfn` in Battlefield 6 Portal to play. The download contains the original TypeScript rules and matching strings. The [eight map layouts](maps/README.md) are available on the default branch (最新正式版). The original release ZIP omits maps. Configure server settings separately.
 
 Squad leaders can spend 1,500 points on smoke (8 seconds) or 5,000 on artillery (12 seconds to first impact). Artillery can hit friendlies. Full teams can prevent shuffling and manual transfers. Late joiners may change teams on first deployment.
 
