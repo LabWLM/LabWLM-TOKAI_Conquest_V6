@@ -4,7 +4,7 @@ const fs = require('node:fs');
 
 // Resolve against the combined program. A local variable with the same name
 // as a global must never create a dependency.
-module.exports = function dependencies(ts, program, file, ranges, log, profile, origins) {
+module.exports = function dependencies(ts, program, file, ranges, log, profile, origins, strings) {
   const source = program.getSourceFile(file);
   const checker = program.getTypeChecker();
   const line = node => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
@@ -172,7 +172,7 @@ module.exports = function dependencies(ts, program, file, ranges, log, profile, 
     return '  '+JSON.stringify(caller)+' -> '+JSON.stringify(owner)+';';
   }), '}'];
   fs.writeFileSync(dir+'graph.dot',graph.join('\n')+'\n');
-  require('./reports.cjs')(ts,checker,source,ranges,profile,byPair,cycles,writes,origins,log);
+  require('./reports.cjs')(ts,checker,source,ranges,profile,byPair,cycles,writes,origins,log,strings);
   log('Generated 03_開発資料/'+botFolder(profile)+'/ (variables, parameters, dependencies)');
   const allowed = new Set();
   for (const row of fs.readFileSync(profile==='custom'?'05_許可する依存関係/カスタムBOT_依存許可一覧.txt':'05_許可する依存関係/標準BOT_依存許可一覧.txt','utf8').split(/\r?\n/)) {

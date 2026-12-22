@@ -33,7 +33,7 @@ function assemble(dir,{profile,logs,log}) {
   const {script,locations,origins,slots} = require('./profile.cjs')(order,profile);
   fs.writeFileSync(logs+'/lines.csv','first,last,file\n'+locations.map(row=>row.join(',')).join('\n')+'\n');
   const bytes = {'script.ts':Buffer.from(script),'strings.json':fs.readFileSync('02_ソースコード/strings.json')};
-  JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes['strings.json']));
+  const strings=require('./strings.cjs').parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes['strings.json']));
   log('Request35 '+profile+' / '+locations.length+' parts / '+slots+' hooks');
   const release = {
     standard:'30e829f866fc04724a4812ca68f859f2a39c1003f482917e26e49b036d68e3b5',
@@ -49,10 +49,10 @@ function assemble(dir,{profile,logs,log}) {
     }
     fs.writeFileSync(path.join(dir,file),data);
   }
-  return {bytes,locations,origins};
+  return {bytes,locations,origins,strings};
 }
 
-function typecheck(dir, locations, origins, {profile,logs,log}){
+function typecheck(dir, locations, origins, strings, {profile,logs,log}){
   const sdk = path.resolve(process.env.PORTAL_SDK || path.join(require('node:os').homedir(),'Desktop','PortalSDK 2.1.3'));
   assert(fs.existsSync(path.join(sdk,'tsconfig.json')),'Set PORTAL_SDK to the Portal SDK directory. Tried '+sdk);
   process.env.TYPESCRIPT_PATH = path.join(root,'93_同梱ライブラリ','typescript');
@@ -71,7 +71,7 @@ function typecheck(dir, locations, origins, {profile,logs,log}){
     .map(n=>n.getText().split('{')[0].replace(/\s+/g,' ').trim()).sort();
   const exports = api(read(path.join(dir,'script.ts')));
   assert.deepEqual(exports,api(read('90_比較用原本/script.ts')),'Portal event signatures changed');
-  require('./dependencies.cjs')(ts,program,path.join(dir,'script.ts'),locations,log,profile,origins);
+  require('./dependencies.cjs')(ts,program,path.join(dir,'script.ts'),locations,log,profile,origins,strings);
   log('PASS TypeScript '+ts.version+' strict, '+exports.length+' exports; SDK '+path.basename(sdk));
 }
 
@@ -79,8 +79,8 @@ function build(dir,ctx){
   const {profile,log,folder} = ctx;
   assert(['build','verify','check','docs'].includes(mode),'Use build, verify, docs or check');
   assert(Number(process.versions.node.split('.')[0])>=24,'Node.js 24 LTS required');
-  const {bytes,locations,origins} = assemble(dir,ctx);
-  typecheck(dir,locations,origins,ctx);
+  const {bytes,locations,origins,strings} = assemble(dir,ctx);
+  typecheck(dir,locations,origins,strings,ctx);
   if (mode==='check' || mode==='docs') return log('PASS checks only. No 01_Portalアップロード用 update.');
   fs.cpSync('91_自動テスト',dir,{recursive:true});
   require('./regression.cjs')(dir,log,hash(bytes['script.ts']),profile);

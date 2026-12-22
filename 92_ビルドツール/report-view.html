@@ -20,7 +20,7 @@ code{font:13px/1.6 Consolas,monospace}a{color:#006795}td div{max-height:145px;ov
 p{margin:8px 3vw;color:#536a78;font-size:13px}
 </style>
 <header><h1>TOKAI CONQUEST　/　Request35　·　%%PROFILE%%</h1>
-<nav><button>変数台帳</button><button>引数仕様書</button><button>依存関係図</button></nav></header>
+<nav><button>変数台帳</button><button>引数仕様書</button><button>依存関係図</button><button>表示文字列</button></nav></header>
 <section><input id="query" type="search" aria-label="絞り込み" placeholder="名前・型・ファイル名で絞り込み">
 <select id="file" aria-label="対象ファイル"></select><span id="count"></span></section>
 <main><div id="graph" hidden></div><table><thead></thead><tbody></tbody></table></main>
@@ -37,7 +37,7 @@ function show(){
  el('#count').textContent=match.length+' / '+rows.length+' 件';
  el('thead').innerHTML='<tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>';
  el('tbody').innerHTML=match.map(r=>'<tr>'+r.map(c=>'<td><div>'+c+'</div></td>').join('')+'</tr>').join('');
- el('#hint').textContent=['定義元で絞り込み。書込には追跡できた別名経由の更新を含みます。','引数は宣言順。呼出元は静的に解決できた箇所です。','ファイルを選ぶと、利用元 → 選択中のファイル → 依存先を表示します。! は書き込みです。'][tab];
+ el('#hint').textContent=['定義元で絞り込み。書込には追跡できた別名経由の更新を含みます。','引数は宣言順。呼出元は静的に解決できた箇所です。','ファイルを選ぶと、利用元 → 選択中のファイル → 依存先を表示します。! は書き込みです。','使用箇所やキー、表示内容、未使用候補などで検索できます。'][tab];
  graph.hidden=tab!==2||!file;
  if(!graph.hidden){
    graph.replaceChildren();
