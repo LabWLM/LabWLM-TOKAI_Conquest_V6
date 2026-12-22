@@ -21,7 +21,7 @@ module.exports = function regression(dir,log,sha,profile){
     const r = spawnSync(process.execPath,['--no-warnings',test+'.cjs',...args],{
       cwd,encoding:'utf8',timeout:300000,windowsHide:true,env:{...process.env,EXTENDED:'1'}
     });
-    const file = '04_検査ログ/'+botFolder(profile)+'/'+path.basename(test)+'.txt';
+    const file = '04_検査結果/'+botFolder(profile)+'/'+path.basename(test)+'.txt';
     fs.writeFileSync(file,(r.stdout||'')+(r.stderr||''));
     if(r.error) throw r.error;
     assert.equal(r.status,0,test+' failed; see '+file);
@@ -60,7 +60,7 @@ module.exports = function regression(dir,log,sha,profile){
   const audit = path.join(dir,'audit');
   run('soak-boundary',audit,['check','2700','10','10']);
   const result = path.join(audit,'request28-fix-2700x10.json');
-  fs.copyFileSync(result,'04_検査ログ/'+botFolder(profile)+'/soak.json');
+  fs.copyFileSync(result,'04_検査結果/'+botFolder(profile)+'/soak.json');
   const data = JSON.parse(fs.readFileSync(result,'utf8'));
   assert.equal(data.hash,sha);
   assert.equal(data.rate,10);

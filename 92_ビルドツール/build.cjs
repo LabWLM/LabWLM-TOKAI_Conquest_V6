@@ -13,7 +13,7 @@ const baseline = {
 const mode = process.argv[2] || 'build';
 const profile = process.argv[3] || 'standard';
 assert(['standard','custom'].includes(profile),'Expected standard or custom');
-const logs = '04_検査ログ/'+botFolder(profile);
+const logs = '04_検査結果/'+botFolder(profile);
 const latest = logs+(mode==='docs'?'/docs.txt':'/latest.txt');
 const log = message => {
   console.log(message);
@@ -23,11 +23,11 @@ const read = file => fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'');
 const json = file => JSON.parse(read(file));
 
 function assemble(dir) {
-  const order = json('結合順序.json');
-  assert.equal(hash(JSON.stringify(order)),'87d40cfc9d5dfa3a3d7395f9f3d8611223b5162d186602dfcc7725774a6b2540','Review initialization order before changing 結合順序.json');
+  const order = json('結合するtsファイル一覧.json');
+  assert.equal(hash(JSON.stringify(order)),'87d40cfc9d5dfa3a3d7395f9f3d8611223b5162d186602dfcc7725774a6b2540','Review initialization order before changing 結合するtsファイル一覧.json');
   const {script,locations,origins,slots} = require('./profile.cjs')(order,profile);
   fs.writeFileSync(logs+'/lines.csv','first,last,file\n'+locations.map(row=>row.join(',')).join('\n')+'\n');
-  const bytes = {'script.ts':Buffer.from(script),'strings.json':fs.readFileSync('02_編集用ソース/strings.json')};
+  const bytes = {'script.ts':Buffer.from(script),'strings.json':fs.readFileSync('02_ソースコード/strings.json')};
   JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes['strings.json']));
   log('Request35 '+profile+' / '+locations.length+' parts / '+slots+' hooks');
   const release = {
@@ -75,13 +75,13 @@ function build(dir){
   assert(Number(process.versions.node.split('.')[0])>=24,'Node.js 24 LTS required');
   const {bytes,locations,origins} = assemble(dir);
   typecheck(dir,locations,origins);
-  if (mode==='check' || mode==='docs') return log('PASS checks only. No 01_Portal投入用 update.');
-  fs.cpSync('91_回帰テスト',dir,{recursive:true});
+  if (mode==='check' || mode==='docs') return log('PASS checks only. No 01_Portalアップロード用 update.');
+  fs.cpSync('91_自動テスト',dir,{recursive:true});
   require('./regression.cjs')(dir,log,hash(bytes['script.ts']),profile);
   for(const [file,data] of Object.entries(bytes)){
     assert(data.equals(fs.readFileSync(path.join(dir,file))),'Test input changed: '+file);
   }
-  const output = path.join(root,'01_Portal投入用',botFolder(profile));
+  const output = path.join(root,'01_Portalアップロード用',botFolder(profile));
   fs.mkdirSync(output,{recursive:true});
   for(const file of Object.keys(bytes)){
     fs.renameSync(path.join(dir,file),path.join(output,file));
@@ -96,7 +96,7 @@ try {
   fs.writeFileSync(latest,new Date().toISOString()+' '+mode+' Node '+process.version+'\n');
   build(lock);
 } catch(error) {
-  log('FAIL '+error.stack+'\nDo not import 01_Portal投入用. Read '+logs+'/latest.txt.');
+  log('FAIL '+error.stack+'\nDo not import 01_Portalアップロード用. Read '+logs+'/latest.txt.');
   process.exitCode = 1;
 } finally {
   fs.rmSync(lock,{recursive:true,force:true});

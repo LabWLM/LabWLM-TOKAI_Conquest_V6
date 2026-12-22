@@ -1,12 +1,12 @@
-2026-12-22T15:04:35.763Z verify Node v24.15.0
-Request35 standard / 65 parts / 52 hooks
-script.ts 317833 bytes SHA256 30e829f866fc04724a4812ca68f859f2a39c1003f482917e26e49b036d68e3b5
+2026-12-22T15:23:30.158Z verify Node v24.15.0
+Request35 custom / 82 parts / 52 hooks
+script.ts 452600 bytes SHA256 f5dd1f50f9ac75193fc16ede1d831591854e36657adc300a1b96c8d9d7724c2b
 strings.json 9793 bytes SHA256 a414e544df94bf8c910209950123c982222f799292c9628f430137f927ed1561
-Reports: 1403 variables, 677 functions, 65 files, 396 edges
-Generated 03_開発資料/標準BOT_通常用/ (variables, parameters, dependencies)
-PASS dependencies: 396 file pairs, 1209 named references
+Reports: 2005 variables, 878 functions, 82 files, 561 edges
+Generated 03_開発資料/カスタムBOT_研究用/ (variables, parameters, dependencies)
+PASS dependencies: 561 file pairs, 1579 named references
 PASS TypeScript 5.9.3 strict, 35 exports; SDK %USERPROFILE%\Desktop\PortalSDK 2.1.3
-PASS AI profile standard
+PASS AI profile custom
 PASS independent-followup
 PASS roster-propagation
 PASS live-start-without-end
@@ -34,4 +34,4 @@ PASS warnings
 PASS external 31, death 28, HUD 48
 Running 64-player simulation: 10 x 45 minutes at 10 Hz ...
 PASS 10 rounds, 1365/1365, no pending tasks, locks or waits
-PASS all checks. Portal files: %USERPROFILE%\Downloads\TOKAI-Request35\01_Portal投入用\標準BOT_通常用
+PASS all checks. Portal files: .\01_Portalアップロード用\カスタムBOT_研究用

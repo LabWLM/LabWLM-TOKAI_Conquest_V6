@@ -143,9 +143,9 @@ module.exports = function dependencies(ts, program, file, ranges, log, profile, 
     byPair.get(pair).push(name);
   }
   const report = [...byPair].map(([pair,names]) => pair+' '+names.join(' ')).join('\n')+'\n';
-  fs.writeFileSync('04_検査ログ/'+botFolder(profile)+'/dependencies.txt',report);
-  fs.writeFileSync('04_検査ログ/'+botFolder(profile)+'/public-api.txt',[...api.keys()].sort().map(k=>k+api.get(k)).join('\n')+'\n');
-  const dir = '04_検査ログ/'+botFolder(profile)+'/';
+  fs.writeFileSync('04_検査結果/'+botFolder(profile)+'/dependencies.txt',report);
+  fs.writeFileSync('04_検査結果/'+botFolder(profile)+'/public-api.txt',[...api.keys()].sort().map(k=>k+api.get(k)).join('\n')+'\n');
+  const dir = '04_検査結果/'+botFolder(profile)+'/';
   const edges = new Map();
   for (const pair of byPair.keys()) {
     const [a,b] = pair.split(' ');
@@ -175,7 +175,7 @@ module.exports = function dependencies(ts, program, file, ranges, log, profile, 
   require('./reports.cjs')(ts,checker,source,ranges,profile,byPair,cycles,writes,origins,log);
   log('Generated 03_開発資料/'+botFolder(profile)+'/ (variables, parameters, dependencies)');
   const allowed = new Set();
-  for (const row of fs.readFileSync(profile==='custom'?'カスタムBOT_依存許可一覧.txt':'標準BOT_依存許可一覧.txt','utf8').split(/\r?\n/)) {
+  for (const row of fs.readFileSync(profile==='custom'?'05_許可する依存関係/カスタムBOT_依存許可一覧.txt':'05_許可する依存関係/標準BOT_依存許可一覧.txt','utf8').split(/\r?\n/)) {
     if (!row.trim() || row.startsWith('#')) continue;
     const [caller,owner,...names] = row.trim().split(/\s+/);
     for (const name of names) allowed.add([caller,owner,name].join(' '));
@@ -184,9 +184,9 @@ module.exports = function dependencies(ts, program, file, ranges, log, profile, 
   const stale = [...allowed].filter(key=>!links.has(key));
   if (bad.length || stale.length) {
     const details = bad.map(key=>'NEW '+links.get(key)+' '+key).concat(stale.map(key=>'UNUSED '+key));
-    fs.writeFileSync('04_検査ログ/'+botFolder(profile)+'/dependency-errors.txt',details.join('\n')+'\n');
-    throw Error('Dependency contract changed. Review 04_検査ログ/'+botFolder(profile)+'/dependency-errors.txt\n'+details.slice(0,6).join('\n'));
+    fs.writeFileSync('04_検査結果/'+botFolder(profile)+'/dependency-errors.txt',details.join('\n')+'\n');
+    throw Error('Dependency contract changed. Review 04_検査結果/'+botFolder(profile)+'/dependency-errors.txt\n'+details.slice(0,6).join('\n'));
   }
-  fs.writeFileSync('04_検査ログ/'+botFolder(profile)+'/dependency-errors.txt','');
+  fs.writeFileSync('04_検査結果/'+botFolder(profile)+'/dependency-errors.txt','');
   log('PASS dependencies: '+byPair.size+' file pairs, '+links.size+' named references');
 };

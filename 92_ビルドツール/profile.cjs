@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
 const read = name => {
-  const text = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(fs.readFileSync('02_編集用ソース/'+name));
+  const text = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(fs.readFileSync('02_ソースコード/'+name));
   assert(!text.startsWith('\uFEFF') && text.endsWith('\n'),name+' must be UTF-8 without BOM and end in LF');
   return text;
 };
@@ -12,9 +12,9 @@ module.exports = function compose(order, profile) {
   assert(['standard','custom'].includes(profile),'Unknown profile');
   const custom = profile==='custom';
   const included = f=>custom || !f.startsWith('CustomAI/');
-  const files = fs.readdirSync('02_編集用ソース',{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>f.endsWith('.ts') && included(f));
+  const files = fs.readdirSync('02_ソースコード',{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>f.endsWith('.ts') && included(f));
   const parts = order.filter(included);
-  assert.deepEqual([...parts].sort(),files.sort(),'Check 結合順序.json and src');
+  assert.deepEqual([...parts].sort(),files.sort(),'Check 結合するtsファイル一覧.json and src');
   const hooks = new Map(), origins = [];
   function mapLines(text, file, start) {
     const count = text.split('\n').length - 1;
