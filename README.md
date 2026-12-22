@@ -1,49 +1,36 @@
-# TOKAI Conquest V6 · Portal ver261220
+# TOKAI Conquest V6　開発版 / Request35
 
-Battlefield 6 Portal の **TOKAI_Server_JPN CustomConquest ver261220**（コード `19xfn`）のソースです。
+**実機検証用です。** 満員時のチーム交換は検証中です。分隊支援は試験用に無償化し、発動時間を短縮しています。正式版の運用には [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) をお使いください。
 
-**最新正式版　ver261220**　[ソースZIPをダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) · [リリース一覧](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases)
+## 使う版を選ぶ
 
-## 遊ぶには
+| 目的 | ブランチ | 内容 |
+| --- | --- | --- |
+| 通常プレイ・正式版の参照 | [main](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/main) | ver261220 · Portal コード `19xfn` |
+| 開発・実機検証 | [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | 日本語の分割開発環境。満員時のシャッフルを検証中 |
+| 公開時の原本と比較 | [公開保存版/ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E5%85%AC%E9%96%8B%E4%BF%9D%E5%AD%98%E7%89%88/ver261220) | 公開時点のスクリプトと表示文字列 |
+| 旧リリースの比較 | [source-history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) | 過去の配布物から復元した履歴 |
 
-Battlefield 6 の Portal でエクスペリエンスコード `19xfn` を検索してください。
+[正式版リリース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [Commander版の別リポジトリ](https://github.com/LabWLM/tokai-conquest-2.0-abbasid-commander)
 
-## 開発用ファイル
+## 標準BOT版で始める
 
-- [script.ts](src/script.ts) — ゲームルール
-- [strings.json](src/strings.json) — 同じ版の表示文字列
+1. [Request35のZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/archive/refs/heads/%E9%96%8B%E7%99%BA%E7%89%88/Request35.zip) を展開します。Windows、Node.js 24、EA Portal SDK 2.1.3.0 を用意し、環境変数 `PORTAL_SDK` に SDK の tsconfig.json があるフォルダを指定します。
+2. [機能別の修正先](00_機能別の修正先.md) から [編集用ソース](02_編集用ソース/) を開きます。開幕時の抽選は [Shuffle.ts](02_編集用ソース/Players/Shuffle.ts) にあります。
+3. `01_標準BOT版を作成.bat` を実行します。最後に `PASS all checks` が出たら、[標準BOT版の出力](01_Portal投入用/標準BOT_通常用/) の script.ts と strings.json を同じ組で使います。
 
-この2ファイルは公式エクスポートに含まれる原本です。8マップの配置データとサーバー設定は含まれないため、この2ファイルだけでは公開環境を再現できません。
+Portal 側で標準BOTの穴埋めを各軍32枠に設定し、試験時は「カスタムロジックでチームを割り当てる」をオンにします。SDK、マップの配置データ、Portal の設定は同梱していません。maps と releases は旧版の参考資料です。
 
-## 主な仕様
+## 開発資料と検査
 
-- 各陣営1,500チケットで開始します。BOTは標準の穴埋めを使用します。
-- 開幕時に人間プレイヤーのシャッフルを試み、途中参加時は人間の人数差を基に所属を調整します。
-- 手動のチーム移動は、自軍の残りチケットが相手より多い場合に申請できます。
-- 分隊長は分隊ポイントを使って煙幕（1,500 pt）または砲撃（5,000 pt）を要請できます。
-
-| 分隊支援 | 消費ポイント | 要請受付から発動まで |
-| --- | ---: | ---: |
-| 煙幕 | 1,500 pt | 8秒 |
-| 砲撃 | 5,000 pt | 初弾まで12秒 |
-
-砲撃は味方にも被害を与えます。退避警告が表示されたら着弾範囲から離れてください。
-
-## 既知の制約
-
-両チームがBOTを含めて満員の場合、開幕シャッフルで予定したチーム移動がすべて失敗することがあります。移動先が満員の場合、手動移動で出撃を解除してもチームが変わらないことがあります。途中参加時の振り分けも、出撃前に完了するとは限りません。
-
-## 過去のバージョン
-
-[旧安定版 v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0) と [プレリリース v2.5.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.5.0) の配布物には旧7マップが含まれます。各版のスクリプトとマップは同じ配布物の組み合わせで使用してください。
-
-[旧版のマップ資料](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/main/maps) · [過去の配布ソース履歴](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) · [ver261220 の元ソース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/e895e979cce158da910dbe79c8cc349dfd8f983f)
+- [操作説明](00_はじめに.md) · [変数台帳](03_開発資料/標準BOT_通常用/01_変数台帳.md) · [引数仕様書](03_開発資料/標準BOT_通常用/02_引数仕様書.md) · [依存関係図](03_開発資料/標準BOT_通常用/03_依存関係図.md)
+- 展開後に `03_開発資料` 内の各版の `00_資料を検索.html` をブラウザーで開くと、オフラインで検索できます。
+- 変更前の照合には `04_両BOT版を原本照合・回帰試験.bat` を使います。[検査ログ](04_検査ログ/) は実行時に更新されます。
+- [カスタムBOT版](01_Portal投入用/カスタムBOT_研究用/) は研究用です。標準補充をオフにし、AIスポナー901・902が必要です。
 
 ## English summary
 
-**ver261220** is the current stable release. Search for `19xfn` in Battlefield 6 Portal to play. The download contains the original TypeScript rules and matching strings. Recreating the hosted experience also requires the eight map layouts and server settings, which are outside this package.
-
-Squad leaders can spend 1,500 points on smoke (8 seconds) or 5,000 on artillery (12 seconds to first impact). Artillery can hit friendlies. Full teams can prevent shuffling and manual transfers. Late joiners may change teams on first deployment.
+Request35 is a development build for testing team shuffling. Use the standard BOT profile for online tests. The custom BOT profile is experimental. For normal play, use [the stable release](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220).
 
 ## クレジット
 
@@ -52,3 +39,5 @@ Squad leaders can spend 1,500 points on smoke (8 seconds) or 5,000 on artillery 
 - Andy氏のビジュアルスクリプトをTypeScriptに移植した[Custom Conquest Template](https://github.com/link1345/bf6-custom-conquest-sample) — PlumRice（[MIT License, Copyright (c) 2025 PlumRice](LICENSE)）
 
 既存のMITライセンスと著作権表示を保持しています。第三者の著作物にはそれぞれの利用条件が適用されます。
+
+同梱の TypeScript 5.9.3 には [ライセンス](93_同梱ライブラリ/typescript/LICENSE.txt) と [第三者の権利表示](93_同梱ライブラリ/typescript/ThirdPartyNoticeText.txt) が適用されます。

@@ -1,0 +1,15 @@
+script.ts 30e829f866fc04724a4812ca68f859f2a39c1003f482917e26e49b036d68e3b5
+id 1500 vehicle false vx 0 assume vertical dest undefined exception false
+id 1500 vehicle false vx NaN assume invalid dest undefined exception false
+id 1500 vehicle false vx Infinity assume invalid dest undefined exception false
+id 1500 vehicle false vx 1e-12 assume tiny dest undefined exception false
+id 1500 vehicle false vx 3 assume walk dest [ 9.4, 20, 30 ] exception false
+id 1500 vehicle false vx -3 assume back dest [ 10.6, 20, 30 ] exception false
+id 1300 vehicle false vx 3 assume other dest undefined exception false
+id 1500 vehicle true vx 0 assume vertical dest undefined exception false
+id 1500 vehicle true vx NaN assume invalid dest undefined exception false
+id 1500 vehicle true vx Infinity assume invalid dest undefined exception false
+id 1500 vehicle true vx 1e-12 assume tiny dest undefined exception false
+id 1500 vehicle true vx 3 assume walk dest [ 5, 20, 30 ] exception false
+id 1500 vehicle true vx -3 assume back dest [ 15, 20, 30 ] exception false
+id 1300 vehicle true vx 3 assume other dest undefined exception false

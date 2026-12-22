@@ -1,0 +1,3 @@
+PASS single SDK elapsed read failure on stable Live frame does not escape or end round
+PASS real zero-ticket ending survives a failed elapsed read without escaping handler
+{"total":2,"failed":0}

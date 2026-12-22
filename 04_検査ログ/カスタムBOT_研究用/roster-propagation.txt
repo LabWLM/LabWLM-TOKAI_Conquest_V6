@@ -1,0 +1,4 @@
+PASS real B Join after roster propagation / poll-promotes-both
+PASS real B Join after roster propagation / deploy-before-poll
+PASS real B Join after roster propagation / recover-equality
+{"cases":3,"fail":0}

@@ -1,0 +1,20 @@
+PASS delayed old End at elapsed 5 and duplicate
+PASS delayed old End at elapsed 10 and duplicate
+PASS delayed old End at elapsed 22 and duplicate
+PASS delayed old End at elapsed 150 and duplicate
+PASS SDK read exception on ambiguous End preserves live state; later duplicate remains harmless
+PASS current round true engine timeout survives prior unacknowledged End
+PASS current round true zero-ticket End survives prior unacknowledged End
+PASS current script-owned ending still calls engine once without notification
+PASS forced engine End without unresolved predecessor remains accepted
+PASS acknowledged predecessor late duplicate is not a new-round End
+PASS late End plus duplicate Start with old clock cannot reinitialize
+PASS an anomalous remaining -1 does not certify an ambiguous End
+PASS an anomalous remaining NaN does not certify an ambiguous End
+PASS an anomalous remaining 0 does not certify an ambiguous End
+PASS forced engine End followed by coherent Start resets, without reissuing End
+PASS old End during the current script ending presentation does not preempt engine end
+PASS guard remains in later generations after a valid end acknowledged
+PASS real reset during old finishing never sends the old End command into the fresh engine round
+PASS 64 reproducible no-reset stale-End interleavings stay Live
+{"total":19,"failed":0}

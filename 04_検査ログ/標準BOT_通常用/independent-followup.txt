@@ -1,0 +1,28 @@
+PASS new life still costs one ticket / current-roster
+PASS new life still costs one ticket / one-miss
+PASS new life still costs one ticket / throw
+PASS new life still costs one ticket / old-handle-valid
+PASS new life still costs one ticket / duplicate-old-leave
+PASS genuine departure with stale roster eventually releases the old life / invalid
+PASS genuine departure with stale roster eventually releases the old life / valid-but-absent
+PASS live duplicate Start and paired frozen clock x6
+PASS live duplicate Start and paired frozen clock x15
+PASS independent End then Start and first valid clock at 31
+PASS independent End then Start and first valid clock at 45
+PASS independent End then Start and first valid clock at 95
+PASS false clock reset, held death callbacks replay exactly once on rebound
+PASS genuine running reset without End from a previously long live round
+PASS confirmed closed round holds even with retained coherent old clock
+PASS confirmed old End allows genuinely paused full countdown to initialize once
+PASS short paired roster/lookup lapse over several frames does not erase B
+PASS clock above opening window: advancing elapsed but fixed countdown is not proof
+PASS obsolete join with current roster B does not overwrite B
+PASS obsolete deploy with current roster B does not overwrite B
+PASS LIVE false startup with moving elapsed but parked remaining does not initialize
+PASS explicit Deploy with new roster processes queued Join first, without waiting for poll
+PASS new occupant loses exactly one ticket when lifecycle beats roster propagation DU
+PASS new occupant loses exactly one ticket when lifecycle beats roster propagation UD
+PASS a stale pending Leave adds at most 22 roster reads over 200 LIVE polls
+PASS obsolete Died does not clear live replacement RuntimeSoldierAvailable flag
+PASS obsolete Revived does not mark downed replacement as active or cancel its debt
+{"cases":27,"fail":0}

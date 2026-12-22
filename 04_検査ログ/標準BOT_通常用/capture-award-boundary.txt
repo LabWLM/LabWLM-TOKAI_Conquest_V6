@@ -1,0 +1,3 @@
+PASS capture score respects clock boundary: rollover
+PASS capture score respects clock boundary: rebound
+{"total":2,"failed":0}

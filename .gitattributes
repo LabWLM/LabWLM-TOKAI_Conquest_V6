@@ -1,4 +1,2 @@
-* text=auto eol=lf
-*.md text eol=lf
-LICENSE text eol=lf
-/src/** -text
+# Keep the verified bytes and Windows batch line endings on checkout.
+* -text

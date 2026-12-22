@@ -1,0 +1,18 @@
+PASS invalid-end
+PASS zero-end
+PASS quarter-second-jitter
+PASS transient-reset
+PASS new-clock-errors
+PASS normal
+PASS clock reset without Start stays closed
+PASS stale ending-effects continuation cannot write after new start
+PASS new elapsed and remaining both reset, but clock is paused
+PASS low elapsed with old remaining is not a reset
+PASS low advancing elapsed with a stale opposing clock is not a reset
+PASS overfull combined clock pair does not establish a reset
+PASS unknown old remaining with meaningful old elapsed recovers once coherent fresh time progresses
+PASS short match with distinguishable reset
+PASS ten repeated same-map epoch transitions
+OBS untagged Ending after unacknowledged previous end {"elapsed":5,"prior":"shuffle","after":"shuffle","currentScoreInit":4}
+OBS untagged Ending after unacknowledged previous end {"elapsed":22,"prior":"live","after":"live","currentScoreInit":4}
+{"total":15,"failed":0}

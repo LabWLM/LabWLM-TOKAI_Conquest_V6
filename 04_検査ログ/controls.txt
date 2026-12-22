@@ -1,0 +1,35 @@
+PASS local shadow
+PASS unapproved method
+PASS bracket access
+PASS write to read-only dependency
+PASS [initialEpoch] = [0];
+PASS ({initialEpoch} = {initialEpoch:0});
+PASS ({x:[initialEpoch = 0]} = {x:[1]});
+PASS for(initialEpoch of [1]) {}
+PASS opening.phase="closed";
+PASS const alias=opening; alias.phase="closed";
+PASS const a=opening,b=a; b["phase"]="closed";
+PASS let a=opening; ({p:a.phase}={p:"closed" as const});
+PASS function close(x:typeof opening){x.phase="closed"} close(opening);
+PASS const [a]=[opening]; a.phase="closed";
+PASS const {x}={x:opening}; x.phase="closed";
+PASS const id=<T>(x:T)=>x; const a=id(opening); a.phase="closed";
+PASS function set([x]:[typeof opening]){x.phase="closed"} set([opening]);
+PASS const close=(x:any)=>{x.phase="closed"}; const a=opening; close(a);
+PASS local copy
+PASS copy reassignment
+PASS alias read only
+PASS read in destructuring default
+PASS local destructuring shadow
+PASS private life storage
+PASS read-only objectives
+PASS unused permission
+PASS initialization order
+PASS shuffle cannot call ammo
+PASS manual transfer cannot run shuffle
+PASS artillery cannot dispatch smoke
+PASS pressure cannot depend on gauge
+PASS bot classification independent of diagnostic data
+PASS diagnostics cannot grant device
+PASS function change and initialization order controls
+PASS standard without CustomAI

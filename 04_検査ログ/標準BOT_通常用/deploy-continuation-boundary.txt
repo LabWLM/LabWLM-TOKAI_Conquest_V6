@@ -1,0 +1,3 @@
+PASS old delayed deployment equipment respects clock boundary: rollover
+PASS old delayed deployment equipment respects clock boundary: rebound
+{"total":2,"failed":0}

@@ -1,0 +1,2 @@
+PASS paused genuine next round can recover if close-time remaining is unreadable
+{"total":1,"failed":0}

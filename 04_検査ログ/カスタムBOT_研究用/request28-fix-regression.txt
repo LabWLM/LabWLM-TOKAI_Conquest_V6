@@ -1,0 +1,16 @@
+PASS early keeps old clock closed
+PASS early opens next only once
+PASS ack-first keeps old clock closed
+PASS ack-first opens next only once
+PASS repeated keeps old clock closed
+PASS repeated opens next only once
+PASS fresh opens next only once
+PASS ack-lost keeps old clock closed
+PASS ack-lost opens next only once
+PASS equal_with_uncertainty side 1
+PASS equal_with_uncertainty side 2
+PASS lead_with_uncertainty side 1
+PASS lead_with_uncertainty side 2
+PASS genuine_tie side 1
+PASS genuine_tie side 2
+total=15 failed=0

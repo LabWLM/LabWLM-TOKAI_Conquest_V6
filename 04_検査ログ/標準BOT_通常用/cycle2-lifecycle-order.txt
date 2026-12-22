@@ -1,0 +1,4 @@
+PASS leave-before-new-life
+PASS leave-rejoin-with-global-witness
+PASS release-before-undeploy-lifecycle
+{"cases":3,"failed":0}

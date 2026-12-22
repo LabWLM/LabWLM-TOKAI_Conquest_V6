@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Request35 · %%PROFILE%%</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;background:#f4f7fa;color:#152f43}
+header{background:#122e43;color:white;padding:18px 3vw}h1{font-size:20px;margin:0 0 14px}
+nav,section{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,input,select{padding:8px 12px;font:inherit;border:1px solid #b6c8d4;border-radius:5px;background:white;color:#143347}
+button{cursor:pointer}button[aria-pressed=true]{background:#8ce7db;border-color:#8ce7db}
+section{margin:12px 3vw}input{width:min(420px,90vw)}#count{font-weight:bold}
+main{margin:0 3vw;max-height:calc(100vh - 220px);min-height:45vh;overflow:auto;background:white}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;table-layout:fixed;min-width:1020px}
+td,th{padding:9px;vertical-align:top;border-bottom:1px solid #dce5eb;overflow-wrap:anywhere}
+th{position:sticky;top:0;z-index:1;background:#dcebf5}tr:hover{background:#edf9f8}
+code{font:13px/1.6 Consolas,monospace}a{color:#006795}td div{max-height:145px;overflow:auto}
+#graph{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px;background:#eff5f9}
+#graph[hidden]{display:none}#graph button{margin:3px;font-size:12px}strong{padding:12px}
+p{margin:8px 3vw;color:#536a78;font-size:13px}
+</style>
+<header><h1>TOKAI CONQUEST　/　Request35　·　%%PROFILE%%</h1>
+<nav><button>変数台帳</button><button>引数仕様書</button><button>依存関係図</button></nav></header>
+<section><input id="query" type="search" aria-label="絞り込み" placeholder="名前・型・ファイル名で絞り込み">
+<select id="file" aria-label="対象ファイル"></select><span id="count"></span></section>
+<main><div id="graph" hidden></div><table><thead></thead><tbody></tbody></table></main>
+<p id="hint"></p>
+<script>
+const {files,sets}=%%DATA%%;
+const el=s=>document.querySelector(s),menu=el('#file'),query=el('#query'),graph=el('#graph');
+const tabs=Array.from(document.querySelectorAll('nav button'));
+let tab=0;
+function show(){
+ const [heads,rows]=sets[tab],file=menu.value,word=query.value.toLowerCase().trim();
+ const match=rows.filter(r=>(!file || r[0].includes('>'+file+(tab===2?'<':':')) ||
+   (tab===2 && r[1].includes('>'+file+'<'))) && (!word || r.join(' ').replace(/<[^>]*>/g,'').toLowerCase().includes(word)));
+ el('#count').textContent=match.length+' / '+rows.length+' 件';
+ el('thead').innerHTML='<tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>';
+ el('tbody').innerHTML=match.map(r=>'<tr>'+r.map(c=>'<td><div>'+c+'</div></td>').join('')+'</tr>').join('');
+ el('#hint').textContent=['定義元で絞り込み。書込には追跡できた別名経由の更新を含みます。','引数は宣言順。呼出元は静的に解決できた箇所です。','ファイルを選ぶと、利用元 → 選択中のファイル → 依存先を表示します。! は書き込みです。'][tab];
+ graph.hidden=tab!==2||!file;
+ if(!graph.hidden){
+   graph.replaceChildren();
+   for(const side of [0,1]){
+     const panel=document.createElement('div');
+     for(const row of match){
+       const name=row[side].match(/<code>([^<]+)/)[1];
+       if(name===file)continue;
+       const btn=document.createElement('button');btn.textContent=name;
+       btn.onclick=()=>{menu.value=name;show()};panel.append(btn);
+     }
+     graph.append(panel);
+     if(!side){const mid=document.createElement('strong');mid.textContent='→ '+file+' →';graph.append(mid)}
+   }
+ }
+ el('main').scrollTop=0;
+}
+menu.add(new Option('全ファイル',''));
+for(const file of files)menu.add(new Option(file,file));
+tabs.forEach((button,i)=>button.onclick=()=>{
+  tab=i;tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));show();
+});
+query.oninput=menu.onchange=show;tabs[0].click();
+</script>
+</html>

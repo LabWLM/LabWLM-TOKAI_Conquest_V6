@@ -1,0 +1,19 @@
+PASS end err with old high watermark, held old clock then genuine advancing reset
+PASS end zero with old high watermark, held old clock then genuine advancing reset
+PASS end both_err with old high watermark, held old clock then genuine advancing reset
+PASS all old evidence unreadable, no previously observed match clock => no guess
+PASS no old elapsed, restored countdown corroborated 6 independent global polls
+PASS never start on old clock tick 899.75
+PASS never start on old clock tick 899
+PASS never start on old clock tick 899.001
+PASS never start on old clock tick 898.5
+PASS never start on old clock tick 400
+PASS short real round 2.5s resets to 0; quarter-second old jitter rejected
+PASS identical short/zero epochs are explicitly held, even with repeated starts
+PASS one bad two-clock frame / repeated callback notifications cannot commit
+PASS elapsed advances with old remaining => no unlock
+PASS near-start elapsed but remaining + elapsed > configured time => no unlock
+PASS missing new remaining cannot grant; observed recovery unblocks
+PASS actual reset before notification tracked, explicit delayed Start at 45s required
+PASS missed complete new-round observation window => closed, no timeout override
+{"pass":18,"fail":0}

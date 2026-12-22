@@ -1,0 +1,4 @@
+PASS Request35 opening shuffle: 8 cases
+PASS roster, device retry with/without logs, objective IDs and manual transfer
+PASS ticket write retries, duplicate releases, diagnostic isolation
+PASS standard

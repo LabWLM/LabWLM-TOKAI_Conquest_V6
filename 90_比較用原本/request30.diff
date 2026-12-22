@@ -1,0 +1,823 @@
+diff --git a/reference/script.ts b/reference/request30.ts
+index 4fc242c..90585c6 100644
+--- a/reference/script.ts
++++ b/reference/request30.ts
+@@ -9,6 +9,20 @@ function portalValue<T>(items: mod.Array, index: number): T {
+   return mod.ValueInArray(items, index) as T;
+ }
+ 
++
++function matchesMapPosition(p: mod.Vector, expected: number[]): boolean {
++  const x = mod.XComponentOf(p),
++    y = mod.YComponentOf(p),
++    z = mod.ZComponentOf(p);
++  return (
++    Number.isFinite(x) &&
++    Number.isFinite(y) &&
++    Number.isFinite(z) &&
++    Math.abs(x - expected[1]) <= 2 &&
++    Math.abs(y - expected[2]) <= 2 &&
++    Math.abs(z - expected[3]) <= 2
++  );
++}
+ const AI_CLASS_WEIGHTS = { Assault: 15, Engineer: 50, Support: 25, Recon: 10 };
+ const DEFENSE = { enabled: true, count: 2, seconds: 120, focus: 4 };
+ const CONTEST = {
+@@ -316,7 +330,7 @@ function contestAllowed(f: DefenseFlag, id: number) {
+   if (!s) return true;
+   return s.mode === "stop"
+     ? s.onTime.has(id)
+-    : s.mode === "harass" && s.outside.has(id) && playerScores.lives.get(id)?.point !== f.id;
++    : s.mode === "harass" && s.outside.has(id) && playerScores.lifeById(id)?.point !== f.id;
+ }
+ function contestCommand(o: DefenseOrder) {
+   const s = activeContest(o.flag);
+@@ -441,7 +455,7 @@ function sampleContest(f: DefenseFlag, now: number, pools: Map<number, { id: num
+   let pool = pools.get(side);
+   if (!pool) {
+     pool = [];
+-    for (const [key, l] of playerScores.lives) {
++    for (const [key, l] of playerScores.lifeEntries()) {
+       if (
+         initialTeamSafe(l.player) !== side ||
+         defenseFailed.has(key) ||
+@@ -499,7 +513,7 @@ function contestRedirect(retired: Set<ScoreLife>) {
+     const blocked = ban?.redirect ? ban : s?.redirect ? s : undefined;
+     if (!blocked) continue;
+     blocked.redirect = false;
+-    for (const [key, l] of playerScores.lives) {
++    for (const [key, l] of playerScores.lifeEntries()) {
+       if (
+         defenseOrders.has(key) ||
+         initialTeamSafe(l.player) !== blocked.side ||
+@@ -569,6 +583,14 @@ function resetDefense() {
+   defenseFailed.clear();
+   defenseDue = 0;
+ }
++function releaseDefense(player: mod.Player, id?: number) {
++  if (!defenseOrders.size && !defenseFailed.size) return;
++  try {
++    if (mod.IsPlayerValid(player)) forgetDefense(id ?? mod.GetObjId(player));
++  } catch (error) {
++    defenseFault("release-life", error);
++  }
++}
+ function forgetDefense(id: number) {
+   defenseOrders.delete(id);
+   defenseFailed.delete(id);
+@@ -598,7 +620,7 @@ function defenseSide(id: number, life: ScoreLife) {
+     life.held ||
+     life.spawnOOB ||
+     life.death ||
+-    playerScores.lives.get(id) !== life ||
++    playerScores.lifeById(id) !== life ||
+     !mod.IsPlayerValid(p) ||
+     !mod.Equals(seen.p, p) ||
+     mod.GetObjId(p) !== id ||
+@@ -795,7 +817,7 @@ function defensePass(now: number, changed: boolean) {
+     }
+   }
+   for (const [id, last] of defenseFailed)
+-    if (now >= last.until || playerScores.lives.get(id) !== last.life) defenseFailed.delete(id);
++    if (now >= last.until || playerScores.lifeById(id) !== last.life) defenseFailed.delete(id);
+   const add = (id: number, life: ScoreLife, f: DefenseFlag) => {
+     const previous = defenseOrders.get(id);
+     if (previous) available.set(previous.flag, (available.get(previous.flag) ?? 0) + 1);
+@@ -815,7 +837,7 @@ function defensePass(now: number, changed: boolean) {
+         const p = portalValue<mod.Player>(here, i);
+         if (!mod.IsPlayerValid(p)) continue;
+         const id = mod.GetObjId(p),
+-          life = playerScores.lives.get(id);
++          life = playerScores.lifeById(id);
+         if (
+           !life ||
+           defenseOrders.has(id) ||
+@@ -830,7 +852,7 @@ function defensePass(now: number, changed: boolean) {
+     }
+     if (Array.from(available).some(([f, n]) => n > 0 && focus(f) === priority)) {
+       const pool: { id: number; life: ScoreLife; side: number; taken: number; pos: mod.Vector }[] = [];
+-      for (const [id, life] of playerScores.lives) {
++      for (const [id, life] of playerScores.lifeEntries()) {
+         const o = defenseOrders.get(id);
+         if (defenseFailed.has(id) || (o && (!priority || focus(o.flag)))) continue;
+         const side = defenseSide(id, life);
+@@ -861,6 +883,9 @@ function defensePass(now: number, changed: boolean) {
+         defenseFault("release", error)
+       );
+ }
++function hasDefenseSnapshot() {
++  return DEFENSE.enabled && defenseFlags.size > 0;
++}
+ function defenseSnapshot(now: number, live: Set<number>) {
+   const flags = [];
+   for (const f of defenseFlags.values()) {
+@@ -872,7 +897,7 @@ function defenseSnapshot(now: number, live: Set<number>) {
+     for (const [id, o] of defenseOrders)
+       if (o.flag === f) {
+         ++assigned;
+-        if (live.has(id) && playerScores.lives.get(id) === o.life) ++active;
++        if (live.has(id) && playerScores.lifeById(id) === o.life) ++active;
+       }
+     if (pressure.records.get(f.id)?.listed && contestSide(f)) {
+       const here = mod.GetPlayersOnPoint(f.point),
+@@ -908,7 +933,7 @@ function rosterAI(p: mod.Player, id: number): boolean | undefined {
+   const m = mixSeen.get(id);
+   if (m?.ai && mod.Equals(m.p, p)) return true;
+   if (mod.GetVariable(mod.ObjectVariable(p, CustomAIPlayerVar)) === true) return true;
+-  if (m?.ai === false && mod.Equals(m.p, p) && !classMembers.get(id)?.spawned) return false;
++  if (m?.ai === false && mod.Equals(m.p, p) && !hasCustomSpawn(id)) return false;
+   return undefined;
+ }
+ let aiQuotaPauseUntil = 0;
+@@ -924,6 +949,9 @@ type ClassMember = {
+ };
+ const classMembers = new Map<number, ClassMember>();
+ const classRequests: ClassRequest[] = [];
++function hasCustomSpawn(id: number) {
++  return classMembers.get(id)?.spawned === true;
++}
+ function resetClassMix() {
+   supportReset();
+   sprintReset();
+@@ -1099,7 +1127,14 @@ type ScoreLife = {
+ };
+ // Per-deployment identity, individual awards and scoreboard counters.
+ class PlayerScores {
+-  readonly lives = new Map<number, ScoreLife>();
++  private readonly lives = new Map<number, ScoreLife>();
++  resetLives() { this.lives.clear(); }
++  beginLife(id: number, life: ScoreLife) { this.lives.set(id, life); }
++  endLife(id: number) { this.lives.delete(id); }
++  lifeEntries() { return this.lives.entries(); }
++  hasLife(id: number) { return this.lives.has(id); }
++  // For ID-only cleanup. Use life(player) to check the actor as well.
++  lifeById(id: number) { return this.lives.get(id); }
+   life(player: mod.Player) {
+     if (!mod.IsPlayerValid(player)) return;
+     const life = this.lives.get(mod.GetObjId(player));
+@@ -1383,7 +1418,7 @@ function admitLate(player: mod.Player) {
+       epoch: initialEpoch,
+       until: teamTime() + 15
+     };
+-    if (prior || playerScores.lives.has(id)) {
++    if (prior || playerScores.hasLife(id)) {
+       teamRecord(slot, "result", "already_deployed");
+       return;
+     }
+@@ -1513,7 +1548,7 @@ function lateCurrent(slot: InitialSlot) {
+     lateSlots.get(slot.id) === slot &&
+     mod.IsPlayerValid(slot.player) &&
+     mod.GetObjId(slot.player) === slot.id &&
+-    !playerScores.lives.has(slot.id) &&
++    !playerScores.hasLife(slot.id) &&
+     mod.GetVariable(mod.ObjectVariable(slot.player, RuntimeSoldierAvailablePlayerVar)) !== true &&
+     mod.GetSoldierState(slot.player, mod.SoldierStateBool.IsAlive) !== true
+   );
+@@ -2717,7 +2752,7 @@ class TeamTickets {
+   shouldSettle(eventInfo: DeathSettlement): boolean {
+     const life = playerScores.life(eventInfo.eventPlayer);
+     if (!life || life.held !== (eventInfo.replay === true)) return false;
+-    playerScores.lives.delete(mod.GetObjId(eventInfo.eventPlayer));
++    playerScores.endLife(mod.GetObjId(eventInfo.eventPlayer));
+     if (
+       life.spawnOOB &&
+       !life.death &&
+@@ -2785,9 +2820,21 @@ class TeamTickets {
+   b20Errors = 0;
+   b20Start: (number | null)[] = [];
+   b20Loss: number[][] = [];
+-  b20X: number[] = [];
+-  b20Y: number[] = [];
+-  readonly b20Charged = new Map<number, mod.Player>();
++  private b20X: number[] = [];
++  private b20Y: number[] = [];
++  noteDeath(player: mod.Player) {
++    if (this.b20Active) ++this.b20X[this.b20Kind(player)];
++  }
++  noteRevive() {
++    if (this.b20Active) ++this.b20X[3];
++  }
++  noteRelease(kind: "live" | "pending" | "missing" | "initial") {
++    if (!this.b20Active) return;
++    if (kind === "live" || kind === "pending") ++this.b20X[kind === "live" ? 9 : 7];
++    else ++this.b20Y[kind === "initial" ? 2 : 0];
++  }
++  beginTicketLife(id: number) { this.b20Charged.delete(id); }
++  private readonly b20Charged = new Map<number, mod.Player>();
+   b20Read(team: mod.Team, engine = false): number | null {
+     try {
+       const v = engine
+@@ -3366,7 +3413,8 @@ const POINT_HOLD_PRESSURE_EPSILON = 0.000001;
+ const POINT_HOLD_TICKET_EPSILON = 0.000000001;
+ // Objective ownership, hold durations, confidence bounds and ticket bleed.
+ class ObjectivePressure {
+-  readonly records = new Map<number, PointHoldRecord>();
++  get records(): ReadonlyMap<number, Readonly<PointHoldRecord>> { return this.pointRecords; }
++  private readonly pointRecords = new Map<number, PointHoldRecord>();
+   rosterCandidate = "";
+   rosterSamples = 0;
+   rosterSince = 0;
+@@ -3396,11 +3444,11 @@ class ObjectivePressure {
+         const anchor = mod.GetCapturePoint(200);
+         if (anchor != null && mod.IsValid(anchor) && mod.GetObjId(anchor) === 200) {
+           const pos = mod.GetObjectPosition(anchor);
+-          if (engineerNear(pos, [200, -117.91542, 220.7489, -2.21501])) {
++          if (matchesMapPosition(pos, [200, -117.91542, 220.7489, -2.21501])) {
+             this.layoutPending = false;
+             return 3;
+           }
+-          if (engineerNear(pos, [200, -570.7238, 53.9695, -143.9811])) {
++          if (matchesMapPosition(pos, [200, -570.7238, 53.9695, -143.9811])) {
+             this.layoutPending = false;
+             return 5;
+           }
+@@ -3414,7 +3462,7 @@ class ObjectivePressure {
+   restartPressure(now: number) {
+     this.pointHoldTeam1Carry = this.pointHoldTeam2Carry = 0;
+     this.holdState.lastTicketBleedTime = now;
+-    for (const r of this.records.values()) {
++    for (const r of this.pointRecords.values()) {
+       r.accountedAt = now;
+     }
+   }
+@@ -3436,7 +3484,7 @@ class ObjectivePressure {
+     )
+       return undefined;
+     let unknown = this.missingBound;
+-    for (const r of this.records.values()) {
++    for (const r of this.pointRecords.values()) {
+       if (!r.listed || r.known) continue;
+       if (
+         r.unknownSince === undefined ||
+@@ -3465,7 +3513,7 @@ class ObjectivePressure {
+   pointHoldTeam1Carry = 0;
+   pointHoldTeam2Carry = 0;
+   reset(): void {
+-    this.records.clear();
++    this.pointRecords.clear();
+     this.clearRosterCandidate();
+     this.rosterReadable = false;
+     this.verifiedCount = this.expectedPoints();
+@@ -3516,7 +3564,7 @@ class ObjectivePressure {
+   refreshRoster(now: number) {
+     if (this.layoutPending) {
+       const expected = this.expectedPoints();
+-      this.verifiedCount = Math.max(expected, this.records.size);
++      this.verifiedCount = Math.max(expected, this.pointRecords.size);
+     }
+     this.pointHoldRosterReadTime = now;
+     this.pointHoldRosterDirty = false;
+@@ -3547,7 +3595,7 @@ class ObjectivePressure {
+       return;
+     }
+     // Cross-check omissions against individually addressable objectives on the eight maps.
+-    for (const id of new Set([...POINT_GAUGE_IDS, ...this.records.keys()])) {
++    for (const id of new Set([...POINT_GAUGE_IDS, ...this.pointRecords.keys()])) {
+       if (found.has(id)) continue;
+       try {
+         const p = mod.GetCapturePoint(id);
+@@ -3557,7 +3605,7 @@ class ObjectivePressure {
+       }
+     }
+     for (const [id, p] of found) {
+-      const prior = this.records.get(id);
++      const prior = this.pointRecords.get(id);
+       if (prior) {
+         prior.point = p;
+         prior.listed = true;
+@@ -3570,7 +3618,7 @@ class ObjectivePressure {
+         this.clearRosterCandidate();
+         return;
+       }
+-      this.records.set(id, {
++      this.pointRecords.set(id, {
+         point: p,
+         ownerId: undefined,
+         known: false,
+@@ -3581,7 +3629,7 @@ class ObjectivePressure {
+     }
+     this.rosterReadable = true;
+     this.pointHoldRosterComplete = found.size >= this.verifiedCount;
+-    for (const [id, r] of this.records) {
++    for (const [id, r] of this.pointRecords) {
+       r.listed = found.has(id);
+       if (!r.listed) {
+         r.known = false;
+@@ -3608,7 +3656,7 @@ class ObjectivePressure {
+       return;
+     }
+     const ids: number[] = [];
+-    for (const [id, r] of this.records) {
++    for (const [id, r] of this.pointRecords) {
+       if (!r.listed) continue;
+       // ID stability is independent of a failed ownership read.
+       ids.push(id);
+@@ -3642,9 +3690,9 @@ class ObjectivePressure {
+       this.missingBound = this.verifiedCount - ids.length;
+       return;
+     }
+-    for (const [id, r] of this.records) {
++    for (const [id, r] of this.pointRecords) {
+       if (!r.listed) {
+-        this.records.delete(id);
++        this.pointRecords.delete(id);
+         continue;
+       }
+       // An unmatched loss is ambiguous, but changing one ID need not
+@@ -3674,7 +3722,7 @@ class ObjectivePressure {
+   noteLoss(point: mod.CapturePoint): void {
+     if (!this.active || !this.holdState.gameOngoing) return;
+     const id = this.idOf(point);
+-    const record = id === undefined ? undefined : this.records.get(id);
++    const record = id === undefined ? undefined : this.pointRecords.get(id);
+     if (record !== undefined) {
+       this.clearOwner(record);
+       return;
+@@ -3683,7 +3731,7 @@ class ObjectivePressure {
+     else this.pointHoldLossOverflow = true;
+     this.pointHoldRosterDirty = true;
+     this.pointHoldPressureAt = -1;
+-    for (const current of this.records.values()) {
++    for (const current of this.pointRecords.values()) {
+       current.known = false;
+       current.missedGrowth = 0;
+       current.unknownSince = undefined;
+@@ -3704,7 +3752,7 @@ class ObjectivePressure {
+     let team2Owned = 0;
+     let complete =
+       this.pointHoldRosterComplete && !this.pointHoldLossOverflow && this.pendingPointHoldLosses.size === 0;
+-    for (const record of this.records.values()) {
++    for (const record of this.pointRecords.values()) {
+       this.advanceClock(record, now);
+       if (!record.known || !record.listed) {
+         complete = false;
+@@ -3740,7 +3788,7 @@ class ObjectivePressure {
+     this.active = true;
+     this.pointHoldTeam1Carry = 0;
+     this.pointHoldTeam2Carry = 0;
+-    for (const record of this.records.values()) {
++    for (const record of this.pointRecords.values()) {
+       record.ownerId = undefined;
+       record.uncertainSeconds = 0;
+       record.missedGrowth = 0;
+@@ -3798,7 +3846,7 @@ class ObjectivePressure {
+   }
+   refreshTicketBleedOwnership(now: number): void {
+     if (!this.active || !this.holdState.gameOngoing || !Number.isFinite(now)) return;
+-    for (const record of this.records.values()) this.advanceClock(record, now);
++    for (const record of this.pointRecords.values()) this.advanceClock(record, now);
+     const scanned =
+       this.pointHoldRosterDirty || now - this.pointHoldRosterReadTime >= TICKET_BLEED_MAX_INTERVAL_SECONDS;
+     if (scanned) {
+@@ -3806,13 +3854,13 @@ class ObjectivePressure {
+     }
+     for (const point of this.pendingPointHoldLosses) {
+       const id = this.idOf(point);
+-      const record = id === undefined ? undefined : this.records.get(id);
++      const record = id === undefined ? undefined : this.pointRecords.get(id);
+       if (record !== undefined) {
+         this.clearOwner(record);
+         this.pendingPointHoldLosses.delete(point);
+       }
+     }
+-    for (const record of this.records.values()) {
++    for (const record of this.pointRecords.values()) {
+       if (!record.listed) continue;
+       let ownerId: number | undefined;
+       try {
+@@ -4193,19 +4241,6 @@ type EngineerAirRead = {
+ const engineerAirAllowVerifiedEnumeration = true;
+ let engineerAirCaseKeys: string[] = [];
+ let engineerAirLast: EngineerAirRead | undefined;
+-function engineerNear(p: mod.Vector, expected: number[]): boolean {
+-  const x = mod.XComponentOf(p),
+-    y = mod.YComponentOf(p),
+-    z = mod.ZComponentOf(p);
+-  return (
+-    Number.isFinite(x) &&
+-    Number.isFinite(y) &&
+-    Number.isFinite(z) &&
+-    Math.abs(x - expected[1]) <= 2 &&
+-    Math.abs(y - expected[2]) <= 2 &&
+-    Math.abs(z - expected[3]) <= 2
+-  );
+-}
+ function engineerAirResult(
+   state: EngineerAirRead["state"],
+   map: string,
+@@ -4251,7 +4286,7 @@ function engineerAirProbe(): EngineerAirRead {
+         if (
+           !mod.IsValid(flag) ||
+           mod.GetObjId(flag) !== f[0] ||
+-          !engineerNear(mod.GetObjectPosition(flag), f)
++          !matchesMapPosition(mod.GetObjectPosition(flag), f)
+         ) {
+           matches = false;
+           break;
+@@ -4295,7 +4330,7 @@ function engineerAirProbe(): EngineerAirRead {
+         e.faults.push({ id, reason: "foreign_air_id" });
+         return engineerAirResult("unknown", map, "foreign_air_id", 0, e);
+       }
+-      if (!engineerNear(mod.GetObjectPosition(candidate), tag)) {
++      if (!matchesMapPosition(mod.GetObjectPosition(candidate), tag)) {
+         e.faults.push({ id, reason: "air_position_mismatch" });
+         return engineerAirResult("unknown", map, "air_position_mismatch", 0, e);
+       }
+@@ -4336,7 +4371,7 @@ function engineerAirProbe(): EngineerAirRead {
+       const alias: EngineerAirFault = { id, directId, reason: "direct_equals_mismatch" };
+       e.faults.push(alias);
+       e.phase = "direct_position";
+-      if (!engineerNear(mod.GetObjectPosition(direct), w.tag)) {
++      if (!matchesMapPosition(mod.GetObjectPosition(direct), w.tag)) {
+         alias.reason = "direct_position_mismatch";
+         if (!contradiction) contradiction = "direct_position_mismatch";
+       }
+@@ -5143,7 +5178,7 @@ function closeRound(boundaryAlreadyFresh = false) {
+   roundStep("classes_end", resetClassMix);
+   activeReadyAttackLoops = [];
+   pressure.stop();
+-  playerScores.lives.clear();
++  playerScores.resetLives();
+   // The engine has already rolled over: never issue per-player unlocks for old handles.
+   if (!boundaryAlreadyFresh) roundStep("late_end", lateEnd);
+   roundStep("close_end", closeOpening);
+@@ -5460,7 +5495,7 @@ async function OnPlayerDeployed_Undeploy_Is_OOB_Action(eventInfo: any) {
+           life.spawnOOB = false;
+           if (
+             !mod.IsPlayerValid(eventInfo.eventPlayer) ||
+-            (playerScores.lives.has(id) && playerScores.lives.get(id) !== life)
++            (playerScores.hasLife(id) && playerScores.lifeById(id) !== life)
+           )
+             return;
+           mod.SetVariable(mod.ObjectVariable(eventInfo.eventPlayer, IgnoreOOBPlayerVar), false);
+@@ -5929,7 +5964,7 @@ async function OnAIMoveToFailed_AI_Retry_Move_Action(eventInfo: any) {
+     try {
+       const id = mod.GetObjId(eventInfo.eventPlayer),
+         o = defenseOrders.get(id);
+-      if (o && playerScores.lives.get(id) === o.life) {
++      if (o && playerScores.lifeById(id) === o.life) {
+         defenseOrders.delete(id);
+         defenseFailed.set(id, { life: o.life, until: mod.GetMatchTimeElapsed() + 3 });
+       }
+@@ -7100,6 +7135,9 @@ function supportPlayerGone(id: number) {
+   supportReviveDue.delete(id);
+   supportSupplyDue.delete(id);
+ }
++function retireReviveOnUndeploy(player: mod.Player) {
++  if (supportOrder?.kind === "revive") supportRetire(player, "undeploy");
++}
+ function supportRetire(p: mod.Player, reason: string) {
+   if (!supportOrder) return;
+   try {
+@@ -7942,6 +7980,18 @@ async function AI_Scouting(Player: any, eventInfo: any) {
+     }
+   }
+ }
++
++function sprintStarted(eventPlayer: mod.Player) {
++  if (!sprintNav.size) return;
++  try {
++    const id = mod.GetObjId(eventPlayer),
++      n = sprintNav.get(id),
++      now = mod.GetMatchTimeElapsed();
++    if (!n || n.running || !Number.isFinite(now) || mod.Equals(n.player, eventPlayer) !== true) return;
++    n.running = true; // Only reapply once when the engine actually begins the MoveTo action.
++    sprintCheck(n, id, now, true);
++  } catch {}
++}
+ function Version() {
+   mod.AddUIText(
+     "ver",
+@@ -9016,7 +9066,7 @@ async function startNextRound() {
+   mixStage = 0;
+   mixSentTick = -1;
+   roundStep("classes", resetClassMix);
+-  playerScores.lives.clear();
++  playerScores.resetLives();
+   takeInitialRoster();
+   ammoResupplyLastUsedByPlayerId.clear();
+   roundStep("ammo", enableAmmoResupplyVFX);
+@@ -9095,7 +9145,7 @@ export function OnRevived(eventPlayer: mod.Player, eventOtherPlayer: mod.Player)
+   if (deferBoundaryLifecycle(replay) || deferPendingRosterEvent(eventPlayer, replay) ||
+       obsoleteRosterActor(eventPlayer)) return;
+   const obsoleteReviver = obsoleteRosterActor(eventOtherPlayer);
+-  if (tickets.b20Active) ++tickets.b20X[3];
++  tickets.noteRevive();
+   if (!obsoleteReviver) supportConfirmedRevive(eventPlayer, eventOtherPlayer);
+   const eventInfo = { eventPlayer, eventOtherPlayer };
+   if (mod.IsPlayerValid(eventPlayer))
+@@ -9152,13 +9202,8 @@ export async function OnPlayerDied(
+   if (observed?.oob) DisableOutOfBounds({ eventPlayer });
+   areaHit(eventPlayer, eventOtherPlayer, undefined, eventDeathType, true);
+   slDeath(eventPlayer);
+-  if (defenseOrders.size || defenseFailed.size)
+-    try {
+-      if (mod.IsPlayerValid(eventPlayer)) forgetDefense(mod.GetObjId(eventPlayer));
+-    } catch (error) {
+-      defenseFault("release-life", error);
+-    }
+-  if (tickets.b20Active) ++tickets.b20X[tickets.b20Kind(eventPlayer)];
++  releaseDefense(eventPlayer);
++  tickets.noteDeath(eventPlayer);
+   if (supportPaused(eventPlayer)) supportRetire(eventPlayer, "supporter_death");
+   sprintRetire(eventPlayer);
+   rememberFirstLife(eventPlayer, false);
+@@ -9178,7 +9223,7 @@ export async function OnPlayerDied(
+     life.death = {};
+     life.spawnOOB = false;
+     life.point = undefined;
+-    if (!mod.GetVariable(GameOngoingGlobalVar)) playerScores.lives.delete(mod.GetObjId(eventPlayer));
++    if (!mod.GetVariable(GameOngoingGlobalVar)) playerScores.endLife(mod.GetObjId(eventPlayer));
+   }
+   initialDeath(eventPlayer);
+   const eventInfo = { eventPlayer, eventOtherPlayer, eventDeathType, eventWeaponUnlock };
+@@ -9198,14 +9243,14 @@ export async function OnPlayerDied(
+ // Confirmed live-release pairs belong to exactly one deployment. Keep the
+ // revive window open until a lifecycle boundary. Never charge a lone death.
+ function settlePendingDeaths(id?: number, actor?: mod.Player, finishing = false, teamOnly = false) {
+-  const entries = id === undefined ? playerScores.lives.entries() : [[id, playerScores.lives.get(id)] as const];
++  const entries = id === undefined ? playerScores.lifeEntries() : [[id, playerScores.lifeById(id)] as const];
+   for (const [key, life] of entries) {
+     if (!life || life.held || life.spawnOOB) continue;
+     try {
+       if (!teamOnly && life.syncCheck && mod.IsPlayerValid(life.player) && (!actor || mod.Equals(actor, life.player)))
+         tickets.samplePair(life);
+       if (!life.liveRelease?.confirmed || !life.death) continue;
+-      if (!mod.GetVariable(GameOngoingGlobalVar) || playerScores.lives.get(key) !== life) continue;
++      if (!mod.GetVariable(GameOngoingGlobalVar) || playerScores.lifeById(key) !== life) continue;
+       const p = life.player,
+         side = life.liveRelease.side;
+       if (actor && !mod.Equals(actor, p)) continue;
+@@ -9219,7 +9264,7 @@ function settlePendingDeaths(id?: number, actor?: mod.Player, finishing = false,
+       } else if (!actor) {
+         // A departed/replaced actor may already be invalid or aliased. Debit
+         // its recorded team once; never write to a recycled player's stats.
+-        playerScores.lives.delete(key);
++        playerScores.endLife(key);
+         if (mod.GetVariable(PlayerDeathsBleedGlobalVar)) {
+           const t = mod.GetTeam(side);
+           tickets.setScore(t, mod.GetVariable(mod.ObjectVariable(t, TeamScoreTeamVar)) - 1, 0);
+@@ -9241,17 +9286,12 @@ export function OnPlayerDeployed(eventPlayer: mod.Player) {
+   openingHuman(eventPlayer);
+   supportRetire(eventPlayer, "new_life");
+   sprintRetire(eventPlayer);
+-  if (defenseOrders.size || defenseFailed.size)
+-    try {
+-      if (mod.IsPlayerValid(eventPlayer)) forgetDefense(mod.GetObjId(eventPlayer));
+-    } catch (error) {
+-      defenseFault("release-life", error);
+-    }
++  releaseDefense(eventPlayer);
+   if (mod.IsPlayerValid(eventPlayer)) {
+     const b20Id = mod.GetObjId(eventPlayer);
+-    tickets.b20Charged.delete(b20Id);
+-    if (playerScores.lives.get(b20Id)?.oob) DisableOutOfBounds({ eventPlayer });
+-    playerScores.lives.set(b20Id, {
++    tickets.beginTicketLife(b20Id);
++    if (playerScores.lifeById(b20Id)?.oob) DisableOutOfBounds({ eventPlayer });
++    playerScores.beginLife(b20Id, {
+       player: eventPlayer,
+       held: false,
+       ticketAI: initialHuman(eventPlayer) === false
+@@ -9457,7 +9497,7 @@ function finishPlayerLeave(eventNumber: number, owner: RosterOwner) {
+   mixSeen.delete(eventNumber);
+   mixLast.delete(eventNumber);
+   dropClassMember(eventNumber);
+-  playerScores.lives.delete(eventNumber);
++  playerScores.endLife(eventNumber);
+   seenAt.delete(eventNumber);
+   joinAt.delete(eventNumber);
+   deploymentAudit.delete(eventNumber);
+@@ -9475,7 +9515,7 @@ export function OnPlayerUndeploy(eventPlayer: mod.Player) {
+   const replay = () => OnPlayerUndeploy(eventPlayer);
+   if (deferBoundaryLifecycle(replay) || deferPendingRosterEvent(eventPlayer, replay) ||
+       obsoleteRosterActor(eventPlayer)) return;
+-  if (supportOrder?.kind === "revive") supportRetire(eventPlayer, "undeploy");
++  retireReviveOnUndeploy(eventPlayer);
+   if (eventPlayer == null || !mod.IsPlayerValid(eventPlayer)) return;
+   const id = mod.GetObjId(eventPlayer);
+   if (!Number.isInteger(id) || id < 0) return;
+@@ -9487,7 +9527,7 @@ export function OnPlayerUndeploy(eventPlayer: mod.Player) {
+   } catch {
+     return;
+   }
+-  if (!life && playerScores.lives.has(id)) return; // obsolete actor for a reused ID
++  if (!life && playerScores.hasLife(id)) return; // obsolete actor for a reused ID
+   if (life && tickets.samplePair(life)) return;
+   if (!life) tickets.b20Release(eventPlayer, id);
+   if (
+@@ -9515,13 +9555,13 @@ export function OnPlayerUndeploy(eventPlayer: mod.Player) {
+     if (alive === true) {
+       life.pendingTicketRelease = undefined;
+       life.liveRelease = { side, time };
+-      if (tickets.b20Active) ++tickets.b20X[9];
++      tickets.noteRelease("live");
+       return;
+     }
+     if (!life.pendingTicketRelease || !tickets.recentPair(life.pendingTicketRelease.time)) {
+       life.pendingTicketRelease = { side, time };
+-      if (tickets.b20Active) ++tickets.b20X[7];
+-    } else if (tickets.b20Active) ++tickets.b20Y[0];
++      tickets.noteRelease("pending");
++    } else tickets.noteRelease("missing");
+     return;
+   }
+   finishScoreUndeploy(eventPlayer, marker, life);
+@@ -9537,16 +9577,11 @@ function finishScoreUndeploy(
+   supportRetire(eventPlayer, "undeploy");
+   sprintRetire(eventPlayer);
+   if (life?.ticketAI) engineerRelease(eventPlayer);
+-  if (defenseOrders.size || defenseFailed.size)
+-    try {
+-      if (mod.IsPlayerValid(eventPlayer)) forgetDefense(id);
+-    } catch (error) {
+-      defenseFault("release-life", error);
+-    }
++  releaseDefense(eventPlayer, id);
+   mod.SetVariable(marker, false);
+   slInterrupt(eventPlayer, "release");
+   if (!life && lateSlots.has(id)) return;
+-  if (initialStarted && !preOpen && !playerScores.lives.has(id) && !manualSlots.has(id) && !lateSlots.has(id))
++  if (initialStarted && !preOpen && !playerScores.hasLife(id) && !manualSlots.has(id) && !lateSlots.has(id))
+     return;
+   rememberFirstLife(eventPlayer, false);
+   const eventInfo = { eventPlayer, releaseSide };
+@@ -9559,7 +9594,7 @@ function finishScoreUndeploy(
+     }
+   }
+   if (initialUndeployed(eventPlayer)) {
+-    if (tickets.b20Active) ++tickets.b20Y[2];
++    tickets.noteRelease("initial");
+     if (life) life.held = true;
+     mod.SetVariable(mod.ObjectVariable(eventPlayer, OnPointPlayerVar), false);
+     return;
+@@ -9669,26 +9704,13 @@ export async function OnPlayerEnterVehicle(eventPlayer: mod.Player, eventVehicle
+   slInterrupt(eventPlayer, "vehicle");
+   supportRetire(eventPlayer, "entered_vehicle");
+   sprintRetire(eventPlayer);
+-  if (defenseOrders.size || defenseFailed.size)
+-    try {
+-      if (mod.IsPlayerValid(eventPlayer)) forgetDefense(mod.GetObjId(eventPlayer));
+-    } catch (error) {
+-      defenseFault("release-life", error);
+-    }
++  releaseDefense(eventPlayer);
+   const eventInfo = { eventPlayer, eventVehicle };
+   let eventNum = 21;
+   await OnPlayerEnterVehicle_AI_Enter_Vehicle(modlib.getPlayerCondition(eventPlayer, eventNum++), eventInfo);
+ }
+ export function OnAIMoveToRunning(eventPlayer: mod.Player) {
+-  if (!sprintNav.size) return;
+-  try {
+-    const id = mod.GetObjId(eventPlayer),
+-      n = sprintNav.get(id),
+-      now = mod.GetMatchTimeElapsed();
+-    if (!n || n.running || !Number.isFinite(now) || mod.Equals(n.player, eventPlayer) !== true) return;
+-    n.running = true; // Only reapply once when the engine actually begins the MoveTo action.
+-    sprintCheck(n, id, now, true);
+-  } catch {}
++  sprintStarted(eventPlayer);
+ }
+ export async function OnAIMoveToFailed(eventPlayer: mod.Player) {
+   if (revivePaused(eventPlayer)) return;
+@@ -9862,7 +9884,7 @@ function mixPoll(now: number, final = false) {
+   }
+   mixLast = next;
+   let def: ReturnType<typeof defenseSnapshot> | undefined;
+-  if (DEFENSE.enabled && defenseFlags.size)
++  if (hasDefenseSnapshot())
+     try {
+       def = defenseSnapshot(now, observedLive);
+     } catch {
+@@ -9914,8 +9936,10 @@ class SquadScores {
+     number,
+     { player: mod.Player; widget: mod.UIWidget; points: number; choice: number; seconds: number }
+   >();
+-  readonly squadDeparted = new Set<number>();
+-  readonly squadOwners = new Map<number, mod.Player>();
++  get squadDeparted(): ReadonlySet<number> { return this.departedIds; }
++  private readonly departedIds = new Set<number>();
++  get squadOwners(): ReadonlyMap<number, mod.Player> { return this.ownersById; }
++  private readonly ownersById = new Map<number, mod.Player>();
+   readonly members = new Map<number, string>();
+   readonly squadMissing = new Set<number>();
+   readonly squadPendingUI = new Set<number>();
+@@ -9926,9 +9950,9 @@ class SquadScores {
+   private squadSecond = -1;
+   squadAwaitingDeploy(id: number): boolean {
+     try {
+-      const p = this.squadOwners.get(id),
++      const p = this.ownersById.get(id),
+         key = this.members.get(id);
+-      if (!p || !key || this.squadDeparted.has(id) || !mod.IsPlayerValid(p) || mod.GetObjId(p) !== id)
++      if (!p || !key || this.departedIds.has(id) || !mod.IsPlayerValid(p) || mod.GetObjId(p) !== id)
+         return false;
+       if (mod.GetVariable(mod.ObjectVariable(p, RuntimeSoldierAvailablePlayerVar)) !== false) return false;
+       const side = initialTeam(p);
+@@ -10172,11 +10196,11 @@ class SquadScores {
+         reject = 0;
+         return;
+       }
+-      if (!Number.isInteger(id) || id < 0 || this.squadDeparted.has(id)) {
++      if (!Number.isInteger(id) || id < 0 || this.departedIds.has(id)) {
+         reject = 1;
+         return;
+       }
+-      const owner = this.squadOwners.get(id);
++      const owner = this.ownersById.get(id);
+       if (owner && owner !== player && mod.Equals(owner, player) !== true) {
+         reject = 2;
+         return;
+@@ -10199,7 +10223,7 @@ class SquadScores {
+       const c = this.sqBucket(key);
+       c.f[kind] += delta;
+       this.members.set(id, key);
+-      this.squadOwners.set(id, player);
++      this.ownersById.set(id, player);
+       this.squadMissing.delete(id);
+       const account = this.accounts.get(key);
+       if (account) account.points += delta;
+@@ -10356,7 +10380,7 @@ class SquadScores {
+             ++this.sqSkips[0];
+             continue;
+           }
+-          if (this.squadDeparted.has(id)) {
++          if (this.departedIds.has(id)) {
+             ++this.sqSkips[1];
+             continue;
+           }
+@@ -10364,14 +10388,14 @@ class SquadScores {
+             ++this.sqSkips[2];
+             continue;
+           }
+-          const owner = this.squadOwners.get(id);
++          const owner = this.ownersById.get(id);
+           if (owner && owner !== player && mod.Equals(owner, player) !== true) {
+             complete = false;
+             ++this.sqSkips[3];
+             continue;
+           }
+           present.add(id);
+-          this.squadOwners.set(id, player);
++          this.ownersById.set(id, player);
+           const probe: SQProbe = { s: "", a: "-" };
+           const key = this.readKey(player, probe);
+           this.squadMissing.delete(id);
+@@ -10406,7 +10430,7 @@ class SquadScores {
+         }
+       if (draw) for (const id of this.views.keys()) if (!present.has(id)) this.clearSquadScoreView(id);
+       if (draw && complete)
+-        for (const id of this.squadOwners.keys())
++        for (const id of this.ownersById.keys())
+           if (!present.has(id)) {
+             if (this.squadAwaitingDeploy(id)) {
+               this.squadMissing.delete(id);
+@@ -10418,7 +10442,7 @@ class SquadScores {
+             }
+             this.squadMissing.delete(id);
+             this.members.delete(id);
+-            this.squadOwners.delete(id);
++            this.ownersById.delete(id);
+           }
+       this.expireVacantSquads();
+     } catch {
+@@ -10433,23 +10457,23 @@ class SquadScores {
+   }
+   join(player: mod.Player, id: number) {
+     try {
+-      const prior = this.squadOwners.get(id);
++      const prior = this.ownersById.get(id);
+       if (prior && mod.Equals(prior, player) !== true) {
+         this.clearSquadScoreView(id);
+         this.members.delete(id);
+         this.expireVacantSquads();
+       }
+       this.squadMissing.delete(id);
+-      this.squadOwners.set(id, player);
+-      this.squadDeparted.delete(id);
++      this.ownersById.set(id, player);
++      this.departedIds.delete(id);
+     } catch {}
+   }
+   leave(id: number) {
+     slLeave(id);
+-    this.squadDeparted.add(id);
++    this.departedIds.add(id);
+     this.members.delete(id);
+     this.squadMissing.delete(id);
+-    this.squadOwners.delete(id);
++    this.ownersById.delete(id);
+     this.clearSquadScoreView(id);
+     if (this.accounts.size) {
+       this.reconcileSquadScores(false);
+@@ -10462,8 +10486,8 @@ class SquadScores {
+     this.squadSecond = -1;
+     this.sqStart();
+     this.accounts.clear();
+-    this.squadOwners.clear();
+-    this.squadDeparted.clear();
++    this.ownersById.clear();
++    this.departedIds.clear();
+     this.members.clear();
+     this.squadMissing.clear();
+     for (const id of this.squadPendingUI) this.clearSquadScoreView(id);

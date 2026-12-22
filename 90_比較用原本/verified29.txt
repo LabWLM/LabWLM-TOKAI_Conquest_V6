@@ -1,0 +1,33 @@
+2026-12-22T09:08:28.337Z verify Node v24.15.0
+Parts: 50
+script.ts 449267 bytes SHA256 315ce44ae716c7111965061517a1c5e52004265592e73fe576057e056cba8e0f IDENTICAL
+strings.json 9793 bytes SHA256 a414e544df94bf8c910209950123c982222f799292c9628f430137f927ed1561 IDENTICAL
+PASS TypeScript 5.9.3 strict, 35 exports; SDK %USERPROFILE%\Desktop\PortalSDK 2.1.3
+PASS independent-followup
+PASS roster-propagation
+PASS live-start-without-end
+PASS clock-witness-regressions
+PASS held-after-close-clock-error
+PASS live-sdk-clock
+PASS independent-countdown-fallback
+PASS late-end-reaudit
+PASS end-notification
+PASS cycle2-lifecycle-order
+PASS cycle4-score-award
+PASS cycle5-deploy-continuation
+PASS capture-award-boundary
+PASS cross-boundary-experiment
+PASS deploy-continuation-boundary
+PASS no-end-experiment
+PASS request28-fix-regression
+PASS round-boundary
+PASS round-boundary-guarded
+PASS score-award-boundary
+PASS oob
+PASS wall
+PASS request
+PASS warnings
+PASS external 31, death 28, HUD 48
+Running 64-player simulation: 10 x 45 minutes at 10 Hz ...
+PASS 10 rounds, 1365/1365, no pending tasks, locks or waits
+PASS all checks. Portal files: %USERPROFILE%\Downloads\TOKAI-Request29\dist
