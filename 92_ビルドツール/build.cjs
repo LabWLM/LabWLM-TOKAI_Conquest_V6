@@ -11,18 +11,23 @@ const baseline = {
   'strings.json':'a414e544df94bf8c910209950123c982222f799292c9628f430137f927ed1561'
 };
 const mode = process.argv[2] || 'build';
-const profile = process.argv[3] || 'standard';
-assert(['standard','custom'].includes(profile),'Expected standard or custom');
-const logs = '04_検査結果/'+botFolder(profile);
-const latest = logs+(mode==='docs'?'/docs.txt':'/latest.txt');
-const log = message => {
-  console.log(message);
-  fs.appendFileSync(latest, message+'\n');
-};
+const selected = process.argv[3] || 'standard';
+const profiles = mode==='verify' && selected==='all' ? ['standard','custom'] : [selected];
+function context(profile) {
+  assert(['standard','custom'].includes(profile),'Expected standard or custom');
+  const folder = botFolder(profile);
+  const logs = '04_検査結果/'+folder;
+  const latest = logs+(mode==='docs'?'/docs.txt':'/latest.txt');
+  const log = message => {
+    console.log(message);
+    fs.appendFileSync(latest,message+'\n');
+  };
+  return {profile,folder,logs,latest,log};
+}
 const read = file => fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'');
 const json = file => JSON.parse(read(file));
 
-function assemble(dir) {
+function assemble(dir,{profile,logs,log}) {
   const order = json('結合するtsファイル一覧.json');
   assert.equal(hash(JSON.stringify(order)),'87d40cfc9d5dfa3a3d7395f9f3d8611223b5162d186602dfcc7725774a6b2540','Review initialization order before changing 結合するtsファイル一覧.json');
   const {script,locations,origins,slots} = require('./profile.cjs')(order,profile);
@@ -47,7 +52,7 @@ function assemble(dir) {
   return {bytes,locations,origins};
 }
 
-function typecheck(dir, locations, origins){
+function typecheck(dir, locations, origins, {profile,logs,log}){
   const sdk = path.resolve(process.env.PORTAL_SDK || path.join(require('node:os').homedir(),'Desktop','PortalSDK 2.1.3'));
   assert(fs.existsSync(path.join(sdk,'tsconfig.json')),'Set PORTAL_SDK to the Portal SDK directory. Tried '+sdk);
   process.env.TYPESCRIPT_PATH = path.join(root,'93_同梱ライブラリ','typescript');
@@ -67,38 +72,43 @@ function typecheck(dir, locations, origins){
   const exports = api(read(path.join(dir,'script.ts')));
   assert.deepEqual(exports,api(read('90_比較用原本/script.ts')),'Portal event signatures changed');
   require('./dependencies.cjs')(ts,program,path.join(dir,'script.ts'),locations,log,profile,origins);
-  log('PASS TypeScript '+ts.version+' strict, '+exports.length+' exports; SDK '+sdk);
+  log('PASS TypeScript '+ts.version+' strict, '+exports.length+' exports; SDK '+path.basename(sdk));
 }
 
-function build(dir){
+function build(dir,ctx){
+  const {profile,log,folder} = ctx;
   assert(['build','verify','check','docs'].includes(mode),'Use build, verify, docs or check');
   assert(Number(process.versions.node.split('.')[0])>=24,'Node.js 24 LTS required');
-  const {bytes,locations,origins} = assemble(dir);
-  typecheck(dir,locations,origins);
+  const {bytes,locations,origins} = assemble(dir,ctx);
+  typecheck(dir,locations,origins,ctx);
   if (mode==='check' || mode==='docs') return log('PASS checks only. No 01_Portalアップロード用 update.');
   fs.cpSync('91_自動テスト',dir,{recursive:true});
   require('./regression.cjs')(dir,log,hash(bytes['script.ts']),profile);
   for(const [file,data] of Object.entries(bytes)){
     assert(data.equals(fs.readFileSync(path.join(dir,file))),'Test input changed: '+file);
   }
-  const output = path.join(root,'01_Portalアップロード用',botFolder(profile));
-  fs.mkdirSync(output,{recursive:true});
-  for(const file of Object.keys(bytes)){
-    fs.renameSync(path.join(dir,file),path.join(output,file));
-    assert(bytes[file].equals(fs.readFileSync(path.join(output,file))));
-  }
-  log('PASS all checks. Portal files: '+output);
+  return {folder,bytes};
 }
-fs.mkdirSync(logs,{recursive:true});
+const targets = profiles.map(context);
 const lock = path.join(root,'.building');
 try{fs.mkdirSync(lock)}catch{console.error('Cannot acquire .building lock. Check for another build.');process.exit(1)}
 try {
-  fs.writeFileSync(latest,new Date().toISOString()+' '+mode+' Node '+process.version+'\n');
-  build(lock);
+  for (const {logs,latest} of targets) {
+    fs.mkdirSync(logs,{recursive:true});
+    fs.writeFileSync(latest,new Date().toISOString()+' '+mode+' Node '+process.version+'\n');
+  }
+  const results = targets.map(ctx=>{
+    const dir = path.join(lock,ctx.profile);
+    fs.mkdirSync(dir);
+    return build(dir,ctx);
+  });
+  if (mode==='build' || mode==='verify') {
+    require('./publish.cjs')(results);
+    for (const ctx of targets) ctx.log('PASS all checks. Portal files: 01_Portalアップロード用/'+ctx.folder);
+  }
 } catch(error) {
-  log('FAIL '+error.stack+'\nDo not import 01_Portalアップロード用. Read '+logs+'/latest.txt.');
   process.exitCode = 1;
+  for (const ctx of targets) ctx.log('FAIL '+error.stack+'\nDo not import 01_Portalアップロード用. Read '+ctx.latest+'.');
 } finally {
   fs.rmSync(lock,{recursive:true,force:true});
 }
-

@@ -2,6 +2,15 @@
 
 **実機検証用です。** 満員時のチーム交換は検証中です。分隊支援は試験用に無償化し、発動時間を短縮しています。正式版の運用には [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) をお使いください。
 
+## Portal に取り込む2ファイル
+
+**同じ出力フォルダーの `script.ts` と `strings.json` をセットで使ってください。** 01・04・11 は内容が変わらなくても毎回両方を生成し、更新日時をミリ秒単位で揃えます。04 では複数の版が同じ日時になるため、フォルダー名も確認してください。
+
+- 検査やテストが失敗した場合は、前回の出力を維持します。04 は全ての版が合格してから更新します。
+- `01_Portalアップロード用` の各版のフォルダーには2ファイルだけを置いてください。別のファイルがある場合は保護のため更新を中止します。
+- 日時はローカルで生成した直後のものです。GitHub からの取得やコピーで変わる場合があります。
+- 出力処理のテストは `node 92_ビルドツール/publish.test.cjs` で実行できます。
+
 ## 操作ファイルの選び方
 
 | 出力先 | Portal用script.tsファイルを生成 | ソースコードを検査 |
@@ -21,7 +30,7 @@
 
 | 目的 | ブランチ | 内容 |
 | --- | --- | --- |
-| 通常プレイ・正式版の参照 | [main](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/main) | ver261220 · Portal コード `19xfn` |
+| 通常プレイ・正式版の参照 | [最新正式版](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) | ver261220 · Portal コード `19xfn` |
 | 開発・実機検証 | [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | 日本語の分割開発環境。満員時のシャッフルを検証中 |
 | 公開時の原本と比較 | [公開保存版/ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E5%85%AC%E9%96%8B%E4%BF%9D%E5%AD%98%E7%89%88/ver261220) | 公開時点のスクリプトと表示文字列 |
 | 旧リリースの比較 | [source-history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) | 過去の配布物から復元した履歴 |

@@ -1,11 +1,11 @@
-2026-12-22T15:23:08.653Z verify Node v24.15.0
+2026-12-22T15:34:58.618Z verify Node v24.15.0
 Request35 standard / 65 parts / 52 hooks
 script.ts 317833 bytes SHA256 30e829f866fc04724a4812ca68f859f2a39c1003f482917e26e49b036d68e3b5
 strings.json 9793 bytes SHA256 a414e544df94bf8c910209950123c982222f799292c9628f430137f927ed1561
 Reports: 1403 variables, 677 functions, 65 files, 396 edges
 Generated 03_開発資料/標準BOT_通常用/ (variables, parameters, dependencies)
 PASS dependencies: 396 file pairs, 1209 named references
-PASS TypeScript 5.9.3 strict, 35 exports; SDK %USERPROFILE%\Desktop\PortalSDK 2.1.3
+PASS TypeScript 5.9.3 strict, 35 exports; SDK PortalSDK 2.1.3
 PASS AI profile standard
 PASS independent-followup
 PASS roster-propagation
@@ -34,4 +34,4 @@ PASS warnings
 PASS external 31, death 28, HUD 48
 Running 64-player simulation: 10 x 45 minutes at 10 Hz ...
 PASS 10 rounds, 1365/1365, no pending tasks, locks or waits
-PASS all checks. Portal files: .\01_Portalアップロード用\標準BOT_通常用
+PASS all checks. Portal files: 01_Portalアップロード用/標準BOT_通常用
