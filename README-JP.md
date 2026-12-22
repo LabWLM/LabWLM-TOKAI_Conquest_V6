@@ -4,6 +4,17 @@ Battlefield 6 Portal の **TOKAI_Server_JPN CustomConquest ver261220**（コー�
 
 **最新正式版　ver261220**　[ソースZIPをダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) · [リリース一覧](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases)
 
+## 使う版を選ぶ
+
+| 目的 | ブランチ | 内容 |
+| --- | --- | --- |
+| 通常プレイ・正式版の参照 | [main](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/main) | ver261220 · Portal コード `19xfn` |
+| 開発・実機検証 | [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | 日本語の分割開発環境。満員時のシャッフルを検証中 |
+| 公開時の原本と比較 | [公開保存版/ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E5%85%AC%E9%96%8B%E4%BF%9D%E5%AD%98%E7%89%88/ver261220) | 公開時点のスクリプトと表示文字列 |
+| 旧リリースの比較 | [source-history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) | 過去の配布物から復元した履歴 |
+
+[正式版リリース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [Commander版の別リポジトリ](https://github.com/LabWLM/tokai-conquest-2.0-abbasid-commander)
+
 ## 遊ぶには
 
 Battlefield 6 の Portal でエクスペリエンスコード `19xfn` を検索してください。
