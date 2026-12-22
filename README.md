@@ -4,13 +4,14 @@
 
 ## 操作ファイルの選び方
 
-| 番号 | 操作 | 対象 |
+| 出力先 | Portal用script.tsファイルを生成 | ソースコードを検査 |
 |---|---|---|
-| 01 | Portal用の script.ts と strings.json を生成 | 標準BOT版 |
-| 02 | 出力を更新せずソースコードを検査 | 標準BOT版 |
-| 03 | 変数台帳・引数仕様書・依存関係図を生成 | 両BOT版 |
-| 04 | 配布時の原本と照合し、生成とオフラインテストを実行 | 両BOT版 |
-| 11・12 | 生成・検査 | 研究用のカスタムBOT版 |
+| [標準BOT_通常用](01_Portalアップロード用/標準BOT_通常用/) | **01** | **02** |
+| [カスタムBOT_研究用](01_Portalアップロード用/カスタムBOT_研究用/) | **11** | **12** |
+
+01 と 11 はどちらも `script.ts` と `strings.json` を生成します。Portal には同じフォルダーの2ファイルを使ってください。02 と 12 は検査のみで、出力を更新しません。
+
+**03** は両BOT版の開発資料を生成します。**04** は両BOT版を配布時の原本と照合し、オフラインテストを実行します。
 
 普段の開発では **01** を使います。**04** は配布時とコードが異なると停止するため、編集後の確認には **01** または **11** を使ってください。
 
@@ -31,7 +32,7 @@
 
 1. [Request35のZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/archive/refs/heads/%E9%96%8B%E7%99%BA%E7%89%88/Request35.zip) を展開します。Windows、Node.js 24、EA Portal SDK 2.1.3.0 を用意し、環境変数 `PORTAL_SDK` に SDK の tsconfig.json があるフォルダを指定します。
 2. [機能別の修正先](00_機能別の修正先.md) から [編集用ソース](02_ソースコード/) を開きます。開幕時の抽選は [Shuffle.ts](02_ソースコード/Players/Shuffle.ts) にあります。
-3. `01_Portal用script.tsファイルを生成.bat` を実行します。最後に `PASS all checks` が出たら、[標準BOT版の出力](01_Portalアップロード用/標準BOT_通常用/) の script.ts と strings.json を同じ組で使います。
+3. `01_標準BOT_通常用_Portal用script.tsファイルを生成.bat` を実行します。最後に `PASS all checks` が出たら、[標準BOT版の出力](01_Portalアップロード用/標準BOT_通常用/) の script.ts と strings.json を同じ組で使います。
 
 Portal 側で標準BOTの穴埋めを各軍32枠に設定し、試験時は「カスタムロジックでチームを割り当てる」をオンにします。[8マップの配置データと登録順](maps/README.md) を参照してください。SDK と Portal の設定は別途必要です。releases は旧版の参考資料です。
 
