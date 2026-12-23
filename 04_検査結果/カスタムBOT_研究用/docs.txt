@@ -1,10 +1,10 @@
-2026-12-22T15:46:13.779Z docs Node v24.15.0
-Request35 custom / 82 parts / 52 hooks
-script.ts 452600 bytes SHA256 f5dd1f50f9ac75193fc16ede1d831591854e36657adc300a1b96c8d9d7724c2b
+2026-12-23T13:04:56.566Z docs Node v24.15.0
+Dev36 custom / 82 parts / 52 hooks
+script.ts 452707 bytes SHA256 edf32fd67372e07fb63fa45db73bc52fe79ecb39a7ae45882c53c9354e5389a5
 strings.json 9793 bytes SHA256 a414e544df94bf8c910209950123c982222f799292c9628f430137f927ed1561
 [strings] JSON 366件、未定義 0件、引数不一致 0件、未使用候補 326件、動的・要確認 0件、直接記述 17件
 [strings] WARN 未使用候補 s0, s1, s2, s3, s4, s5 … → 04_表示文字列の使用箇所.md
-Reports: 2005 variables, 878 functions, 82 files, 561 edges
+Reports: 2006 variables, 878 functions, 82 files, 561 edges
 Generated 03_開発資料/カスタムBOT_研究用/ (variables, parameters, dependencies)
 PASS dependencies: 561 file pairs, 1579 named references
 PASS TypeScript 5.9.3 strict, 35 exports; SDK PortalSDK 2.1.3

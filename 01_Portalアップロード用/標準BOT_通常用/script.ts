@@ -8498,7 +8498,7 @@ const ART_TRIAL = true;
 const ART = {
   delay: ART_TRIAL ? 3 : 10,
   spacing: 1,
-  ring: 7.5,
+  ring: 11.25,
   range: 5,
   timeout: 1.5,
   ttl: 12,
@@ -8516,11 +8516,13 @@ const artRays = new Map<number, ArtRay>(),
   artStale = new Set<number>();
 let artBudget = 0;
 function artBegin(xyz: number[], t: number): ArtPlan {
-  const spots: ArtSpot[] = [{ axis: xyz, status: "new" }];
-  for (let k = 0; k < 7; k++) {
-    const a = (2 * Math.PI * k) / 7;
+  const spots: ArtSpot[] = [];
+  for (let k = 0; k < 8; k++) {
+    const angle = 2 * Math.PI * Math.random();
+    // Sample by area so impacts do not cluster at the center.
+    const radius = ART.ring * Math.sqrt(Math.random());
     spots.push({
-      axis: [xyz[0] + ART.ring * Math.cos(a), xyz[1], xyz[2] + ART.ring * Math.sin(a)],
+      axis: [xyz[0] + radius * Math.cos(angle), xyz[1], xyz[2] + radius * Math.sin(angle)],
       status: "new"
     });
   }

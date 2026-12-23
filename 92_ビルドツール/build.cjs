@@ -34,10 +34,10 @@ function assemble(dir,{profile,logs,log}) {
   fs.writeFileSync(logs+'/lines.csv','first,last,file\n'+locations.map(row=>row.join(',')).join('\n')+'\n');
   const bytes = {'script.ts':Buffer.from(script),'strings.json':fs.readFileSync('02_ソースコード/strings.json')};
   const strings=require('./strings.cjs').parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes['strings.json']));
-  log('Request35 '+profile+' / '+locations.length+' parts / '+slots+' hooks');
+  log('Dev36 '+profile+' / '+locations.length+' parts / '+slots+' hooks');
   const release = {
-    standard:'30e829f866fc04724a4812ca68f859f2a39c1003f482917e26e49b036d68e3b5',
-    custom:'f5dd1f50f9ac75193fc16ede1d831591854e36657adc300a1b96c8d9d7724c2b'
+    standard:'3f8d774a0f671b51499a6ecd7f3a39f476e22ac2800815dd6d12e41f7ca5c10d',
+    custom:'edf32fd67372e07fb63fa45db73bc52fe79ecb39a7ae45882c53c9354e5389a5'
   };
   for(const [file,data] of Object.entries(bytes)){
     assert.equal(hash(fs.readFileSync('90_比較用原本/'+file)),baseline[file],'Reference modified: '+file);
@@ -45,7 +45,7 @@ function assemble(dir,{profile,logs,log}) {
     log(file+' '+data.length+' bytes SHA256 '+digest);
     if(mode==='verify'){
       const expected = file==='script.ts' ? release[profile] : baseline[file];
-      assert.equal(digest,expected,'Request35 mismatch: '+file);
+      assert.equal(digest,expected,'Dev36 mismatch: '+file);
     }
     fs.writeFileSync(path.join(dir,file),data);
   }

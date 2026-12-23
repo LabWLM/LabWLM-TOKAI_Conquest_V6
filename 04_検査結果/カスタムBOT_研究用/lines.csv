@@ -77,7 +77,7 @@ first,last,file
 12031,12193,HUD/Countdown.ts
 12194,12222,HUD/Notices.ts
 12223,12310,Diagnostics/Smoke.ts
-12311,12476,Squads/ArtilleryTargeting.ts
-12477,12587,Squads/Artillery.ts
-12588,12923,Squads/AreaDamage.ts
-12924,13102,HUD/ArtilleryWarning.ts
+12311,12478,Squads/ArtilleryTargeting.ts
+12479,12589,Squads/Artillery.ts
+12590,12925,Squads/AreaDamage.ts
+12926,13104,HUD/ArtilleryWarning.ts

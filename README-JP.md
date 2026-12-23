@@ -1,4 +1,6 @@
-# TOKAI Conquest V6　開発版 / Request35
+# TOKAI Conquest V6　開発版 / Dev36
+
+Dev36では砲撃の着弾半径を7.5mから11.25mに拡大しました。円内に8発をランダムに配置します。各弾の効果半径は5mのままで、退避警告は中心から16.25m以内に表示します。
 
 **実機検証用です。** 満員時のチーム交換は検証中です。分隊支援は試験用に無償化し、発動時間を短縮しています。正式版の運用には [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) をお使いください。
 
@@ -36,14 +38,14 @@
 
 普段の開発では **01** を使います。**04** は配布時とコードが異なると停止するため、編集後の確認には **01** または **11** を使ってください。
 
-[結合するtsファイル一覧.json](結合するtsファイル一覧.json) の順序は検査で固定しています。Request35 では新規ファイルの自動登録を行いません。
+[結合するtsファイル一覧.json](結合するtsファイル一覧.json) の順序は検査で固定しています。Dev36 では新規ファイルの自動登録を行いません。
 
 ## 使う版を選ぶ
 
 | 目的 | ブランチ | 内容 |
 | --- | --- | --- |
 | 通常プレイ・正式版の参照 | [最新正式版](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) | ver261220 · Portal コード `19xfn` |
-| 開発・実機検証 | [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | 日本語の分割開発環境。満員時のシャッフルを検証中 |
+| 開発・実機検証 | [開発版/Dev36](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Dev36) | 日本語の分割開発環境。ランダム砲撃と満員時のシャッフルを検証中 |
 | 公開時の原本と比較 | [公開保存版/ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E5%85%AC%E9%96%8B%E4%BF%9D%E5%AD%98%E7%89%88/ver261220) | 公開時点のスクリプトと表示文字列 |
 | 旧リリースの比較 | [source-history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) | 過去の配布物から復元した履歴 |
 
@@ -51,7 +53,7 @@
 
 ## 標準BOT版で始める
 
-1. [Request35のZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/archive/refs/heads/%E9%96%8B%E7%99%BA%E7%89%88/Request35.zip) を展開します。Windows、Node.js 24、EA Portal SDK 2.1.3.0 を用意し、環境変数 `PORTAL_SDK` に SDK の tsconfig.json があるフォルダを指定します。
+1. Dev36のフォルダを開きます。Windows、Node.js 24、EA Portal SDK 2.1.3.0 を用意し、環境変数 `PORTAL_SDK` に SDK の tsconfig.json があるフォルダを指定します。
 2. [機能別の修正先](00_機能別の修正先.md) から [編集用ソース](02_ソースコード/) を開きます。開幕時の抽選は [Shuffle.ts](02_ソースコード/Players/Shuffle.ts) にあります。
 3. `01_標準BOT_通常用_Portal用script.tsファイルを生成.bat` を実行します。最後に `PASS all checks` が出たら、[標準BOT版の出力](01_Portalアップロード用/標準BOT_通常用/) の script.ts と strings.json を同じ組で使います。
 
@@ -66,7 +68,7 @@ Portal 側で標準BOTの穴埋めを各軍32枠に設定し、試験時は「�
 
 ## English summary
 
-Request35 is a development build for testing team shuffling. Use the standard BOT profile for online tests. The custom BOT profile is experimental. For normal play, use [the stable release](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220).
+Dev36 is a development build for testing randomized artillery and team shuffling. Use the standard BOT profile for online tests. The custom BOT profile is experimental. For normal play, use [the stable release](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220).
 
 ## クレジット
 

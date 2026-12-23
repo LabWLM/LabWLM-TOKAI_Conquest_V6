@@ -25,7 +25,19 @@ mod.SetWorldIconImage=(h,k)=>h.key=k;mod.SetWorldIconColor=noop;mod.SetWorldIcon
 mod.PlaySound=(...args)=>{if(mode==='mute')throw Error('audio');plays.push([...args,t])};
 mod.StopSound=h=>h.stopped=true;
 for(const x of roster){x.pos=[15,5,1];x.hp=x.max=100}
-o.pos=[27.51,5,1];f.pos=[27.5,5,1];
+o.pos=[31.26,5,1];f.pos=[31.25,5,1];
+const impacts=read('artBegin([15,5,1],0).spots');
+assert.equal(impacts.length,8);
+for(const {axis:[x,y,z]} of impacts){
+  assert.equal(y,5);
+  assert(Math.hypot(x-15,z-1)<=11.25+1e-10);
+}
+if(mode==='normal'){
+  const sample=read('(()=>{const rand=Math.random;try{const draws=[0,.25,.25,1];Math.random=()=>draws.shift()??0;return artBegin([0,0,0],0).spots}finally{Math.random=rand}})()');
+  assert.deepEqual([...sample[0].axis],[5.625,0,0]);
+  assert(Math.abs(sample[1].axis[0])<1e-10);
+  assert.equal(sample[1].axis[2],11.25);
+}
 const badge=x=>[...ui.values()].filter(w=>w.p===x&&w.name.startsWith('TOKAI_ArtWarn_')).length;
 const draw=mod.AddUIText,placements=[];
 mod.AddUIText=(...a)=>{if(a[0].startsWith('TOKAI_ArtWarn_'))placements.push(a);draw(...a)};
@@ -50,7 +62,7 @@ if(mode==='change'){
  e.side=1;f.side=2;step();assert.equal(badge(f),0);assert.equal(badge(e),1);
  env.slDeath(p);p.alive=false;assert.equal(badge(p),0);step();
  env.squadLeave(e.id);roster=roster.filter(x=>x!==e);assert.equal(badge(e),0);
- const fresh=actor(7,'S',false,false,1);fresh.pos=[14,6,2];register(fresh);roster.push(fresh);step();assert.equal(badge(fresh),1);fresh.pos=[0,5,1];step();assert.equal(badge(fresh),0);
+ const fresh=actor(7,'S',false,false,1);fresh.pos=[14,6,2];register(fresh);roster.push(fresh);step();assert.equal(badge(fresh),1);fresh.pos=[0,5,1];step();assert.equal(badge(fresh),1);fresh.pos=[-2,5,1];step();assert.equal(badge(fresh),0);
 }
 if(mode==='parallel'){menu(o);click(o,button(o,0));step();step();step();fire(o);stop(o);offset=rays.length;hit(o);assert.equal(badge(f),1);assert.equal(markers.length,2);}
 while(t<at+10)step();

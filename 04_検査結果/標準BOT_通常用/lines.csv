@@ -60,7 +60,7 @@ first,last,file
 8217,8379,HUD/Countdown.ts
 8380,8408,HUD/Notices.ts
 8409,8496,Diagnostics/Smoke.ts
-8497,8662,Squads/ArtilleryTargeting.ts
-8663,8773,Squads/Artillery.ts
-8774,9109,Squads/AreaDamage.ts
-9110,9288,HUD/ArtilleryWarning.ts
+8497,8664,Squads/ArtilleryTargeting.ts
+8665,8775,Squads/Artillery.ts
+8776,9111,Squads/AreaDamage.ts
+9112,9290,HUD/ArtilleryWarning.ts
