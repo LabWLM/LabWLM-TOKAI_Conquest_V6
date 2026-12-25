@@ -1,77 +1,121 @@
-# TOKAI Conquest V6 · Portal ver261220
+# TOKAI Conquest V6
+日本語 | [English](README.md#english)
 
-Battlefield 6 Portal の **TOKAI_Server_JPN CustomConquest ver261220**（コード `19xfn`）のソースです。
+## TOKAI Conquest とは
 
-**最新正式版　ver261220**　[ソースZIPをダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) · [リリース一覧](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases)
+**Battlefield 6 Portal のカスタム・コンクエスト**です。通常のコンクエストを基に、拠点の占領だけでなく長時間維持することにも価値を持たせ、分隊で攻守を連携して勝利を目指せるゲームモードを開発しています。
 
-## 最新マップパック（9マップ）
+このリポジトリでは、公開済みゲームルールのソースと、TOKAI用に調整したマップ配置データを配布しています。既存のTOKAIに参加することも、対応するファイルを利用して自分のPortalエクスペリエンスを作ることもできます。
 
-### [⬇️ MAP PACK v1.1.0（9マップ）をダウンロード / Download ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip)
+| 現在の公開物 | バージョン |
+| --- | --- |
+| ゲーム本体の正式リリース | [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) |
+| 最新マップパック | [MAP PACK v1.1.0（9マップ）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) |
+| ゲーム内検索コード | **`19xfn`**（TOKAI_Server_JPN CustomConquest ver261220） |
 
-[配布ページ・リリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) · [日本語マップ名・内部ID・配置ファイル一覧](maps/README.md)
+**ゲームルールとマップ配置は別々に更新・配布しています。** 現在の正式ソースZIPは8マップ時点のもので、最新9面すべてとの互換性は確認されていません。
 
-Portal用のSpatial JSON 9面（ハーゲンタール基地を含む）とチェックサムを収録。ゲーム本体の script.ts / strings.json は別配布です。Godot TSCNは含みません。
+## 何ができるか
 
-**Map pack only:** Nine Spatial JSON layouts and checksums; game scripts/strings are separate. No Godot TSCN files included.
+公開ソース ver261220 の主な仕様です。
 
-## 使う版を選ぶ
+| 機能 | 内容 |
+| --- | --- |
+| コンクエスト | 両軍1,500チケット、試合時間45分。死亡と拠点の保持状況に応じてチケットが減少 |
+| 拠点の価値 | 拠点を保持し続けると価値が上がり、180秒で最大2。保持価値の両軍差をチケット減算に反映し、ゲージと数値を表示 |
+| 占領・中立化 | 占領18秒、中立化24秒を基準に設定 |
+| 標準BOT | Portalの標準BOTによる穴埋め。正式版では独自Custom AIを無効化 |
+| チーム振り分け | 開幕に出撃を禁止して15秒間参加者を収集した後、シャッフルを試みる。途中参加者も人間の人数差に応じて振り分けを試みる |
+| 手動チーム移動 | 自軍の残りチケットが相手より多い場合に、チーム移動を申請可能 |
+| 分隊ポイント | 分隊の行動に応じたポイントを管理・HUD表示し、分隊長による支援要請に使用 |
+| 弾薬・試合UI | 対応マップの弾薬補給所（60秒の再使用間隔）、チケット・時計・スコアボード・終了画面など |
 
-| 目的 | ブランチ | 内容 |
-| --- | --- | --- |
-| 通常プレイ・正式版の参照 | [最新正式版](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) | ver261220 · Portal コード `19xfn` |
-| 開発・実機検証 | [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | 日本語の分割開発環境。満員時のシャッフルを検証中 |
-| 公開時の原本と比較 | [公開保存版/ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E5%85%AC%E9%96%8B%E4%BF%9D%E5%AD%98%E7%89%88/ver261220) | 公開時点のスクリプトと表示文字列 |
-| 旧リリースの比較 | [source-history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) | 過去の配布物から復元した履歴 |
+分隊長支援の仕様：
 
-[正式版リリース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [Commander版の別リポジトリ](https://github.com/LabWLM/tokai-conquest-2.0-abbasid-commander)
-
-## 遊ぶには
-
-Battlefield 6 の Portal でエクスペリエンスコード `19xfn` を検索してください。
-
-## 開発用ファイル
-
-- [script.ts](src/script.ts) — ゲームルール
-- [strings.json](src/strings.json) — 同じ版の表示文字列
-- [最新9マップの配置データと登録順](maps/README.md) — Portal 用 .spatial.json
-- [ブランチZIP（従来のソースと最新9マップ配置）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/archive/refs/heads/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88.zip)
-
-src のスクリプト・表示文字列は従来の公開時原本のままです。maps は2026年12月24日の正式9マップ版の公式エクスポートと一致する最新配置へ更新しました。今回の変更はマップパッケージのみで、ゲームロジックは更新していません。9マップ版の運用には、それに対応した script.ts / strings.json を別途用意してください。公開時のリリースZIPはソースのみです。サーバー設定は別途必要です。
-
-## 主な仕様
-
-- 各陣営1,500チケットで開始します。BOTは標準の穴埋めを使用します。
-- 開幕時に人間プレイヤーのシャッフルを試み、途中参加時は人間の人数差を基に所属を調整します。
-- 手動のチーム移動は、自軍の残りチケットが相手より多い場合に申請できます。
-- 分隊長は分隊ポイントを使って煙幕（1,500 pt）または砲撃（5,000 pt）を要請できます。
-
-| 分隊支援 | 消費ポイント | 要請受付から発動まで |
+| 支援 | 消費ポイント | 受付から発動まで |
 | --- | ---: | ---: |
 | 煙幕 | 1,500 pt | 8秒 |
 | 砲撃 | 5,000 pt | 初弾まで12秒 |
 
-砲撃は味方にも被害を与えます。退避警告が表示されたら着弾範囲から離れてください。
+砲撃は味方にも被害を与える仕様です。退避警告が出たら範囲から離れてください。支援の実行可否はマップとゲームの状態に依存します。
 
-## 既知の制約
+> **既知の制約:** BOTを含め満員のチーム間では、開幕シャッフルや手動移動が成立しない場合があります。途中参加時の振り分けも初出撃に間に合わない場合があります。正式ソースはSDK 2.1.3.0のstrict型検査済みですが、公開時に新規の実機再試験はしていません。開発中のCustom AI・試験機能を正式版の動作保証に含めません。
 
-両チームがBOTを含めて満員の場合、開幕シャッフルで予定したチーム移動がすべて失敗することがあります。移動先が満員の場合、手動移動で出撃を解除してもチームが変わらないことがあります。途中参加時の振り分けも、出撃前に完了するとは限りません。
+## 目的に応じて必要なファイルを選ぶ
 
-## 過去のバージョン
+| 目的 | ダウンロード・参照先 | 用途・収録内容 |
+| --- | --- | --- |
+| 既存のTOKAIで遊びたい | ゲーム内Portalで `19xfn` を検索 | ファイルの取得・導入は不要 |
+| 自分のPortalでTOKAIのゲームルールを使いたい | [⬇ ゲーム本体 ver261220 ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) | 同一版の `script.ts` と `strings.json`。マップ配置・サーバー設定は別途必要 |
+| 最新のマップ配置だけを使いたい | [⬇ MAP PACK v1.1.0（9マップ） ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) | 9面の `.spatial.json`、名称対応表・チェックサム・ハーゲンタール基地の配置図。コード・Godot TSCNなし |
+| 旧7マップ版のコードと編集用データが必要 | [旧安定版 v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0) | 当時のTS・Strings・7面のSpatial JSON / TSCNのセット。現行版とは別 |
+| ソースを編集・比較・開発したい | [最新正式版](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) · [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | TS、Strings、マップ資料、分割開発用ソース。開発版は検証中 |
 
-[旧安定版 v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0) と [プレリリース v2.5.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.5.0) の配布物には旧7マップが含まれます。各版のスクリプトとマップは同じ配布物の組み合わせで使用してください。
+**[ゲーム本体のリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [9マップパックのリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) · [日本語マップ名・内部ID・配置ファイル一覧](maps/README.md)**
 
-[マップ資料](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88/maps) · [過去の配布ソース履歴](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) · [ver261220 の元ソース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/e895e979cce158da910dbe79c8cc349dfd8f983f)
+通常の導入には、GitHub Releases の **Assets にある手動配布ZIP** を使用してください。GitHubが自動生成する Source code (zip / tar.gz) やブランチZIPは開発者向けのリポジトリアーカイブで、導入用一式ではありません。
 
-## English summary
+## 導入・使い方
 
-**ver261220** is the current stable release. Search for `19xfn` in Battlefield 6 Portal to play. The download contains the original TypeScript rules and matching strings. The [nine updated map layouts](maps/README.md) match the official nine-map export saved on December 24, 2026. This map-only update leaves the previously published TypeScript and strings unchanged; use a matching nine-map core pair separately. The original release ZIP omits maps. Configure server settings separately.
+### 1. 既存のTOKAIに参加する
 
-Squad leaders can spend 1,500 points on smoke (8 seconds) or 5,000 on artillery (12 seconds to first impact). Artillery can hit friendlies. Full teams can prevent shuffling and manual transfers. Late joiners may change teams on first deployment.
+Battlefield 6 を起動し、Portalでエクスペリエンスコード `19xfn` を検索してください。ソースやマップをPCに入れる必要はありません。
 
-## クレジット
+### 2. 自分のPortalエクスペリエンスへ導入する
+
+1. 使用する版を決め、手動配布ZIPを展開します。**同一版のTS・Stringsと、対応するマップのSpatial JSON** を揃えます。
+2. [Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences) で自分のカスタムエクスペリエンスを作成または複製します。使用するマップを選び、対応するレベルへ `.spatial.json` をアップロードします。
+3. ルールエディターの Script Manager（スクリプトマネージャー）で `script.ts` と、同じ版の `strings.json` をインポートします。
+4. チーム構成、標準BOTの穴埋めなどのサーバー設定を別途確認します。すべての導入と保存が成功し、エラーがないことを確認してください。
+5. **保存完了後**、まず自分の試験用エクスペリエンスでホストし、初期化・チケット・出撃・拠点・マップ遷移を確認します。
+
+> ver261220 の手動ソースZIPには8マップの配置データとサーバー設定が含まれていません。9マップパックにはゲームロジックが入っていません。9マップで運用する場合は**対応する9マップ版のTS・Stringsを別途用意**し、旧8マップ用の公開ソースとの混用は避けてください。ダウンロードだけで現在の公開サーバーを同じ状態に復元できるものではありません。
+
+### 3. マップ配置だけを利用する
+
+[MAP PACK v1.1.0 をダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip)して展開し、`MAP/` 内から使用するマップの `.spatial.json` をPortal上の対応するマップへ取り込みます。
+
+- [9マップ一覧（日本語名・内部ID・配置ファイル・登録順）](maps/README.md)
+- [配置データのチェックサム](maps/layouts/SHA256.txt) · [名称対応表](maps/layouts/LAYOUTS.tsv)
+- 個別ファイルが必要なら、一覧からファイルを開いて Download raw file を選びます。
+- `.tscn` はGodot編集用のファイルのため、Portalに直接アップロードしません。今回の9マップZIPには含まれていません。
+
+最新9面は2026年12月24日に保存された正式版の公式エクスポートとのバイト一致を確認しています。配布に伴うマップ全体の実機再検証は未実施です。ハーゲンタール基地の配置・制約は[マップ資料](maps/README.md#ハーゲンタール基地-v10)を参照してください。
+
+## リポジトリ構成・開発資料
+
+| パス・ブランチ | 内容 |
+| --- | --- |
+| [src/script.ts](src/script.ts) | ver261220公開時点のゲームルール |
+| [src/strings.json](src/strings.json) | 同じ版の表示文字列 |
+| [maps/](maps/) | 最新9面の配置データ、日本語・内部名一覧、図・比較資料 |
+| [releases/](releases/) | リポジトリ内の配布案内。実際のZIPは[GitHub Releases](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases) |
+| [公開保存版/ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E5%85%AC%E9%96%8B%E4%BF%9D%E5%AD%98%E7%89%88/ver261220) | 公開時点の原本を保持 |
+| [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | 日本語の分割開発環境。満員時のシャッフルなどを検証中 |
+| [source-history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) | 過去の配布物から復元した版の履歴 |
+
+[ブランチZIP（開発者向け）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/archive/refs/heads/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88.zip) · [ver261220の元ソース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/e895e979cce158da910dbe79c8cc349dfd8f983f) · [Commander版の別リポジトリ](https://github.com/LabWLM/tokai-conquest-2.0-abbasid-commander)
+
+## アップデート履歴
+
+公開・更新日（日本時間）。ゲーム本体とマップデータは別系列です。
+
+| 日付 | バージョン・区分 | 主な変更 |
+| --- | --- | --- |
+| 2026-12-26 | [MAP PACK v1.1.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0)（マップ配布・Pre-release） | 最新9面のSpatial JSON、名称対応表、チェックサム、配置図の独立配布。ゲーム本体Latestはver261220を維持 |
+| 2026-12-25〜26 | [9マップ更新](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/commit/f6e4c3d5e57832689c5a0a4461d05274e593f220)・[名称一覧更新](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/commit/1babf20995d8c182c6b787832b398d71d019564c) | 6面更新・2面据置、ハーゲンタール基地を追加。日本語名と内部IDを併記。コード変更なし |
+| 2026-12-22 | [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220)（正式） | 標準BOT・1,500チケット・分隊支援などの正式ゲームルールとStringsを公開 |
+| 2026-08-24 | [v2.5.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.5.0)（暫定Pre-release） | SDK 1.4.2の標準Objective HUDへ移行。旧7面のデータはv2.4.0と同一 |
+| 2026-08-24 | [v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0)（旧安定版） | 死亡チケット精算・夜戦の調整、7面の配置・Godot編集データ収録 |
+| 2026-08-24 | [MAP PACK v1.0.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.0.0)（旧マップ配布） | v2.3.0向け7面のSpatial JSONとTSCNを別配布 |
+| 2026-08-24 | [v2.3.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.3.0) | 開幕シャッフル・途中参加者のチーム反転を追加 |
+
+旧版の導入条件・検証結果・その他の履歴は[全リリース一覧](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases)と[ソース履歴](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md)を参照してください。
+
+## クレジット・ライセンス
 
 - TOKAI Conquest V6 — LabWLM
 - Conquest Template V16.1 — ViperStudiosAndy / andy6170
 - Andy氏のビジュアルスクリプトをTypeScriptに移植した[Custom Conquest Template](https://github.com/link1345/bf6-custom-conquest-sample) — PlumRice（[MIT License, Copyright (c) 2025 PlumRice](LICENSE)）
 
-既存のMITライセンスと著作権表示を保持しています。第三者の著作物にはそれぞれの利用条件が適用されます。
+既存のMITライセンスと著作権表示を保持しています。第三者の著作物には、それぞれの利用条件が適用されます。
