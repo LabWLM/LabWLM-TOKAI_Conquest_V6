@@ -8,13 +8,15 @@
 
 | 現在の公開物 | バージョン |
 | --- | --- |
-| ゲーム本体の正式リリース | [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) |
-| 最新マップパック | [MAP PACK v1.1.0（9マップ）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) |
+| TOKAIルールファイルの正式リリース | [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) |
+| 最新マップパック | [MAP PACK v1.2.0（9マップ）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) |
 | ゲーム内検索コード | **`19xfn`**（TOKAI_Server_JPN CustomConquest ver261220） |
 
 **ゲームルールとマップ配置は別々に更新・配布しています。** 現在は9マップで運用しており、2026年12月25日（日本時間）の通常オンラインホストで、ハーゲンタール基地をプレイできたことをLabWLM本人が確認しています。以下の既知課題は引き続き残っています。
 
 ## 何ができるか
+
+不具合だけを確認する場合は、[現在の課題](Known-Issues-JA.md)をご覧ください。
 
 公開ソース ver261220 の主な仕様です。**コードに実装された仕様と、実際に確認できた動作は区別しています。** 右欄は2026年12月25日の通常オンラインホストの報告・ログを中心とする確認状況です。
 
@@ -46,12 +48,12 @@
 | 目的 | ダウンロード・参照先 | 用途・収録内容 |
 | --- | --- | --- |
 | 既存のTOKAIで遊びたい | ゲーム内Portalで `19xfn` を検索 | ファイルの取得・導入は不要 |
-| 自分のPortalでTOKAIのゲームルールを使いたい | [⬇ ゲーム本体 ver261220 ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) | 同一版の `script.ts` と `strings.json`。マップ配置・サーバー設定は別途必要 |
-| 対応ソースと最新MAPを併用したい | [⬇ MAP PACK v1.1.0（9マップ） ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) | 9面の `.spatial.json`、名称対応表・チェックサム・ハーゲンタール基地の配置図。コード・Godot TSCNなし |
+| 自分のPortalでTOKAIのゲームルールを使いたい | [⬇ TOKAIルールファイル ver261220 ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) | 同一版の `script.ts` と `strings.json`。マップ配置・サーバー設定は別途必要 |
+| 対応ソースと最新MAPを併用したい | [⬇ MAP PACK v1.2.0（9マップ） ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) | 9面の `.spatial.json` と対応するGodot編集用 `.tscn`、名称対応表・チェックサム・配置図。TOKAIルールファイル・SDK本体・サーバー設定は含まない |
 | 旧7マップ版のコードとGodot編集用データが必要 | [旧安定版 v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0) | 当時のTS・Strings・7面のSpatial JSON / TSCNのセット。現行版とは別 |
 | ソースを編集・比較・開発したい | [最新正式版](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) · [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | TS、Strings、マップ資料、分割開発用ソース。開発版は検証中 |
 
-**[ゲーム本体のリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [9マップパックのリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) · [日本語マップ名・内部ID・配置ファイル一覧](../maps/README.md)**
+**[TOKAIルールファイルのリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [9マップパックのリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0) · [日本語マップ名・内部ID・配置ファイル一覧](../maps/README.md)**
 
 通常の導入には、GitHub Releases の **Assets にある配布用ZIP** を使用してください。GitHubが自動生成する Source code (zip / tar.gz) やブランチZIPは開発者向けのリポジトリアーカイブで、導入用一式ではありません。
 
@@ -73,12 +75,13 @@ Battlefield 6 を起動し、Portalでエクスペリエンスコード `19xfn` 
 
 ### 3. MAP PACK：対応ソースとの併用・Godotでの改変用
 
-[MAP PACK v1.1.0 をダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip)して展開します。実戦利用には上記の導入手順に従い、使用するマップに対応したTS・Stringsを揃えて、`MAP/` 内の `.spatial.json` をPortalへ取り込みます。
+[MAP PACK v1.2.0 をダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip)して展開します。実戦利用には上記の導入手順に従い、使用するマップに対応したTS・Stringsを揃えて、`MAP/` 内の `.spatial.json` をPortalへ取り込みます。
 
 - [9マップ一覧（日本語名・内部ID・配置ファイル・登録順）](../maps/README.md)
 - [配置データのチェックサム](../maps/layouts/SHA256.txt) · [名称対応表](../maps/layouts/LAYOUTS.tsv)
 - 個別ファイルが必要なら、一覧からファイルを開いて Download raw file を選びます。
-- Godotで改変する場合は、対応するPortal SDKと `.tscn`（編集用シーン）が必要です。 `.tscn` はPortalに直接アップロードするものではありません。現公開v1.1.0にはTSCNを収録していません（追加版を検証中です）。
+- Godotで改変する場合は、v1.2.0に収録された `.tscn`（編集用シーン）を使用します。公式Portal SDK 2.1.3.0（Godot 4.6.3）と必要なSDKアセットを別途用意してください。`.tscn` はPortalに直接アップロードするものではありません。
+- v1.2.0の9面のSpatial JSONはv1.1.0と同一です。TSCNのSDK再出力比較は7面完全一致、残り2面は構造一致です。詳しくは[リリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0)を参照してください。TSCN追加後の新たなGUI・オンライン実機試験は未実施です。
 
 > **マップ単体での実戦利用は推奨しません。** TOKAIの弾薬箱、インタラクション、独自の拠点処理などはオブジェクトID（ObjID）や対応レイアウトを前提とするスクリプトと連動します。配置だけを取り込んでも補給などが動作せず、異なる版との混用で想定外の不具合が発生する恐れがあります。マップを改変する際もスクリプトとの対応を維持してください。
 
@@ -100,11 +103,12 @@ Battlefield 6 を起動し、Portalでエクスペリエンスコード `19xfn` 
 
 ## アップデート履歴
 
-公開・更新日（日本時間）。ゲーム本体とマップデータは別系列です。
+公開・更新日（日本時間）。TOKAIルールファイルとマップデータは別系列です。
 
 | 日付 | バージョン・区分 | 主な変更 |
 | --- | --- | --- |
-| 2026-12-26 | [MAP PACK v1.1.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0)（マップ配布・Pre-release） | 最新9面のSpatial JSON、名称対応表、チェックサム、配置図の独立配布。ゲーム本体Latestはver261220を維持 |
+| 2026-12-26 | [MAP PACK v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0)（マップ配布・Pre-release） | 正式9面のSpatial JSONを維持し、Godot編集用のTSCNを9面分追加。ルールファイルの正式版Latestはver261220を維持 |
+| 2026-12-26 | [MAP PACK v1.1.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0)（マップ配布・Pre-release） | 最新9面のSpatial JSON、名称対応表、チェックサム、配置図の独立配布。ルールファイルの正式版Latestはver261220を維持 |
 | 2026-12-25〜26 | [9マップ更新](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/commit/f6e4c3d5e57832689c5a0a4461d05274e593f220)・[名称一覧更新](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/commit/1babf20995d8c182c6b787832b398d71d019564c) | 6面更新・2面据置、ハーゲンタール基地を追加。日本語名と内部IDを併記。コード変更なし |
 | 2026-12-22 | [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220)（正式） | 標準BOT・1,500チケット・分隊支援などの正式ゲームルールとStringsを公開 |
 | 2026-08-24 | [v2.5.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.5.0)（暫定Pre-release） | SDK 1.4.2の標準Objective HUDへ移行。旧7面のデータはv2.4.0と同一 |

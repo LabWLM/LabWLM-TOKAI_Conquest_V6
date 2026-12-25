@@ -8,6 +8,8 @@ Battlefield 6 Portalで遊べるカスタム・コンクエストです。拠点
 
 **遊ぶだけなら、ゲーム内Portalで `19xfn` を検索してください。ダウンロードは不要です。**
 
+[詳しい仕様・導入手順はこちら](docs/Portal-Guide-JA.md)
+
 ## 主な特徴
 
 - 拠点を長く維持すると、その価値が高まり、敵チームのチケットを減らす効果も変わります。
@@ -22,10 +24,10 @@ Battlefield 6 Portalで遊べるカスタム・コンクエストです。拠点
 | 目的 | 必要なもの |
 | --- | --- |
 | TOKAIで遊ぶ | ゲーム内検索コード `19xfn` |
-| 自分のPortalで遊ぶ | [ゲーム本体 ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) ＋ [MAP PACK v1.1.0（9マップ）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) |
+| 自分のPortalで遊ぶ | [TOKAIルールファイル ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) ＋ [MAP PACK v1.2.0（9マップ）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) |
 | ゲームやマップを改変する | [Portalエディター・開発者向けガイド](docs/Portal-Guide-JA.md) |
 
-自分のPortalで動かすには、ゲーム本体と対応するマップの両方が必要です。マップだけでの実戦利用はおすすめしません。組み合わせは[導入ガイド](docs/Portal-Guide-JA.md#導入使い方)で確認してください。
+自分のPortalでTOKAI Conquestを遊ぶには、TOKAIのルールファイルと対応するマップが必要です。マップだけでの実戦利用はおすすめしません。組み合わせは[導入ガイド](docs/Portal-Guide-JA.md#導入使い方)で確認してください。
 
 ## 自分のPortalで遊ぶには
 
@@ -37,12 +39,12 @@ Battlefield 6 Portalで遊べるカスタム・コンクエストです。拠点
 
 ## 現在の課題
 
-開幕・途中参加時のチーム振り分け、手動でのチーム変更、砲撃のダメージ、勝敗判定・終了表示、オペレーション・メトロのチケット減少に課題が残っています。[詳しい確認状況](docs/Portal-Guide-JA.md#何ができるか)
+開幕・途中参加時のチーム振り分け、手動でのチーム変更、砲撃のダメージ、勝敗判定・終了表示、オペレーション・メトロのチケット減少に課題が残っています。[詳しい確認状況](docs/Known-Issues-JA.md)
 
 ## 更新履歴
 
-- **ゲーム本体（12月22日）：** [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220)を正式公開。
-- **マップ（12月26日）：** [MAP PACK v1.1.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0)を公開。ハーゲンタール基地を追加し、全9マップに。
+- **TOKAIルールファイル（12月22日）：** [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220)を正式公開。
+- **マップ（12月26日）：** [MAP PACK v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0)を公開。9マップと編集用ファイルを収録。
 - [過去のリリース・更新履歴](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases)
 
 ## クレジット・ライセンス

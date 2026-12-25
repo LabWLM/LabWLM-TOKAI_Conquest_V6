@@ -1,5 +1,7 @@
 # TOKAI Conquest ver261220 の最新9マップ配置データ
 
+[MAP PACK v1.2.0（9マップ・Godot編集データ）をダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) · [リリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0)
+
 [配置ファイル一覧](layouts/) · [SHA-256](layouts/SHA256.txt) · [日本語名・内部ID一覧（TSV）](layouts/LAYOUTS.tsv)
 
 Dev36の配置を基に6面を更新し、9面目にハーゲンタール基地を追加しました。下表は2026年12月24日に保存された正式9マップ版（ver261220）の公式エクスポートと照合した実際の登録順です。全9点の配置ファイルのバイト列が一致しています。日本語名は2026年12月25日に日本語Portalのマップローテーション画面で直接確認し、SDK 2.1.3の内部IDと照合しました。Portal で対応するマップを選び、各行の .spatial.json を読み込んでください。個別に保存する場合は GitHub の「Download raw file」を使用します。
@@ -39,7 +41,7 @@ HQに追加登録した既存の兵器スポナーは両軍合計34基です。�
 - PlazaのTeam2の名前にLeopardを含むスポナーは実際の車種がFlyer60のため登録対象外です。AftermathとMetroには車両スポナーがありません。
 - 実機では開幕の無人車両の配置、出撃画面での選択、破壊後の再出現を別々に確認してください。HQへの登録だけでは車種ごとの表示や搭乗可否を保証できません。
 
-Godot 編集用の .tscn、ゲーム本体の地形や建物、サーバー設定は含みません。
+このディレクトリはPortal投入用の配置資料です。2026年12月26日公開の[MAP PACK v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0)には同じ9面のSpatial JSONとGodot編集用TSCNを収録しています。Godotで編集するには公式Portal SDK 2.1.3.0（Godot 4.6.3）とSDKアセットを別途用意してください。TOKAIルールファイル、ゲーム本体の地形や建物、サーバー設定は含みません。TSCNのSDK再出力を照合済みですが、新たな実機試験は未実施です。
 
 ## 旧版の資料
 

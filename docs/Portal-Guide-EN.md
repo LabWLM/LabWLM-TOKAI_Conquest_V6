@@ -5,13 +5,15 @@
 
 A custom Conquest game mode for Battlefield 6 Portal, designed to reward holding objectives as well as capturing them and to encourage squad cooperation. This repository distributes the published game rules and custom map layouts, so players can join TOKAI and creators can build their own matching Portal experiences.
 
-- **Stable game-code release:** [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220)
-- **Latest map data:** [Map Pack v1.1.0 (nine maps)](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0), a separate prerelease.
+- **Stable TOKAI rules release:** [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220)
+- **Latest map data:** [Map Pack v1.2.0 (nine maps)](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0), a separate prerelease.
 - **Play TOKAI:** search for `19xfn` in Battlefield 6 Portal. No downloads are needed to join.
 
 The experience now runs nine maps. LabWLM confirmed that Hagental Base was playable during the normal online hosting session on December 25, 2026 (JST). The known game issues below remain.
 
 ## Features and limitations
+
+For problems only, see [Known issues](Known-Issues-EN.md).
 
 These are the specifications implemented in the published ver261220 source, not a guarantee that every feature works. The right column distinguishes known behavior and remaining issues, based primarily on the December 25 normal online hosting session and its logs.
 
@@ -41,12 +43,12 @@ Artillery is designed to affect friendlies as well; follow in-game warnings. Can
 | Your goal | Package |
 | --- | --- |
 | Join the existing game | Search Portal for `19xfn`; download nothing |
-| Use the game rules in your own Portal experience | [Download ver261220 source ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) — paired TypeScript and Strings, no maps or server settings |
-| Use latest map layouts with matching game rules | [Download nine-map ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) — nine Spatial JSON layouts, checksums, Japanese/internal-name reference and Hagental diagrams, no code or Godot TSCN |
+| Use the game rules in your own Portal experience | [Download TOKAI rules ZIP (ver261220)](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) — paired TypeScript and Strings, no maps or server settings |
+| Use latest map layouts with matching game rules | [Download nine-map ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) — nine Spatial JSON layouts and nine editable Godot TSCN scenes, checksums, name reference, and diagrams; no TOKAI rules, SDK assets or server settings |
 | Edit historical seven-map Godot scenes and use matching code | [Historical v2.4.0 release](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0), not the current version |
 | Develop or compare source | [Stable branch](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) · [Request35 development branch](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) · [Source history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) |
 
-Use the distribution ZIP listed under Assets in Releases, not the GitHub-generated Source code archives. The source ZIP is based on the eight-map tag; byte-for-byte equivalence to the TS/Strings used in the current nine-map hosted experience has not been verified. Use a matching TS/Strings/map set. Server settings are separate; downloads alone are not a complete replica of the live experience.
+Use the distribution ZIP listed under Assets in Releases, not the GitHub-generated Source code archives. The TOKAI rules ZIP is based on the eight-map tag; byte-for-byte equivalence to the TS/Strings used in the current nine-map hosted experience has not been verified. Use a matching TS/Strings/map set. Server settings are separate; downloads alone are not a complete replica of the live experience.
 
 ## Installation
 
@@ -54,7 +56,7 @@ Use the distribution ZIP listed under Assets in Releases, not the GitHub-generat
 2. Create or duplicate your own experience in [Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences). Choose the matching map and upload its `.spatial.json` to the level.
 3. In Script Manager, import `script.ts` and its matching `strings.json`.
 4. Set team composition and standard bot filling separately. Save only after confirming all imports. Host a test experience after Save completes.
-5. To use the Map Pack in a match, obtain matching TS/Strings first, then upload the appropriate `.spatial.json` from `MAP/`. For editing in Godot, use the corresponding Portal SDK and `.tscn` scene. TSCN is not a direct Portal upload; v1.1.0 does not include TSCN (an updated pack is being checked).
+5. To use the Map Pack in a match, obtain matching TS/Strings first, then upload the appropriate `.spatial.json` from `MAP/`. For editing in Godot, use the included `.tscn` scenes with official Portal SDK 2.1.3.0 (Godot 4.6.3) and the required SDK assets, which are not included. TSCN is not a direct Portal upload. The nine Spatial JSON layouts are unchanged from v1.1.0; SDK re-export comparison passed for nine scenes (seven exact, two structurally equivalent). There was no new GUI or online runtime test for this update. See the [release notes](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0).
 
 **Using the layouts alone in live matches is not recommended.** TOKAI ammo boxes, interact points and custom objective behavior depend on matching script logic and object IDs (ObjID). Without that logic, functions such as ammo resupply may not work, and mixing versions can produce unexpected issues. Maintain the script/layout contract when editing maps.
 
@@ -64,7 +66,8 @@ Use the distribution ZIP listed under Assets in Releases, not the GitHub-generat
 
 `src/` holds the original published pair, `maps/` the latest map layouts, and `releases/` the distribution reference. See the [published source snapshot](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E5%85%AC%E9%96%8B%E4%BF%9D%E5%AD%98%E7%89%88/ver261220) and [source history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) to compare revisions.
 
-- **Dec 26, 2026 (JST):** [Map Pack v1.1.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) published independently; the game-code Latest release remains ver261220. The December 25–26 map-data update revised six layouts, retained two, added Hagental, and added Japanese/internal map names.
+- **Dec 26, 2026 (JST):** [Map Pack v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0) retained the nine Spatial JSON files and added nine editable Godot TSCN scenes. TOKAI rules ver261220 remains the Latest release.
+- **Dec 26, 2026 (JST):** [Map Pack v1.1.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) published independently; the TOKAI rules Latest release remains ver261220. The December 25–26 map-data update revised six layouts, retained two, added Hagental, and added Japanese/internal map names.
 - **Dec 22, 2026 (JST):** [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) stable game rules and strings published.
 - **Aug 24, 2026 (JST):** [v2.5.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.5.0) provisional native Objective HUD release; [v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0) historical stable ticket/night updates with seven maps; [Map Pack v1.0.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.0.0) seven Spatial JSON/TSCN pairs for v2.3.0; [v2.3.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.3.0) opening shuffle and late-join inversion.
 
