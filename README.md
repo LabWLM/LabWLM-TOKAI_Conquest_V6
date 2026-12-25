@@ -48,8 +48,8 @@
 | --- | --- | --- |
 | 既存のTOKAIで遊びたい | ゲーム内Portalで `19xfn` を検索 | ファイルの取得・導入は不要 |
 | 自分のPortalでTOKAIのゲームルールを使いたい | [⬇ ゲーム本体 ver261220 ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) | 同一版の `script.ts` と `strings.json`。マップ配置・サーバー設定は別途必要 |
-| 最新のマップ配置だけを使いたい | [⬇ MAP PACK v1.1.0（9マップ） ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) | 9面の `.spatial.json`、名称対応表・チェックサム・ハーゲンタール基地の配置図。コード・Godot TSCNなし |
-| 旧7マップ版のコードと編集用データが必要 | [旧安定版 v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0) | 当時のTS・Strings・7面のSpatial JSON / TSCNのセット。現行版とは別 |
+| 対応ソースと最新MAPを併用したい | [⬇ MAP PACK v1.1.0（9マップ） ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) | 9面の `.spatial.json`、名称対応表・チェックサム・ハーゲンタール基地の配置図。コード・Godot TSCNなし |
+| 旧7マップ版のコードとGodot編集用データが必要 | [旧安定版 v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0) | 当時のTS・Strings・7面のSpatial JSON / TSCNのセット。現行版とは別 |
 | ソースを編集・比較・開発したい | [最新正式版](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) · [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | TS、Strings、マップ資料、分割開発用ソース。開発版は検証中 |
 
 **[ゲーム本体のリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [9マップパックのリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) · [日本語マップ名・内部ID・配置ファイル一覧](maps/README.md)**
@@ -72,14 +72,16 @@ Battlefield 6 を起動し、Portalでエクスペリエンスコード `19xfn` 
 
 > ver261220 のソース配布用ZIPにはマップ配置データとサーバー設定が含まれていません。9マップパックにはゲームロジックが入っていません。公開ソースZIPは8面時点のタグに基づくもので、現在の9面ホストで使われたTS・Stringsとのバイト一致は未確認です。**使用するマップに対応した同一版のTS・Stringsを揃えてください。** ダウンロードだけで現在の公開サーバーを同じ状態に復元できるとは限りません。
 
-### 3. マップ配置だけを利用する
+### 3. MAP PACK：対応ソースとの併用・Godotでの改変用
 
-[MAP PACK v1.1.0 をダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip)して展開し、`MAP/` 内から使用するマップの `.spatial.json` をPortal上の対応するマップへ取り込みます。
+[MAP PACK v1.1.0 をダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip)して展開します。実戦利用には上記の導入手順に従い、使用するマップに対応したTS・Stringsを揃えて、`MAP/` 内の `.spatial.json` をPortalへ取り込みます。
 
 - [9マップ一覧（日本語名・内部ID・配置ファイル・登録順）](maps/README.md)
 - [配置データのチェックサム](maps/layouts/SHA256.txt) · [名称対応表](maps/layouts/LAYOUTS.tsv)
 - 個別ファイルが必要なら、一覧からファイルを開いて Download raw file を選びます。
-- `.tscn` はGodot編集用のファイルのため、Portalに直接アップロードしません。今回の9マップZIPには含まれていません。
+- Godotで改変する場合は、対応するPortal SDKと `.tscn`（編集用シーン）が必要です。 `.tscn` はPortalに直接アップロードするものではありません。現公開v1.1.0にはTSCNを収録していません（追加版を検証中です）。
+
+> **マップ単体での実戦利用は推奨しません。** TOKAIの弾薬箱、インタラクション、独自の拠点処理などはオブジェクトID（ObjID）や対応レイアウトを前提とするスクリプトと連動します。配置だけを取り込んでも補給などが動作せず、異なる版との混用で想定外の不具合が発生する恐れがあります。マップを改変する際もスクリプトとの対応を維持してください。
 
 最新9面は2026年12月24日に保存された正式版の公式エクスポートとのバイト一致を確認しています。ハーゲンタール基地は12月25日の通常オンラインホストでプレイ確認済み（LabWLM報告）です。ただし、9面すべての機能を個別に再検証したことや、ゲーム全体の課題が解消したことを意味しません。配置・制約は[マップ資料](maps/README.md#ハーゲンタール基地-v10)を参照してください。
 
@@ -168,7 +170,7 @@ Artillery is designed to affect friendlies as well; follow in-game warnings. Can
 | --- | --- |
 | Join the existing game | Search Portal for `19xfn`; download nothing |
 | Use the game rules in your own Portal experience | [Download ver261220 source ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) — paired TypeScript and Strings, no maps or server settings |
-| Use latest map layouts | [Download nine-map ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) — nine Spatial JSON layouts, checksums, Japanese/internal-name reference and Hagental diagrams, no code or Godot TSCN |
+| Use latest map layouts with matching game rules | [Download nine-map ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) — nine Spatial JSON layouts, checksums, Japanese/internal-name reference and Hagental diagrams, no code or Godot TSCN |
 | Edit historical seven-map Godot scenes and use matching code | [Historical v2.4.0 release](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0), not the current version |
 | Develop or compare source | [Stable branch](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) · [Request35 development branch](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) · [Source history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) |
 
@@ -180,7 +182,9 @@ Use the manually uploaded Release ZIP from Assets, not the GitHub-generated Sour
 2. Create or duplicate your own experience in [Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences). Choose the matching map and upload its `.spatial.json` to the level.
 3. In Script Manager, import `script.ts` and its matching `strings.json`.
 4. Set team composition and standard bot filling separately. Save only after confirming all imports. Host a test experience after Save completes.
-5. If you only need layouts, extract the map pack and use the desired file from `MAP/`. Godot `.tscn` is not a direct Portal upload and is absent from the new map pack.
+5. To use the Map Pack in a match, obtain matching TS/Strings first, then upload the appropriate `.spatial.json` from `MAP/`. For editing in Godot, use the corresponding Portal SDK and `.tscn` scene. TSCN is not a direct Portal upload; v1.1.0 does not include TSCN (an updated pack is being checked).
+
+**Using the layouts alone in live matches is not recommended.** TOKAI ammo boxes, interact points and custom objective behavior depend on matching script logic and object IDs (ObjID). Without that logic, functions such as ammo resupply may not work, and mixing versions can produce unexpected issues. Maintain the script/layout contract when editing maps.
 
 [Map layouts, Japanese names and internal IDs](maps/README.md) · [Checksums](maps/layouts/SHA256.txt) · [Layout manifest](maps/layouts/LAYOUTS.tsv). All nine layouts match the official nine-map export saved December 24, 2026, byte for byte. LabWLM confirmed playable Hagental Base during the December 25 normal online hosting session; this does not establish that every feature on all nine maps has been individually re-tested or that the known game issues are resolved.
 
