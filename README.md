@@ -13,33 +13,34 @@
 | 最新マップパック | [MAP PACK v1.1.0（9マップ）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip) |
 | ゲーム内検索コード | **`19xfn`**（TOKAI_Server_JPN CustomConquest ver261220） |
 
-**ゲームルールとマップ配置は別々に更新・配布しています。** 現在の正式ソースZIPは8マップ時点のもので、最新9面すべてとの互換性は確認されていません。
+**ゲームルールとマップ配置は別々に更新・配布しています。** 現在は9マップで運用しており、2026年12月25日（日本時間）の通常オンラインホストで、ハーゲンタール基地も問題なくプレイできたことをLabWLMが確認しています。以下の既知課題は引き続き残っています。
 
 ## 何ができるか
 
-公開ソース ver261220 の主な仕様です。
+公開ソース ver261220 の主な仕様です。**コードに実装された仕様と、実際に確認できた動作は区別しています。** 右欄は2026年12月25日の通常オンラインホストの報告・ログを中心とする確認状況です。
 
-| 機能 | 内容 |
-| --- | --- |
-| コンクエスト | 両軍1,500チケット、試合時間45分。死亡と拠点の保持状況に応じてチケットが減少 |
-| 拠点の価値 | 拠点を保持し続けると価値が上がり、180秒で最大2。保持価値の両軍差をチケット減算に反映し、ゲージと数値を表示 |
-| 占領・中立化 | 占領18秒、中立化24秒を基準に設定 |
-| 標準BOT | Portalの標準BOTによる穴埋め。正式版では独自Custom AIを無効化 |
-| チーム振り分け | 開幕に出撃を禁止して15秒間参加者を収集した後、シャッフルを試みる。途中参加者も人間の人数差に応じて振り分けを試みる |
-| 手動チーム移動 | 自軍の残りチケットが相手より多い場合に、チーム移動を申請可能 |
-| 分隊ポイント | 分隊の行動に応じたポイントを管理・HUD表示し、分隊長による支援要請に使用 |
-| 弾薬・試合UI | 対応マップの弾薬補給所（60秒の再使用間隔）、チケット・時計・スコアボード・終了画面など |
+| 機能 | 実装された仕様 | 動作確認・残存課題 |
+| --- | --- | --- |
+| コンクエスト・チケット | 両軍1,500チケット、試合時間45分。死亡と拠点の保持状況に応じた減算 | 基本のプレイは確認済み。ただしオペレーション・メトロでのチケット減算に不具合報告・模擬再現あり。実戦原因は未確定 |
+| 拠点の価値 | 保持時間で価値が上がり180秒で最大2。両軍差をチケット減算に反映するゲージ・数値表示 | 仕様を記載。全マップの減算・表示の正常性を保証しない |
+| 占領・中立化 | 占領18秒、中立化24秒を基準に設定 | 仕様値。各マップの時間の正常性は個別に未判定 |
+| 標準BOT | Portalの標準BOTによる穴埋め。公開ソースでは独自Custom AIを無効化 | 公開版の設定。補充や人数維持の全条件の動作を保証しない |
+| 開幕シャッフル・途中参加 | 出撃禁止中の15秒間に参加者を収集し、シャッフルと途中参加者の人数調整を試みる | **開幕シャッフル未達**。満員条件のログで移動要求16件すべてが拒否。途中参加時も振り分けが初出撃に間に合わない場合がある |
+| 手動チーム移動 | 自軍チケットが相手より多い場合に移動を申請する設計 | **不成立の報告あり**。当該ホストのログに手動操作の入口の記録がなく、原因未確定 |
+| 分隊ポイント | 分隊の行動に応じたポイント管理・HUD表示、支援要請への利用 | 実装仕様。今回のホストで全加点・消費の正常性を確認したとは扱わない |
+| 弾薬・試合UI | 対応マップの弾薬補給所（60秒の再使用間隔）、チケット・時計・スコアボード | 実装仕様。すべての補給・表示の動作は個別に未判定 |
+| 勝敗判定・終了画面 | 試合終了時に勝敗を判定し、終了画面を表示する設計 | **不具合報告・模擬再現あり**。実戦原因は未確定。独自終了HUDの修正はローカル候補のみ |
 
-分隊長支援の仕様：
+分隊長支援の仕様と動作確認：
 
-| 支援 | 消費ポイント | 受付から発動まで |
-| --- | ---: | ---: |
-| 煙幕 | 1,500 pt | 8秒 |
-| 砲撃 | 5,000 pt | 初弾まで12秒 |
+| 支援 | 消費ポイント（仕様） | 発動まで（仕様） | 動作確認・残存課題 |
+| --- | ---: | ---: | --- |
+| 煙幕 | 1,500 pt | 8秒 | 仕様を記載。今回のホストで全条件の動作確認なし |
+| 砲撃 | 5,000 pt | 初弾まで12秒 | **ダメージ未達**。12月25日のログでは6要請・48着弾FXに対してダメージ付与呼出0件。修正はローカル候補のみ |
 
-砲撃は味方にも被害を与える仕様です。退避警告が出たら範囲から離れてください。支援の実行可否はマップとゲームの状態に依存します。
+砲撃は味方にも被害を与える設計ですが、現行の不具合が解消したわけではありません。退避警告には従ってください。
 
-> **既知の制約:** BOTを含め満員のチーム間では、開幕シャッフルや手動移動が成立しない場合があります。途中参加時の振り分けも初出撃に間に合わない場合があります。正式ソースはSDK 2.1.3.0のstrict型検査済みですが、公開時に新規の実機再試験はしていません。開発中のCustom AI・試験機能を正式版の動作保証に含めません。
+> 正式公開ソースはSDK 2.1.3.0のstrict型検査済みです。砲撃・独自終了HUDの修正候補は公開版に未反映で、修正後の実機検証も未実施です。型検査・模擬試験の結果は実機での動作保証ではありません。開発中のCustom AI・試験機能も正式版の動作保証に含めないものとします。
 
 ## 目的に応じて必要なファイルを選ぶ
 
@@ -53,7 +54,7 @@
 
 **[ゲーム本体のリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [9マップパックのリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) · [日本語マップ名・内部ID・配置ファイル一覧](maps/README.md)**
 
-通常の導入には、GitHub Releases の **Assets にある手動配布ZIP** を使用してください。GitHubが自動生成する Source code (zip / tar.gz) やブランチZIPは開発者向けのリポジトリアーカイブで、導入用一式ではありません。
+通常の導入には、GitHub Releases の **Assets にある配布用ZIP** を使用してください。GitHubが自動生成する Source code (zip / tar.gz) やブランチZIPは開発者向けのリポジトリアーカイブで、導入用一式ではありません。
 
 ## 導入・使い方
 
@@ -63,13 +64,13 @@ Battlefield 6 を起動し、Portalでエクスペリエンスコード `19xfn` 
 
 ### 2. 自分のPortalエクスペリエンスへ導入する
 
-1. 使用する版を決め、手動配布ZIPを展開します。**同一版のTS・Stringsと、対応するマップのSpatial JSON** を揃えます。
+1. 使用する版を決め、リリースページから配布用ZIPをダウンロードして展開します。**同一版のTS・Stringsと、対応するマップのSpatial JSON** を揃えます。
 2. [Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences) で自分のカスタムエクスペリエンスを作成または複製します。使用するマップを選び、対応するレベルへ `.spatial.json` をアップロードします。
 3. ルールエディターの Script Manager（スクリプトマネージャー）で `script.ts` と、同じ版の `strings.json` をインポートします。
 4. チーム構成、標準BOTの穴埋めなどのサーバー設定を別途確認します。すべての導入と保存が成功し、エラーがないことを確認してください。
 5. **保存完了後**、まず自分の試験用エクスペリエンスでホストし、初期化・チケット・出撃・拠点・マップ遷移を確認します。
 
-> ver261220 の手動ソースZIPには8マップの配置データとサーバー設定が含まれていません。9マップパックにはゲームロジックが入っていません。9マップで運用する場合は**対応する9マップ版のTS・Stringsを別途用意**し、旧8マップ用の公開ソースとの混用は避けてください。ダウンロードだけで現在の公開サーバーを同じ状態に復元できるものではありません。
+> ver261220 のソース配布用ZIPにはマップ配置データとサーバー設定が含まれていません。9マップパックにはゲームロジックが入っていません。公開ソースZIPは8面時点のタグに基づくもので、現在の9面ホストで使われたTS・Stringsとのバイト一致は未確認です。**使用するマップに対応した同一版のTS・Stringsを揃えてください。** ダウンロードだけで現在の公開サーバーを同じ状態に復元できるとは限りません。
 
 ### 3. マップ配置だけを利用する
 
@@ -80,7 +81,7 @@ Battlefield 6 を起動し、Portalでエクスペリエンスコード `19xfn` 
 - 個別ファイルが必要なら、一覧からファイルを開いて Download raw file を選びます。
 - `.tscn` はGodot編集用のファイルのため、Portalに直接アップロードしません。今回の9マップZIPには含まれていません。
 
-最新9面は2026年12月24日に保存された正式版の公式エクスポートとのバイト一致を確認しています。配布に伴うマップ全体の実機再検証は未実施です。ハーゲンタール基地の配置・制約は[マップ資料](maps/README.md#ハーゲンタール基地-v10)を参照してください。
+最新9面は2026年12月24日に保存された正式版の公式エクスポートとのバイト一致を確認しています。ハーゲンタール基地は12月25日の通常オンラインホストでプレイ確認済み（LabWLM報告）です。ただし、9面すべての機能を個別に再検証したことや、ゲーム全体の課題が解消したことを意味しません。配置・制約は[マップ資料](maps/README.md#ハーゲンタール基地-v10)を参照してください。
 
 ## リポジトリ構成・開発資料
 
@@ -134,11 +135,32 @@ A custom Conquest game mode for Battlefield 6 Portal, designed to reward holding
 - **Latest map data:** [Map Pack v1.1.0 (nine maps)](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0), a separate prerelease.
 - **Play TOKAI:** search for `19xfn` in Battlefield 6 Portal. No downloads are needed to join.
 
+The experience now runs nine maps. LabWLM confirmed that Hagental Base was playable without issue during the normal online hosting session on December 25, 2026 (JST). The known game issues below remain.
+
 ### Features and limitations
 
-The published ver261220 source specifies 1,500 tickets per team, a 45-minute time limit, and objective-holding value that grows to 2 over 180 seconds. Ticket loss reflects the difference in held objective value, with corresponding HUD indicators. Base capture and neutralization settings are 18 and 24 seconds. The experience uses standard Portal filler bots, not Custom AI. Other features include an opening deployment lock and human-team shuffle attempt, late-join balancing, manual team-switch requests when your team has more remaining tickets, squad points, ammo stations (60-second cooldown), score/time UI and an end screen.
+These are the specifications implemented in the published ver261220 source, not a guarantee that every feature works. The right column distinguishes known behavior and remaining issues, based primarily on the December 25 normal online hosting session and its logs.
 
-Squad leaders can request smoke (1,500 points, 8-second delay) or artillery (5,000 points, 12 seconds to first impact). Artillery can harm friendlies. Support depends on the map and game state. Full teams can prevent shuffling and manual transfers; late-join balancing may not finish before the first deployment. The published source passed SDK 2.1.3.0 strict type-checking; no new runtime test was performed for publication. Development-only features are not part of stable-version guarantees.
+| Feature | Implemented specification | Runtime status and known issues |
+| --- | --- | --- |
+| Conquest and tickets | 1,500 tickets per team, 45-minute time limit, deduction for deaths and objective holding | Basic play confirmed. Operation Metro ticket-deduction issue reported and reproduced in simulation; real-match cause not established |
+| Objective value | Grows to 2 over 180 seconds of holding; difference reflected in ticket deduction and HUD indicators | Specification only; correct deduction and display on all maps not guaranteed |
+| Capture / neutralization | 18 / 24-second base settings | Configuration values, not a per-map runtime verdict |
+| Standard bots | Portal filler bots, Custom AI disabled in the published source | Published configuration; no guarantee of correct refill under every condition |
+| Opening shuffle / late joins | Deployment locked during a 15-second participant collection; attempts to shuffle and balance human players | **Opening shuffle not achieved.** All 16 Team Move requests in the full-team log were rejected. Late-join balancing may not finish before deployment |
+| Manual team transfers | Request when your team has more remaining tickets | **Reported unsuccessful.** No manual-input entry recorded in that session's log; cause not established |
+| Squad points | Point management and HUD; support requests use points | Implemented specification; not a confirmed full runtime pass for all awards and spending |
+| Ammo / match UI | Ammo stations (60-second cooldown), ticket/time UI and scoreboard | Implemented specification; not every resupply or display case individually verified |
+| Winner determination / end screen | Determines outcome and displays the end screen | **Issue reported and reproduced in simulation.** Real-match cause not established; custom end-of-round HUD fix is a local candidate only |
+
+Squad leader support:
+
+| Support | Cost (spec) | Delay (spec) | Runtime status |
+| --- | ---: | ---: | --- |
+| Smoke | 1,500 points | 8 seconds | Specification; not a confirmed runtime pass under all conditions |
+| Artillery | 5,000 points | 12 seconds to first impact | **Damage not achieved.** December 25 log: six requests, 48 impact FX, zero damage calls. Fix is a local candidate only |
+
+Artillery is designed to affect friendlies as well; follow in-game warnings. Candidate artillery and custom end-of-round HUD fixes have not been published or validated in-game. The published source passed SDK 2.1.3.0 strict type-checking; neither that check nor simulation proves in-game success. Development-only features are not part of stable-version guarantees.
 
 ### Choose what to download
 
@@ -150,7 +172,7 @@ Squad leaders can request smoke (1,500 points, 8-second delay) or artillery (5,0
 | Edit historical seven-map Godot scenes and use matching code | [Historical v2.4.0 release](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0), not the current version |
 | Develop or compare source | [Stable branch](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) · [Request35 development branch](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) · [Source history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) |
 
-Use the manually uploaded Release ZIP from Assets, not the GitHub-generated Source code archives. The source ZIP was published for eight maps; it is not a complete install for the new nine-map layouts. Use only a matching TS/Strings/map set, and obtain a compatible nine-map core pair separately if using the current Map Pack. Server settings are separate.
+Use the manually uploaded Release ZIP from Assets, not the GitHub-generated Source code archives. The source ZIP is based on the eight-map tag; byte-for-byte equivalence to the TS/Strings used in the current nine-map hosted experience has not been verified. Use a matching TS/Strings/map set. Server settings are separate; downloads alone are not a complete replica of the live experience.
 
 ### Installation
 
@@ -160,7 +182,7 @@ Use the manually uploaded Release ZIP from Assets, not the GitHub-generated Sour
 4. Set team composition and standard bot filling separately. Save only after confirming all imports. Host a test experience after Save completes.
 5. If you only need layouts, extract the map pack and use the desired file from `MAP/`. Godot `.tscn` is not a direct Portal upload and is absent from the new map pack.
 
-[Map layouts, Japanese names and internal IDs](maps/README.md) · [Checksums](maps/layouts/SHA256.txt) · [Layout manifest](maps/layouts/LAYOUTS.tsv). All nine layouts match the official nine-map export saved December 24, 2026, byte for byte; new in-game validation was not performed for distribution.
+[Map layouts, Japanese names and internal IDs](maps/README.md) · [Checksums](maps/layouts/SHA256.txt) · [Layout manifest](maps/layouts/LAYOUTS.tsv). All nine layouts match the official nine-map export saved December 24, 2026, byte for byte. LabWLM confirmed playable Hagental Base during the December 25 normal online hosting session; this does not establish that every feature on all nine maps has been individually re-tested or that the known game issues are resolved.
 
 ### Repository and update history
 
