@@ -4,6 +4,16 @@ Battlefield 6 Portal の **TOKAI_Server_JPN CustomConquest ver261220**（コー�
 
 **最新正式版　ver261220**　[ソースZIPをダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) · [リリース一覧](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases)
 
+## 最新マップパック（9マップ）
+
+### [⬇️ MAP PACK v1.1.0（9マップ）をダウンロード / Download ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.1.0/tokai-conquest-nine-map-pack-v1.1.0.zip)
+
+[配布ページ・リリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0) · [日本語マップ名・内部ID・配置ファイル一覧](maps/README.md)
+
+Portal用のSpatial JSON 9面（ハーゲンタール基地を含む）とチェックサムを収録。ゲーム本体の script.ts / strings.json は別配布です。Godot TSCNは含みません。
+
+**Map pack only:** Nine Spatial JSON layouts and checksums; game scripts/strings are separate. No Godot TSCN files included.
+
 ## 使う版を選ぶ
 
 | 目的 | ブランチ | 内容 |
