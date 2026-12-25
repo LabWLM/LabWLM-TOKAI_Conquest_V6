@@ -8,11 +8,12 @@
 
 | 現在の公開物 | バージョン |
 | --- | --- |
-| TOKAIルールファイルの正式リリース | [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) |
+| **自分のPortalへの導入用一式** | [9マップ導入パック（注意事項あり）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220-9maps-complete) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220-9maps-complete/TOKAI-Conquest-ver261220-9maps-Complete-Pack.zip) |
+| 旧正式ルールファイル（12月22日公開） | [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) |
 | 最新マップパック | [MAP PACK v1.2.0（9マップ）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0) · [⬇ ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) |
 | ゲーム内検索コード | **`19xfn`**（TOKAI_Server_JPN CustomConquest ver261220） |
 
-**ゲームルールとマップ配置は別々に更新・配布しています。** 現在は9マップで運用しており、2026年12月25日（日本時間）の通常オンラインホストで、ハーゲンタール基地をプレイできたことをLabWLM本人が確認しています。以下の既知課題は引き続き残っています。
+**9マップ導入パックには、対応するルール・マップ・サーバー設定案内をまとめました。** 改変用の独立MAP PACKも維持しています。現在は9マップで運用しており、2026年12月25日（日本時間）の通常オンラインホストで、ハーゲンタール基地をプレイできたことをLabWLM本人が確認しています。以下の既知課題は引き続き残っています。
 
 ## 何ができるか
 
@@ -48,12 +49,12 @@
 | 目的 | ダウンロード・参照先 | 用途・収録内容 |
 | --- | --- | --- |
 | 既存のTOKAIで遊びたい | ゲーム内Portalで `19xfn` を検索 | ファイルの取得・導入は不要 |
-| 自分のPortalでTOKAIのゲームルールを使いたい | [⬇ TOKAIルールファイル ver261220 ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) | 同一版の `script.ts` と `strings.json`。マップ配置・サーバー設定は別途必要 |
+| 自分のPortalでTOKAIのゲームルールを使いたい | [⬇ 9マップ導入パック ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220-9maps-complete/TOKAI-Conquest-ver261220-9maps-Complete-Pack.zip) | 同じ保存版のルールファイル、9マップ、設定案内、Godot編集用TSCN。既知の課題あり |
 | 対応ソースと最新MAPを併用したい | [⬇ MAP PACK v1.2.0（9マップ） ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) | 9面の `.spatial.json` と対応するGodot編集用 `.tscn`、名称対応表・チェックサム・配置図。TOKAIルールファイル・SDK本体・サーバー設定は含まない |
 | 旧7マップ版のコードとGodot編集用データが必要 | [旧安定版 v2.4.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/v2.4.0) | 当時のTS・Strings・7面のSpatial JSON / TSCNのセット。現行版とは別 |
 | ソースを編集・比較・開発したい | [最新正式版](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) · [開発版/Request35](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Request35) | TS、Strings、マップ資料、分割開発用ソース。開発版は検証中 |
 
-**[TOKAIルールファイルのリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [9マップパックのリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0) · [日本語マップ名・内部ID・配置ファイル一覧](../maps/README.md)**
+**[9マップ導入パックの注意事項](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220-9maps-complete) · [9マップパックのリリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0) · [日本語マップ名・内部ID・配置ファイル一覧](../maps/README.md)**
 
 通常の導入には、GitHub Releases の **Assets にある配布用ZIP** を使用してください。GitHubが自動生成する Source code (zip / tar.gz) やブランチZIPは開発者向けのリポジトリアーカイブで、導入用一式ではありません。
 
@@ -65,13 +66,13 @@ Battlefield 6 を起動し、Portalでエクスペリエンスコード `19xfn` 
 
 ### 2. 自分のPortalエクスペリエンスへ導入する
 
-1. 使用する版を決め、リリースページから配布用ZIPをダウンロードして展開します。**同一版のTS・Stringsと、対応するマップのSpatial JSON** を揃えます。
-2. [Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences) で自分のカスタムエクスペリエンスを作成または複製します。使用するマップを選び、対応するレベルへ `.spatial.json` をアップロードします。
-3. ルールエディターの Script Manager（スクリプトマネージャー）で `script.ts` と、同じ版の `strings.json` をインポートします。
-4. チーム構成、標準BOTの穴埋めなどのサーバー設定を別途確認します。すべての導入と保存が成功し、エラーがないことを確認してください。
+1. [9マップ導入パック](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220-9maps-complete/TOKAI-Conquest-ver261220-9maps-Complete-Pack.zip)をダウンロードして展開します。ルールファイル・マップ・サーバー設定の導入案内が揃っています。
+2. [Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences) で自分のカスタムエクスペリエンスを作成または複製します。`MAP/README.md` の登録順に従い、9面の対応する各 `.spatial.json` をアップロードします。
+3. ルールエディターの Script Manager（スクリプトマネージャー）で `RULES/script.ts` と `RULES/strings.json` をインポートします。
+4. 同梱の `SETTINGS/Portal-settings-ja.md` で32人×2陣営、標準BOTの穴埋め等の設定を確認します。設定参照JSONは直接インポート用ではありません。すべての導入と保存が成功し、エラーがないことを確認してください。
 5. **保存完了後**、まず自分の試験用エクスペリエンスでホストし、初期化・チケット・出撃・拠点・マップ遷移を確認します。
 
-> ver261220 のソース配布用ZIPにはマップ配置データとサーバー設定が含まれていません。9マップパックにはゲームロジックが入っていません。公開ソースZIPは8面時点のタグに基づくもので、現在の9面ホストで使われたTS・Stringsとのバイト一致は未確認です。**使用するマップに対応した同一版のTS・Stringsを揃えてください。** ダウンロードだけで現在の公開サーバーを同じ状態に復元できるとは限りません。
+> 9マップ導入パックは2026年12月24日に保存した正式9面版のルール・表示文字列・配置データとバイト一致します。12月25日のホストで実際に使われたコードのハッシュは未照合で、[既知の課題](Known-Issues-JA.md)が残っています。未公開修正候補は入っていません。サーバー設定は公式保存値を参照する案内で、体験JSONの一括インポートではありません。一部UIの名称対応やホスト時の設定は未確認です。旧ver261220ルールZIPは8面時点の履歴として保持し、9面の導入には新しい一式を推奨します。
 
 ### 3. MAP PACK：対応ソースとの併用・Godotでの改変用
 
@@ -107,6 +108,7 @@ Battlefield 6 を起動し、Portalでエクスペリエンスコード `19xfn` 
 
 | 日付 | バージョン・区分 | 主な変更 |
 | --- | --- | --- |
+| 2026-12-26 | [9マップ導入パック](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220-9maps-complete)（注意事項あり・Pre-release） | 12月24日保存9面版のルール・配置・編集用TSCN・サーバー設定案内を一式化。未公開修正候補なし |
 | 2026-12-26 | [MAP PACK v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0)（マップ配布・Pre-release） | 正式9面のSpatial JSONを維持し、Godot編集用のTSCNを9面分追加。ルールファイルの正式版Latestはver261220を維持 |
 | 2026-12-26 | [MAP PACK v1.1.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.1.0)（マップ配布・Pre-release） | 最新9面のSpatial JSON、名称対応表、チェックサム、配置図の独立配布。ルールファイルの正式版Latestはver261220を維持 |
 | 2026-12-25〜26 | [9マップ更新](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/commit/f6e4c3d5e57832689c5a0a4461d05274e593f220)・[名称一覧更新](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/commit/1babf20995d8c182c6b787832b398d71d019564c) | 6面更新・2面据置、ハーゲンタール基地を追加。日本語名と内部IDを併記。コード変更なし |

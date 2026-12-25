@@ -24,15 +24,15 @@ Battlefield 6 Portalで遊べるカスタム・コンクエストです。拠点
 | 目的 | 必要なもの |
 | --- | --- |
 | TOKAIで遊ぶ | ゲーム内検索コード `19xfn` |
-| 自分のPortalで遊ぶ | [TOKAIルールファイル ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) ＋ [MAP PACK v1.2.0（9マップ）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) |
-| ゲームやマップを改変する | [Portalエディター・開発者向けガイド](docs/Portal-Guide-JA.md) |
+| 自分のPortalで遊ぶ | [9マップ導入パック（ZIP）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220-9maps-complete/TOKAI-Conquest-ver261220-9maps-Complete-Pack.zip)：TOKAIルールファイル・9マップ・サーバー設定の導入案内 |
+| ゲームやマップを改変する | [MAP PACK v1.2.0（マップ編集用）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip)・[開発者向けガイド](docs/Portal-Guide-JA.md) |
 
-自分のPortalでTOKAI Conquestを遊ぶには、TOKAIのルールファイルと対応するマップが必要です。マップだけでの実戦利用はおすすめしません。組み合わせは[導入ガイド](docs/Portal-Guide-JA.md#導入使い方)で確認してください。
+導入パック1つに必要なルールファイル・対応マップ・設定案内をまとめています。マップだけでの実戦利用はおすすめしません。既知の課題が残っているため、[公開時の注意事項](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220-9maps-complete)をご確認ください。
 
 ## 自分のPortalで遊ぶには
 
-1. 使用するファイルをダウンロードして展開します。
-2. [Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences)で自分のゲームを作り、対応するファイルを取り込みます。
+1. 9マップ導入パックをダウンロードして展開します。
+2. [Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences)で自分のゲームを作り、同梱ファイルと設定案内に従って導入します。
 3. 保存してから、まず試験用のゲームをホストして動作を確認します。
 
 詳しい取り込み方法やマップ編集、開発資料は[Portalエディター・開発者向けガイド](docs/Portal-Guide-JA.md)にまとめています。
@@ -44,6 +44,7 @@ Battlefield 6 Portalで遊べるカスタム・コンクエストです。拠点
 ## 更新履歴
 
 - **TOKAIルールファイル（12月22日）：** [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220)を正式公開。
+- **導入パック（12月26日）：** [9マップ導入パック](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220-9maps-complete)を注意事項付きで公開。
 - **マップ（12月26日）：** [MAP PACK v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0)を公開。9マップと編集用ファイルを収録。
 - [過去のリリース・更新履歴](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases)
 
@@ -83,15 +84,15 @@ A custom Conquest mode for Battlefield 6 Portal. Holding objectives matters as w
 | Your goal | What you need |
 | --- | --- |
 | Play TOKAI | Search Portal for `19xfn` |
-| Run your own experience | [TOKAI rules ZIP (ver261220)](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220/tokai-conquest-ver261220-source.zip) + [Map Pack v1.2.0 (nine maps)](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) |
-| Edit the rules or maps | [Portal editor and developer guide](docs/Portal-Guide-EN.md) |
+| Run your own experience | [Nine-map setup pack (ZIP)](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261220-9maps-complete/TOKAI-Conquest-ver261220-9maps-Complete-Pack.zip) — TOKAI rules files, nine maps and server setup instructions |
+| Edit the rules or maps | [Map Pack v1.2.0 (map editing)](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) · [Portal editor and developer guide](docs/Portal-Guide-EN.md) |
 
-To play TOKAI Conquest in your own Portal experience, you need the TOKAI rules files and matching maps. Using the maps alone in a match is not recommended. Check compatibility in the [installation guide](docs/Portal-Guide-EN.md#installation).
+The setup pack contains the rules, matching maps and server setup instructions. Using the maps alone in a match is not recommended. Known issues remain; read the [release notes and cautions](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220-9maps-complete).
 
 ### How to start your own game
 
-1. Download and extract the matching files.
-2. Create your own experience at [Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences) and import the files.
+1. Download and extract the nine-map setup pack.
+2. Create your own experience at [Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences) and follow the included files and setup instructions.
 3. Save first, then host a test match to check that it works.
 
 See the [Portal editor and developer guide](docs/Portal-Guide-EN.md) for detailed instructions.
@@ -103,6 +104,7 @@ Opening and late-join team balancing, manual team changes, artillery damage, mat
 ### Updates
 
 - **TOKAI rules (Dec 22):** [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220), official release.
+- **Setup pack (Dec 26):** [Nine-map setup pack](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220-9maps-complete), released with cautions.
 - **Maps (Dec 26):** [Map Pack v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0), including nine maps and editable scene files.
 - [All releases and past updates](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases).
 
