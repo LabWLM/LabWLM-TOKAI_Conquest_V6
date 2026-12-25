@@ -47,6 +47,7 @@ function slFundsLabel(balance: number) {
   return mod.Message(mod.stringkeys.sr_trial, balance);
 }
 function slPriceLabel(c: number, balance: number) {
+  if (slProhibited(c)) return mod.Message(c === 0 ? mod.stringkeys.sr_art : mod.stringkeys.sr_smoke);
   const cost = slPrices[c],
     short = cost - balance;
   return short > 0
@@ -99,12 +100,14 @@ function slMenu(o: SLState) {
       y: number,
       height: number,
       size: number,
-      color: mod.Vector
+      color: mod.Vector,
+      x = 0,
+      width = 494
     ) => {
       mod.AddUIText(
         name + suffix,
-        slVec(0, y),
-        slVec(494, height),
+        slVec(x, y),
+        slVec(width, height),
         a.TopCenter,
         root,
         true,
@@ -125,12 +128,13 @@ function slMenu(o: SLState) {
     const balance = squadScores.balance(o.q);
     label("_test", slFundsLabel(balance), 49, 28, 17, accent);
     for (const [row, i] of slMenuOrder.entries()) {
-      const b = name + "_" + i,
+      const banned = slProhibited(i),
+        b = name + "_" + i,
         y = 86 + 52 * row;
       mod.AddUIButton(
         b,
-        slVec(0, y),
-        slVec(480, 44),
+        slVec(banned ? -70 : 0, y),
+        slVec(banned ? 340 : 480, 44),
         a.TopCenter,
         root,
         true,
@@ -159,8 +163,11 @@ function slMenu(o: SLState) {
         y,
         44,
         19,
-        i === slCancelId ? accent : light
+        i === slCancelId ? accent : light,
+        banned ? -70 : 0,
+        banned ? 340 : 494
       );
+      if (banned) label("_ban" + i, mod.Message(mod.stringkeys.sr_prohibited), y, 44, 22, slVec(1, 0.18, 0.18), 170, 140);
     }
     slRefreshMenu(o);
     mod.EnableUIInputMode(true, p);

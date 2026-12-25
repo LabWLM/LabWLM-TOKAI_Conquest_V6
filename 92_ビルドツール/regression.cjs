@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const cases = {
   'independent-followup':27, 'roster-propagation':3, 'live-start-without-end':7,
   'clock-witness-regressions':18, 'held-after-close-clock-error':1, 'live-sdk-clock':2,
-  'independent-countdown-fallback':4, 'late-end-reaudit':19, 'end-notification':18,
+  'independent-countdown-fallback':4, 'late-end-reaudit':19, 'end-notification':18, 'standard-end-screen':6, 'winner-metro':44, 'team-fix-focused':35,'integrated-team-winner':9,'area-map-regression':13,'final-layout-reaudit':8,
   'cycle2-lifecycle-order':3, 'cycle4-score-award':6, 'cycle5-deploy-continuation':4,
   'capture-award-boundary':2,'cross-boundary-experiment':4,'deploy-continuation-boundary':2,
   'no-end-experiment':1,'request28-fix-regression':15,'round-boundary':15,

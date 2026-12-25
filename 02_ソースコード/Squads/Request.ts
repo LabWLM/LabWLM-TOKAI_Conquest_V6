@@ -15,7 +15,7 @@ function slCommit(ray: SLRay, xyz: number[], t: number) {
     slLog("failed", { q, n, c, cost, balance: squadScores.balance(q), stage: "accept" });
     return false;
   }
-  const delay = slSmoke(c) ? SM_DELAY : c === 0 ? ART.delay : 20;
+  const delay = slSmoke(c) ? SM_DELAY : ART.delay;
   const req: SLRequest = {
     cost,
     serial: n,

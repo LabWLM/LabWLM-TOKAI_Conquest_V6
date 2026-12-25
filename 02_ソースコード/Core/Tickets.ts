@@ -31,7 +31,10 @@ class TeamTickets {
     }
   }
   configure() {
-    this.pending.clear();
+    if (opening.scores === 0) {
+      this.pending.clear();
+      this.balances.clear();
+    }
     const steps: [string, () => void][] = [
       ["time", () => mod.SetGameModeTimeLimit(mod.GetVariable(TimeLimitGlobalVar))],
       ["environment", () => roundStep("environment", FNB_Addon)],
@@ -60,10 +63,13 @@ class TeamTickets {
         "internal_" + id,
         () => {
           const team = mod.GetTeam(id);
-          mod.SetVariable(
-            mod.ObjectVariable(team, TeamScoreTeamVar),
-            mod.GetVariable(mod.ObjectVariable(team, StartingScoreTeamVar))
-          );
+          const target = mod.GetVariable(mod.ObjectVariable(team, StartingScoreTeamVar));
+          if (!Number.isFinite(target) || target < 0) throw Error("starting score unavailable");
+          const balance = Math.floor(target);
+          const key = mod.ObjectVariable(team, TeamScoreTeamVar);
+          mod.SetVariable(key, balance);
+          if (mod.GetVariable(key) !== balance) throw Error("initial score unavailable");
+          this.balances.set(id, balance);
         }
       ]);
     }
@@ -73,7 +79,9 @@ class TeamTickets {
         "sdk_" + id,
         () => {
           const team = mod.GetTeam(id);
-          mod.SetGameModeInitialScore(team, mod.GetVariable(mod.ObjectVariable(team, TeamScoreTeamVar)));
+          const balance = this.scoreForSide(id);
+          mod.SetGameModeInitialScore(team, balance);
+          if (mod.GetGameModeScore(team) !== balance) throw Error("initial SDK score unavailable");
         }
       ]);
     }
@@ -195,23 +203,65 @@ class TeamTickets {
     Scoreboard();
     if (!eventInfo.finishing && OngoingGlobal_End_Game_Condition()) void OngoingGlobal_End_Game_Action();
   }
-  // At most one absolute balance per team. Never replay a delta or a player event.
+  // Authoritative per-round absolute balances. SDK variables are replicated views,
+  // never a second source of ticket deltas. Clear only at a verified fresh start.
+  private readonly balances = new Map<number, number>();
   private readonly pending = new Map<number, number>();
-  score(team: mod.Team): number {
-    const balance = this.pending.get(teamId(team)) ?? this.b20Read(team) ?? this.b20Read(team);
-    if (balance === null) throw Error("team score unavailable");
+  scoreForSide(side: number): number {
+    if (side !== 1 && side !== 2) throw Error("invalid ticket team");
+    const balance = this.balances.get(side);
+    if (balance === undefined || !Number.isFinite(balance)) throw Error("team score unavailable");
     return balance;
   }
+  score(team: mod.Team): number { return this.scoreForSide(teamId(team)); }
+  confirmFinalScores(left: number, right: number) {
+    const local: (number | null)[] = [null, null];
+    const sdk: (number | null)[] = [null, null];
+    const targets = [left, right];
+    // First perform all repairs. A write to one side can invalidate a read
+    // already taken on the other side; no pre-write observation is final.
+    for (const side of [1, 2]) {
+      try {
+        const team = mod.GetTeam(side), target = targets[side - 1];
+        if (teamId(team) !== side || this.scoreForSide(side) !== target) continue;
+        if (this.b20Read(team) !== target || this.b20Read(team, true) !== target) {
+          this.pending.set(side, target);
+          this.sync(team, target);
+        }
+      } catch { /* Require positive confirmation after every write. */ }
+    }
+    // Read BOTH mirrors for BOTH teams only AFTER the entire write pass.
+    // Do not write a score during confirmation; any mismatch stays pending for
+    // the next bounded attempt (including a side clobbered by the other side).
+    for (const side of [1, 2]) {
+      const i = side - 1, target = targets[i];
+      try {
+        if (this.scoreForSide(side) !== target) continue;
+        const team = mod.GetTeam(side);
+        if (teamId(team) === side) {
+          local[i] = this.b20Read(team);
+          sdk[i] = this.b20Read(team, true);
+        }
+        if (local[i] === target && sdk[i] === target) this.pending.delete(side);
+        else this.pending.set(side, target);
+      } catch { /* No proof for this side. */ }
+    }
+    return {local, sdk, ok: local[0] === left && local[1] === right && sdk[0] === left && sdk[1] === right};
+  }
   private sync(team: mod.Team, target: number): boolean {
+    // Both replicated views are independently updated with the same absolute
+    // target. A read failure on one view must not prevent updating the other.
+    let local = false, engine = false;
     try {
       const key = mod.ObjectVariable(team, TeamScoreTeamVar);
-      if (mod.GetVariable(key) !== target) mod.SetVariable(key, target);
-      if (mod.GetVariable(key) !== target) return false;
-      mod.SetGameModeScore(team, target);
-      return mod.GetGameModeScore(team) === target;
-    } catch {
-      return false;
-    }
+      if (this.b20Read(team) !== target) mod.SetVariable(key, target);
+      local = this.b20Read(team) === target;
+    } catch {}
+    try {
+      if (this.b20Read(team, true) !== target) mod.SetGameModeScore(team, target);
+      engine = this.b20Read(team, true) === target;
+    } catch {}
+    return local && engine;
   }
   retryScores() {
     for (const [side, target] of this.pending) {
@@ -221,8 +271,10 @@ class TeamTickets {
     }
   }
   setScore(team: mod.Team, score: number, reason = 4, patient?: mod.Player) {
-    const side = teamId(team), before = this.pending.get(side) ?? this.b20Read(team);
+    const side = teamId(team), before = this.scoreForSide(side);
+    if (!Number.isFinite(score)) throw Error("invalid team score");
     const target = Math.max(0, Math.floor(score));
+    this.balances.set(side, target);
     this.pending.set(side, target);
     if (this.sync(team, target) || this.sync(team, target)) this.pending.delete(side);
     else roundFault("score_sync_pending_" + side);

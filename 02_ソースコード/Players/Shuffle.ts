@@ -55,23 +55,6 @@ function preValid(slot: InitialSlot, epoch: number): boolean {
     mod.GetVariable(mod.ObjectVariable(slot.player, RuntimeSoldierAvailablePlayerVar)) !== true
   );
 }
-function openingFullRoster(): boolean {
-  try {
-    const roster = mod.AllPlayers();
-    if (mod.CountOf(roster) !== 64) return false;
-    const ids = new Set<number>();
-    let left = 0;
-    for (const i of portalIndices(64)) {
-      const p = portalValue<mod.Player>(roster, i);
-      if (!mod.IsPlayerValid(p)) return false;
-      const id = mod.GetObjId(p), side = initialTeam(p);
-      if (!Number.isInteger(id) || id < 0 || !side) return false;
-      ids.add(id);
-      if (side === 1) left++;
-    }
-    return ids.size === 64 && left === 32;
-  } catch { return false; }
-}
 async function dispatchInitial(epoch: number) {
   const stable = new Map<number, number>(),
     sides = new Map<number, number>();
@@ -153,61 +136,55 @@ async function dispatchInitial(epoch: number) {
     slot.reason = "changed_before_assignment";
     return false;
   }
-  function send(slot: InitialSlot, why: string) {
+  let attempted = 0;
+  function send(slot: InitialSlot) {
     try {
       const target = mod.GetTeam(slot.target);
       if (target == null) { slot.reason = "target_invalid"; return; }
       deploymentAudit.set(slot.id, slot);
       slot.phase = "sent";
-      teamRecord(slot, "set", why, slot.source);
-      mod.SetTeam(slot.player, target);
-      slot.reason = "confirmation_interrupted";
+      teamRecord(slot, "set", "shuffle", slot.source);
+      attempted++;
+      // Reserve before calling the void SDK API. A failure or delayed readback
+      // is not proof of an empty seat, so keep it reserved for this opening.
       pending.push(slot);
+      slot.reason = "confirmation_interrupted";
+      mod.SetTeam(slot.player, target);
     } catch {
-      slot.phase = "queued";
       slot.reason = "exception";
-      teamRecord(slot, "result", "exception", initialTeam(slot.player));
+      if (slot.phase !== "sent") {
+        teamRecord(slot, "result", "exception", initialTeam(slot.player));
+      }
     }
   }
 
-  // Request35 experiment: only reciprocal opening moves on a verified full roster.
-  // Two SDK calls are not atomic. Never assume either call released a slot.
-  let pairs = 0, waits = 0;
-  const full = queues[1].length && queues[2].length && openingFullRoster();
+  // SetTeam is a single-player operation, not an atomic reciprocal exchange.
+  // At 32:32, wait briefly for a genuinely visible vacancy; do not submit
+  // known-full transfers, move actors to Team0, or reserve phantom departures.
+  let waits = 0;
   while (current() && (queues[1].length || queues[2].length)) {
     for (const q of queues) while (q.length && !eligible(q[0])) q.shift();
     const a = queues[1][0], b = queues[2][0];
     if (!a && !b) break;
-    const left = a && capacityBlock(a, 1, "shuffle_plan");
-    const right = b && capacityBlock(b, 2, "shuffle_plan");
-    if (a && !left) { queues[1].shift(); send(a, "shuffle"); continue; }
-    if (b && !right) { queues[2].shift(); send(b, "shuffle"); continue; }
+    const left = a && capacityBlock(a, 1, "shuffle_plan", true);
+    const right = b && capacityBlock(b, 2, "shuffle_plan", true);
+    if (a && !left) { queues[1].shift(); send(a); continue; }
+    if (b && !right) { queues[2].shift(); send(b); continue; }
     if (a) a.reason = left;
     if (b) b.reason = right;
-    if (full && a && b && left === "team_full" && right === "team_full" && openingFullRoster()) {
-      queues[1].shift();
-      queues[2].shift();
-      const tag = "full_pair_" + (++pairs);
-      send(a, tag);
-      if (current() && eligible(b)) send(b, tag);
-      continue;
-    }
-    // Wait only for an actual outgoing request, at most one second in total.
-    if (waits >= 4 || !pending.some(m => m.phase === "sent" && m.source &&
-        queues[m.source].length && initialTeam(m.player) === m.source)) break;
+    if (waits >= 4) break; // one second in addition to the existing confirmation window
     waits++;
     await mod.Wait(0.25);
   }
   if (!current()) return;
+  let blocked = 0;
   for (const q of queues) for (const slot of q) {
-    slot.reason = capacityBlock(slot, slot.target, "shuffle_set") || "not_sent";
+    slot.reason = capacityBlock(slot, slot.target, "shuffle_set", true) || "not_sent";
+    if (slot.reason === "team_full" || slot.reason === "capacity_unknown") blocked++;
   }
-  try {
-    console.log("[R35-SHUFFLE] " + JSON.stringify({ eligible: slots.length, pairs, waits,
-      sent: pending.filter(m => m.phase === "sent").length, blocked: queues[1].length + queues[2].length }));
-  } catch {}
+  let confirmed = 0, kept = 0, failed = 0;
   for (let i = 0; i <= 4 && pending.length; i++) {
-    if (epoch !== initialEpoch) return;
+    if (!current()) return;
     for (let j = pending.length - 1; j >= 0; j--) {
       const slot = pending[j];
       let actual = 0;
@@ -223,12 +200,26 @@ async function dispatchInitial(epoch: number) {
               : "confirmed"
             : slot.reason === "matched_early" && actual
               ? "overwritten"
-              : "unconfirmed";
+              : slot.reason === "exception" ? "exception" : "unconfirmed";
+        if (result === "confirmed") confirmed++;
+        else if (result === "shuffle_keep") kept++;
+        else if (slot.phase === "sent") failed++;
         teamRecord(slot, "result", result, actual);
         pending.splice(j, 1);
       }
     }
     if (i < 4 && pending.length) await mod.Wait(0.25);
+  }
+  if (current()) {
+    // Confirmed moves, kept assignments and blocked/failed requests are distinct.
+    // Never represent a rejected full-team shuffle as successful.
+    try {
+      console.log("[R35-SHUFFLE] " + JSON.stringify({
+        eligible: slots.length, pairs: 0, waits, sent: attempted, confirmed, kept, failed, blocked,
+        notSent: slots.length - attempted - kept,
+        fullOrUnknown: blocked > 0
+      }));
+    } catch {}
   }
 }
 async function openAfterShuffle(epoch: number) {

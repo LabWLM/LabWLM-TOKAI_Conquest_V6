@@ -27,7 +27,7 @@ function hasExhaustedTeamTickets() {
   // Each side is independent. A failed read cannot mask a valid zero on the other.
   for (const side of [TEAM_1_ID, TEAM_2_ID]) {
     try {
-      const score = tickets.score(mod.GetTeam(side));
+      const score = tickets.scoreForSide(side);
       if (typeof score === "number" && Number.isFinite(score) && score === 0) return true;
     } catch {}
   }
@@ -121,6 +121,10 @@ function observeRoundReset(now = teamTime(), remaining = boundaryRemaining()) {
   return now;
 }
 function resumeDeferredStart(): Promise<void> | undefined {
+  if (endingStage === "effects" && !opening.deferredStart) {
+    watchFinalProgress();
+    return;
+  }
   const observed = endingStage === "observed";
   if (endingStage === "effects" && opening.deferredStart) {
     if (observeRoundReset() !== undefined) {
@@ -129,10 +133,10 @@ function resumeDeferredStart(): Promise<void> | undefined {
     }
     const ready = opening.dispatchReady;
     if (ready && !shouldHoldEndPresentation())
-      return requestEngineEnd(ready.epoch, ready.winner);
+      return requestEngineEnd(ready.epoch);
     return;
   }
-  if (!observed && endingStage !== "returned" && endingStage !== "exception") return;
+  if (!observed && endingStage !== "returned" && endingStage !== "exception" && endingStage !== "unverified") return;
   const now = observeRoundReset();
   if (now === undefined || !opening.deferredStart) return;
   if (!observed) {

@@ -242,6 +242,7 @@ type InitialSlot = {
   retry?: number;
   gated?: boolean;
   sample?: string;
+  tieTarget?: number;
   origin?: string;
   done?: boolean;
   reason?: string;
@@ -313,7 +314,7 @@ function currentInitial(slot: InitialSlot): boolean {
   );
 }
 // All occupants including bots, plus pending arrivals not yet visible on target.
-function capacityBlock(slot: InitialSlot, target: number, stage: string): string {
+function capacityBlock(slot: InitialSlot, target: number, stage: string, quiet = false): string {
   const occupants = new Set<number>(),
     pending = new Set<number>();
   let unknown = 0,
@@ -321,18 +322,20 @@ function capacityBlock(slot: InitialSlot, target: number, stage: string): string
   try {
     const roster = mod.AllPlayers(),
       n = mod.CountOf(roster);
-    if (!Number.isInteger(n) || n < 1) throw Error("roster");
+    if (!Number.isInteger(n) || n < 1 || n > 64 || (target !== 1 && target !== 2)) throw Error("roster");
     let self = false;
+    const seen = new Set<number>();
     for (const index of portalIndices(n)) {
       const p = portalValue<mod.Player>(roster, index);
 
-      if (!mod.IsPlayerValid(p)) continue;
+      if (!mod.IsPlayerValid(p)) { unknown++; continue; }
       const id = mod.GetObjId(p),
         side = initialTeam(p);
-      if (!Number.isInteger(id) || id < 0 || !side) {
+      if (!Number.isInteger(id) || id < 0 || !side || seen.has(id)) {
         unknown++;
         continue;
       }
+      seen.add(id);
       if (id === slot.id && mod.Equals(p, slot.player)) self = true;
       if (side === target) occupants.add(id);
     }
@@ -348,7 +351,7 @@ function capacityBlock(slot: InitialSlot, target: number, stage: string): string
   } catch {
     why = "capacity_unknown";
   }
-  if (why && (stage !== "late_entry" || why === "team_full")) {
+  if (why && !quiet) {
     moveLog(slot.id, why, { stage, target, actual: occupants.size, reserved: pending.size, unknown });
     if (slot.manual)
       try {
@@ -361,6 +364,36 @@ function capacityBlock(slot: InitialSlot, target: number, stage: string): string
       }
   }
   return why;
+}
+
+// Only the existing two team-switch points are enabled; no new world objects.
+// SDK has no general E-key callback; OnPlayerInteract is the observable input.
+let teamPointAttempts = 0, teamPointsAt = 0;
+const teamPointsReady = new Set<number>();
+function resetTeamPoints() {
+  teamPointAttempts = 0;
+  teamPointsAt = 0;
+  teamPointsReady.clear();
+}
+function watchTeamPoints(now: number) {
+  if (teamPointAttempts >= 3 || teamPointsReady.size === 2 || !Number.isFinite(now) || now < teamPointsAt) return;
+  if (mod.GetVariable(GameOngoingGlobalVar) !== true ||
+      mod.GetVariable(EnableTeamSwitchingGlobalVar) !== true) return;
+  teamPointAttempts++;
+  teamPointsAt = now + 2;
+  for (const id of [998, 999]) {
+    if (teamPointsReady.has(id)) continue;
+    let result = "lookup_failed";
+    try {
+      const p = mod.GetInteractPoint(id);
+      if (p != null && mod.IsValid(p) && mod.GetObjId(p) === id) {
+        mod.EnableInteractPoint(p, true);
+        teamPointsReady.add(id);
+        result = "enable_requested";
+      }
+    } catch {}
+    moveLog(-1, "point_setup", { point: id, attempt: teamPointAttempts, result });
+  }
 }
 function rememberFirstLife(p: mod.Player, deploy: boolean) {
   if (!initialStarted || !startRosterKnown) return;
@@ -412,6 +445,7 @@ function lateUnlock(slot: InitialSlot, reason: string) {
   }
 }
 function lateWatch() {
+  if (preOpen) { try { watchTeamPoints(teamTime()); } catch {} }
   if (!lateSlots.size && !lateUnlocks.size) return;
   const t = teamTime();
   for (const slot of lateSlots.values()) {
@@ -512,7 +546,7 @@ function lateTarget(slot: InitialSlot, source: number): number {
     if (id === slot.id) {
       if (!mod.Equals(p, slot.player) || initialTeam(p) !== source) return 0;
       self = true;
-      counts[source]++;
+      // Count everyone except the joining player, including proven pending arrivals.
       continue;
     }
     const move = activeMove(id);
@@ -556,9 +590,13 @@ function lateTarget(slot: InitialSlot, source: number): number {
   const gap = counts[source] - counts[opposite];
   const minGap = gap - possible[opposite],
     maxGap = gap + possible[source];
-  if (minGap >= 1) return opposite;
-  if (maxGap <= 0) return source;
-  return 0;
+  if (minGap > 0) return opposite;
+  if (maxGap < 0) return source;
+  if (minGap === 0 && maxGap === 0) {
+    if (slot.tieTarget === undefined) slot.tieTarget = Math.random() < 0.5 ? 1 : 2;
+    return slot.tieTarget;
+  }
+  return 0; // uncertain human classification can change the balance decision
 }
 function lateCurrent(slot: InitialSlot) {
   return (
@@ -585,6 +623,7 @@ function lateEligible(slot: InitialSlot) {
 }
 async function decideLate(slot: InitialSlot) {
   let reason = "timeout",
+    waitBlock = "",
     stable = 0,
     last = 0,
     lastTarget = 0,
@@ -597,7 +636,10 @@ async function decideLate(slot: InitialSlot) {
         return;
       }
       const t = teamTime();
-      if (!Number.isFinite(t) || slot.until === undefined || t >= slot.until) return;
+      if (!Number.isFinite(t) || slot.until === undefined || t >= slot.until) {
+        if (waitBlock) reason = waitBlock;
+        return;
+      }
       const human = initialHuman(slot.player);
       if (human === false) {
         reason = "bot";
@@ -616,14 +658,6 @@ async function decideLate(slot: InitialSlot) {
       ) {
         stable = 0;
         continue;
-      }
-      const side = initialTeam(slot.player);
-      if (side && capacityBlock(slot, 3 - side, "late_entry") === "team_full") {
-        slot.source = side;
-        slot.target = side;
-        reason = "team_full";
-        deploymentAudit.set(slot.id, slot);
-        return;
       }
       if (Array.from(lateSlots.values()).some((r) => r !== slot && r.phase === "sent")) {
         stable = 0;
@@ -649,7 +683,7 @@ async function decideLate(slot: InitialSlot) {
         continue;
       }
       if (source !== target && slot.until - t < 4.25) {
-        reason = "deadline";
+        reason = waitBlock || "deadline";
         return;
       }
       slot.source = source;
@@ -665,12 +699,18 @@ async function decideLate(slot: InitialSlot) {
         reason = "changed_before_assignment";
         return;
       }
-      const blocked = capacityBlock(slot, target, "late_set");
+      const blocked = capacityBlock(slot, target, "late_set", true);
       if (blocked) {
-        slot.target = source;
-        reason = blocked;
-        return;
+        if (waitBlock !== blocked) lateLog(slot, "waiting_capacity", blocked);
+        waitBlock = blocked;
+        slot.reason = blocked;
+        // Do not advertise a reservation until the SDK call is sent.
+        slot.confirmedAI = undefined;
+        deploymentAudit.delete(slot.id);
+        continue;
       }
+      waitBlock = "";
+      slot.reason = undefined;
       slot.phase = "sent";
       teamRecord(slot, "set", "balance_predeploy", source);
       mod.SetTeam(slot.player, team);
@@ -701,6 +741,7 @@ async function decideLate(slot: InitialSlot) {
   } catch {
     reason = "exception";
   } finally {
+    if (reason === "timeout" && waitBlock) reason = waitBlock;
     lateFinish(slot, reason);
   }
 }
@@ -708,7 +749,8 @@ function interruptInitial(player: mod.Player) {
   if (!initialSlots.size && !manualSlots.size && !lateSlots.size) return;
   const id = mod.GetObjId(player);
   const slot = lateSlots.get(id) ?? initialSlots.get(id);
-  if (slot?.phase === "requested" || slot?.phase === "ack" || slot?.phase === "sent") {
+  if (!slot || !mod.Equals(slot.player, player)) return;
+  if (slot.phase === "requested" || slot?.phase === "ack" || slot?.phase === "sent") {
     slot.veto = true;
   } else {
     teamCancel(id, "manual");
@@ -753,28 +795,41 @@ async function movedDeployment(player: mod.Player) {
     if (side === slot.target) refreshMoveHud(slot, "deploy");
   } catch {}
 }
-async function manualTeamSwitch(player: mod.Player) {
+// Record the SDK callback before the normal validation path. This is not
+// a claim that a physical E key reached the engine when no callback is emitted.
+function manualTeamInput(player: mod.Player, point: number, event: string, why?: string) {
+  let id = -1;
+  try { id = mod.GetObjId(player); } catch {}
+  moveLog(id, event, { point, ...(why ? { why } : {}) });
+}
+async function manualTeamSwitch(player: mod.Player, point = 0) {
+  let id = -1;
+  const deny = (why: string) => moveLog(id, "E_denied", { point, why });
   try {
-    if (mod.GetVariable(GameOngoingGlobalVar) !== true || initialHuman(player) !== true) return;
-    const id = mod.GetObjId(player);
-    if (
-      !Number.isInteger(id) ||
-      id < 0 ||
-      activeMove(id) ||
-      mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar)) !== true ||
-      mod.GetSoldierState(player, mod.SoldierStateBool.IsAlive) !== true
-    )
-      return;
+    id = mod.GetObjId(player);
+    if (!Number.isInteger(id) || id < 0 || !mod.IsPlayerValid(player)) return deny("invalid_player");
+    if (roundFinishing || endingStage !== "none") return deny("round_finishing");
+    if (mod.GetVariable(GameOngoingGlobalVar) !== true) return deny("not_live");
+    if (initialHuman(player) !== true) return deny("not_confirmed_human");
+    if (activeMove(id)) return deny("active_move");
+    if (mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar)) !== true)
+      return deny("not_deployed");
+    if (mod.GetSoldierState(player, mod.SoldierStateBool.IsAlive) !== true) return deny("not_alive");
     const from = initialTeam(player);
-    if (!from) return;
+    if (!from) return deny("team_unknown");
     const target = 3 - from;
-    const own = mod.GetVariable(mod.ObjectVariable(mod.GetTeam(from), TeamScoreTeamVar));
-    const other = mod.GetVariable(mod.ObjectVariable(mod.GetTeam(target), TeamScoreTeamVar));
+    // Logical round balances are authoritative even while SDK/raw mirrors retry.
+    let own: number, other: number;
+    try {
+      own = tickets.scoreForSide(from);
+      other = tickets.scoreForSide(target);
+    } catch { return deny("score_unknown"); }
     const allow = Number.isFinite(own) && Number.isFinite(other) && own > other;
-    moveLog(id, "E", { from, target, own, other, allow });
-    if (!allow) return;
+    moveLog(id, "E", { point, from, target, own, other, allow });
+    if (!allow) return deny(Number.isFinite(own) && Number.isFinite(other) ? "tickets" : "score_unknown");
     const slot: InitialSlot = { id, player, target, phase: "running", manual: true };
-    if (capacityBlock(slot, target, "manual_entry")) return;
+    const blocked = capacityBlock(slot, target, "manual_entry");
+    if (blocked) return deny(blocked);
     manualSlots.set(id, slot);
     try {
       for (let k = 0; k < 21 && !canMoveNow(id, false); k++) {
@@ -786,30 +841,33 @@ async function manualTeamSwitch(player: mod.Player) {
           mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar)) !== true ||
           mod.GetSoldierState(player, mod.SoldierStateBool.IsAlive) !== true
         )
-          return;
+          return deny("actor_changed");
       }
-      if (!canMoveNow(id, false)) {
-        moveLog(id, "joining_timeout");
-        return;
-      }
+      if (!canMoveNow(id, false)) return deny("joining_timeout");
       await assignManualTeam(slot);
     } finally {
       if (manualSlots.get(id) === slot) manualSlots.delete(id);
     }
   } catch {
-    /* No speculative move on missing player or team state. */
+    deny("validation_exception");
   }
 }
 async function assignManualTeam(slot: InitialSlot) {
   try {
     const player = slot.player;
-    if (!currentInitial(slot)) return;
+    if (roundFinishing || endingStage !== "none")
+      return moveLog(slot.id, "abort", { why: "round_finishing" });
+    if (!currentInitial(slot)) return moveLog(slot.id, "abort", { why: "actor_changed" });
     const source = initialTeam(player);
-    if (!source || source === slot.target || !canMoveNow(slot.id, false)) return;
+    if (!source || source === slot.target || !canMoveNow(slot.id, false))
+      return moveLog(slot.id, "abort", { why: "source_or_join_changed" });
     const alive = mod.GetSoldierState(player, mod.SoldierStateBool.IsAlive);
+    if (alive !== true) return moveLog(slot.id, "abort", { why: "not_alive" });
     if (alive === true) {
-      if (!currentInitial(slot) || initialTeam(player) !== source) return;
-      if (mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar)) !== true) return;
+      if (!currentInitial(slot) || initialTeam(player) !== source)
+        return moveLog(slot.id, "abort", { why: "actor_changed" });
+      if (mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar)) !== true)
+        return moveLog(slot.id, "abort", { why: "not_deployed" });
       slot.source = source;
       slot.confirmedAI = false;
       if (capacityBlock(slot, slot.target, "manual_undeploy")) return;
@@ -819,7 +877,7 @@ async function assignManualTeam(slot: InitialSlot) {
       mod.UndeployPlayer(player);
       const ackLimit = 2;
       for (let i = 0; i < 24; i++) {
-        if (!sameInitialLife(slot)) return;
+        if (!sameInitialLife(slot)) return moveLog(slot.id, "abort", { why: "life_changed" });
         if (manualSlots.get(slot.id)?.phase === "ack") break;
         if (mod.GetMatchTimeElapsed() - requestTime > ackLimit) break;
         await mod.Wait(0.1);
@@ -834,7 +892,10 @@ async function assignManualTeam(slot: InitialSlot) {
         return;
       }
       await mod.Wait(0.5);
-      if (!sameInitialLife(slot) || manualSlots.get(slot.id)?.phase !== "ack") return;
+      if (roundFinishing || endingStage !== "none")
+        return moveLog(slot.id, "abort", { why: "round_finishing" });
+      if (!sameInitialLife(slot) || manualSlots.get(slot.id)?.phase !== "ack")
+        return moveLog(slot.id, "abort", { why: "ack_lost" });
       const delta = mod.GetMatchTimeElapsed() - slot.ackTime;
       const marker = mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar));
       const actual = initialTeam(player);
@@ -861,7 +922,7 @@ async function assignManualTeam(slot: InitialSlot) {
       moveLog(slot.id, "set", { source, target: slot.target, delta });
       mod.SetTeam(player, target);
       for (let n = 0; n <= 4; n++) {
-        if (!sameInitialLife(slot)) return;
+        if (!sameInitialLife(slot)) return moveLog(slot.id, "abort", { why: "verification_interrupted" });
         const after = initialTeam(player);
         if (after === slot.target || n === 4) {
           moveLog(slot.id, "verify", { after, target: slot.target });
@@ -897,15 +958,14 @@ function cancelInitial(player: mod.Player) {
   if (!initialSlots.size && !manualSlots.size && !lateSlots.size) return;
   try {
     const id = mod.GetObjId(player);
+    const slot = activeMove(id);
+    if (!slot || !mod.Equals(slot.player, player)) return;
     teamCancel(id, "life_or_join_changed");
-    initialSlots.delete(id);
-    manualSlots.delete(id);
-    const q = lateSlots.get(id);
-    if (q) lateFinish(q, "life_or_join_changed");
+    if (initialSlots.get(id) === slot) initialSlots.delete(id);
+    if (manualSlots.get(id) === slot) manualSlots.delete(id);
+    if (lateSlots.get(id) === slot) lateFinish(slot, "life_or_join_changed");
   } catch {
-    initialSlots.clear();
-    manualSlots.clear();
-    for (const q of lateSlots.values()) lateFinish(q, "identity_error");
+    // An unreadable ID or stale player event must not cancel other actors.
   }
 }
 function initialDeath(player: mod.Player) {
@@ -913,7 +973,7 @@ function initialDeath(player: mod.Player) {
   let replay = false;
   try {
     const slot = activeMove(mod.GetObjId(player));
-    if (slot?.manual) moveLog(slot.id, "death", { phase: slot.phase });
+    if (slot?.manual && mod.Equals(slot.player, player)) moveLog(slot.id, "death", { phase: slot.phase });
     replay = slot?.phase === "ack" && sameInitialLife(slot) && mod.Equals(slot.player, player);
   } catch {
     /* uncertain identity: cancel only */
@@ -975,6 +1035,7 @@ function resetTeamMoves(boundaryAlreadyFresh: boolean) {
   enrolledIds.clear();
   earlyLife.clear();
   startRosterKnown = false;
+  resetTeamPoints();
 }
 let initialStarted = false;
 let initialDispatched = false;
@@ -1059,23 +1120,6 @@ function preValid(slot: InitialSlot, epoch: number): boolean {
     mod.GetVariable(mod.ObjectVariable(slot.player, RuntimeSoldierAvailablePlayerVar)) !== true
   );
 }
-function openingFullRoster(): boolean {
-  try {
-    const roster = mod.AllPlayers();
-    if (mod.CountOf(roster) !== 64) return false;
-    const ids = new Set<number>();
-    let left = 0;
-    for (const i of portalIndices(64)) {
-      const p = portalValue<mod.Player>(roster, i);
-      if (!mod.IsPlayerValid(p)) return false;
-      const id = mod.GetObjId(p), side = initialTeam(p);
-      if (!Number.isInteger(id) || id < 0 || !side) return false;
-      ids.add(id);
-      if (side === 1) left++;
-    }
-    return ids.size === 64 && left === 32;
-  } catch { return false; }
-}
 async function dispatchInitial(epoch: number) {
   const stable = new Map<number, number>(),
     sides = new Map<number, number>();
@@ -1157,61 +1201,55 @@ async function dispatchInitial(epoch: number) {
     slot.reason = "changed_before_assignment";
     return false;
   }
-  function send(slot: InitialSlot, why: string) {
+  let attempted = 0;
+  function send(slot: InitialSlot) {
     try {
       const target = mod.GetTeam(slot.target);
       if (target == null) { slot.reason = "target_invalid"; return; }
       deploymentAudit.set(slot.id, slot);
       slot.phase = "sent";
-      teamRecord(slot, "set", why, slot.source);
-      mod.SetTeam(slot.player, target);
-      slot.reason = "confirmation_interrupted";
+      teamRecord(slot, "set", "shuffle", slot.source);
+      attempted++;
+      // Reserve before calling the void SDK API. A failure or delayed readback
+      // is not proof of an empty seat, so keep it reserved for this opening.
       pending.push(slot);
+      slot.reason = "confirmation_interrupted";
+      mod.SetTeam(slot.player, target);
     } catch {
-      slot.phase = "queued";
       slot.reason = "exception";
-      teamRecord(slot, "result", "exception", initialTeam(slot.player));
+      if (slot.phase !== "sent") {
+        teamRecord(slot, "result", "exception", initialTeam(slot.player));
+      }
     }
   }
 
-  // Request35 experiment: only reciprocal opening moves on a verified full roster.
-  // Two SDK calls are not atomic. Never assume either call released a slot.
-  let pairs = 0, waits = 0;
-  const full = queues[1].length && queues[2].length && openingFullRoster();
+  // SetTeam is a single-player operation, not an atomic reciprocal exchange.
+  // At 32:32, wait briefly for a genuinely visible vacancy; do not submit
+  // known-full transfers, move actors to Team0, or reserve phantom departures.
+  let waits = 0;
   while (current() && (queues[1].length || queues[2].length)) {
     for (const q of queues) while (q.length && !eligible(q[0])) q.shift();
     const a = queues[1][0], b = queues[2][0];
     if (!a && !b) break;
-    const left = a && capacityBlock(a, 1, "shuffle_plan");
-    const right = b && capacityBlock(b, 2, "shuffle_plan");
-    if (a && !left) { queues[1].shift(); send(a, "shuffle"); continue; }
-    if (b && !right) { queues[2].shift(); send(b, "shuffle"); continue; }
+    const left = a && capacityBlock(a, 1, "shuffle_plan", true);
+    const right = b && capacityBlock(b, 2, "shuffle_plan", true);
+    if (a && !left) { queues[1].shift(); send(a); continue; }
+    if (b && !right) { queues[2].shift(); send(b); continue; }
     if (a) a.reason = left;
     if (b) b.reason = right;
-    if (full && a && b && left === "team_full" && right === "team_full" && openingFullRoster()) {
-      queues[1].shift();
-      queues[2].shift();
-      const tag = "full_pair_" + (++pairs);
-      send(a, tag);
-      if (current() && eligible(b)) send(b, tag);
-      continue;
-    }
-    // Wait only for an actual outgoing request, at most one second in total.
-    if (waits >= 4 || !pending.some(m => m.phase === "sent" && m.source &&
-        queues[m.source].length && initialTeam(m.player) === m.source)) break;
+    if (waits >= 4) break; // one second in addition to the existing confirmation window
     waits++;
     await mod.Wait(0.25);
   }
   if (!current()) return;
+  let blocked = 0;
   for (const q of queues) for (const slot of q) {
-    slot.reason = capacityBlock(slot, slot.target, "shuffle_set") || "not_sent";
+    slot.reason = capacityBlock(slot, slot.target, "shuffle_set", true) || "not_sent";
+    if (slot.reason === "team_full" || slot.reason === "capacity_unknown") blocked++;
   }
-  try {
-    console.log("[R35-SHUFFLE] " + JSON.stringify({ eligible: slots.length, pairs, waits,
-      sent: pending.filter(m => m.phase === "sent").length, blocked: queues[1].length + queues[2].length }));
-  } catch {}
+  let confirmed = 0, kept = 0, failed = 0;
   for (let i = 0; i <= 4 && pending.length; i++) {
-    if (epoch !== initialEpoch) return;
+    if (!current()) return;
     for (let j = pending.length - 1; j >= 0; j--) {
       const slot = pending[j];
       let actual = 0;
@@ -1227,12 +1265,26 @@ async function dispatchInitial(epoch: number) {
               : "confirmed"
             : slot.reason === "matched_early" && actual
               ? "overwritten"
-              : "unconfirmed";
+              : slot.reason === "exception" ? "exception" : "unconfirmed";
+        if (result === "confirmed") confirmed++;
+        else if (result === "shuffle_keep") kept++;
+        else if (slot.phase === "sent") failed++;
         teamRecord(slot, "result", result, actual);
         pending.splice(j, 1);
       }
     }
     if (i < 4 && pending.length) await mod.Wait(0.25);
+  }
+  if (current()) {
+    // Confirmed moves, kept assignments and blocked/failed requests are distinct.
+    // Never represent a rejected full-team shuffle as successful.
+    try {
+      console.log("[R35-SHUFFLE] " + JSON.stringify({
+        eligible: slots.length, pairs: 0, waits, sent: attempted, confirmed, kept, failed, blocked,
+        notSent: slots.length - attempted - kept,
+        fullOrUnknown: blocked > 0
+      }));
+    } catch {}
   }
 }
 async function openAfterShuffle(epoch: number) {
@@ -1348,7 +1400,7 @@ function newOpening() {
     liveStartSeen: false,
     deferredLifecycle: [] as (() => void)[],
     lifecycleOverflow: false,
-    dispatchReady: undefined as { epoch: number; winner: mod.Team } | undefined,
+    dispatchReady: undefined as { epoch: number } | undefined,
     requested: false
   };
 }
@@ -1564,7 +1616,10 @@ class TeamTickets {
     }
   }
   configure() {
-    this.pending.clear();
+    if (opening.scores === 0) {
+      this.pending.clear();
+      this.balances.clear();
+    }
     const steps: [string, () => void][] = [
       ["time", () => mod.SetGameModeTimeLimit(mod.GetVariable(TimeLimitGlobalVar))],
       ["environment", () => roundStep("environment", FNB_Addon)],
@@ -1593,10 +1648,13 @@ class TeamTickets {
         "internal_" + id,
         () => {
           const team = mod.GetTeam(id);
-          mod.SetVariable(
-            mod.ObjectVariable(team, TeamScoreTeamVar),
-            mod.GetVariable(mod.ObjectVariable(team, StartingScoreTeamVar))
-          );
+          const target = mod.GetVariable(mod.ObjectVariable(team, StartingScoreTeamVar));
+          if (!Number.isFinite(target) || target < 0) throw Error("starting score unavailable");
+          const balance = Math.floor(target);
+          const key = mod.ObjectVariable(team, TeamScoreTeamVar);
+          mod.SetVariable(key, balance);
+          if (mod.GetVariable(key) !== balance) throw Error("initial score unavailable");
+          this.balances.set(id, balance);
         }
       ]);
     }
@@ -1606,7 +1664,9 @@ class TeamTickets {
         "sdk_" + id,
         () => {
           const team = mod.GetTeam(id);
-          mod.SetGameModeInitialScore(team, mod.GetVariable(mod.ObjectVariable(team, TeamScoreTeamVar)));
+          const balance = this.scoreForSide(id);
+          mod.SetGameModeInitialScore(team, balance);
+          if (mod.GetGameModeScore(team) !== balance) throw Error("initial SDK score unavailable");
         }
       ]);
     }
@@ -1728,23 +1788,65 @@ class TeamTickets {
     Scoreboard();
     if (!eventInfo.finishing && OngoingGlobal_End_Game_Condition()) void OngoingGlobal_End_Game_Action();
   }
-  // At most one absolute balance per team. Never replay a delta or a player event.
+  // Authoritative per-round absolute balances. SDK variables are replicated views,
+  // never a second source of ticket deltas. Clear only at a verified fresh start.
+  private readonly balances = new Map<number, number>();
   private readonly pending = new Map<number, number>();
-  score(team: mod.Team): number {
-    const balance = this.pending.get(teamId(team)) ?? this.b20Read(team) ?? this.b20Read(team);
-    if (balance === null) throw Error("team score unavailable");
+  scoreForSide(side: number): number {
+    if (side !== 1 && side !== 2) throw Error("invalid ticket team");
+    const balance = this.balances.get(side);
+    if (balance === undefined || !Number.isFinite(balance)) throw Error("team score unavailable");
     return balance;
   }
+  score(team: mod.Team): number { return this.scoreForSide(teamId(team)); }
+  confirmFinalScores(left: number, right: number) {
+    const local: (number | null)[] = [null, null];
+    const sdk: (number | null)[] = [null, null];
+    const targets = [left, right];
+    // First perform all repairs. A write to one side can invalidate a read
+    // already taken on the other side; no pre-write observation is final.
+    for (const side of [1, 2]) {
+      try {
+        const team = mod.GetTeam(side), target = targets[side - 1];
+        if (teamId(team) !== side || this.scoreForSide(side) !== target) continue;
+        if (this.b20Read(team) !== target || this.b20Read(team, true) !== target) {
+          this.pending.set(side, target);
+          this.sync(team, target);
+        }
+      } catch { /* Require positive confirmation after every write. */ }
+    }
+    // Read BOTH mirrors for BOTH teams only AFTER the entire write pass.
+    // Do not write a score during confirmation; any mismatch stays pending for
+    // the next bounded attempt (including a side clobbered by the other side).
+    for (const side of [1, 2]) {
+      const i = side - 1, target = targets[i];
+      try {
+        if (this.scoreForSide(side) !== target) continue;
+        const team = mod.GetTeam(side);
+        if (teamId(team) === side) {
+          local[i] = this.b20Read(team);
+          sdk[i] = this.b20Read(team, true);
+        }
+        if (local[i] === target && sdk[i] === target) this.pending.delete(side);
+        else this.pending.set(side, target);
+      } catch { /* No proof for this side. */ }
+    }
+    return {local, sdk, ok: local[0] === left && local[1] === right && sdk[0] === left && sdk[1] === right};
+  }
   private sync(team: mod.Team, target: number): boolean {
+    // Both replicated views are independently updated with the same absolute
+    // target. A read failure on one view must not prevent updating the other.
+    let local = false, engine = false;
     try {
       const key = mod.ObjectVariable(team, TeamScoreTeamVar);
-      if (mod.GetVariable(key) !== target) mod.SetVariable(key, target);
-      if (mod.GetVariable(key) !== target) return false;
-      mod.SetGameModeScore(team, target);
-      return mod.GetGameModeScore(team) === target;
-    } catch {
-      return false;
-    }
+      if (this.b20Read(team) !== target) mod.SetVariable(key, target);
+      local = this.b20Read(team) === target;
+    } catch {}
+    try {
+      if (this.b20Read(team, true) !== target) mod.SetGameModeScore(team, target);
+      engine = this.b20Read(team, true) === target;
+    } catch {}
+    return local && engine;
   }
   retryScores() {
     for (const [side, target] of this.pending) {
@@ -1754,8 +1856,10 @@ class TeamTickets {
     }
   }
   setScore(team: mod.Team, score: number, reason = 4, patient?: mod.Player) {
-    const side = teamId(team), before = this.pending.get(side) ?? this.b20Read(team);
+    const side = teamId(team), before = this.scoreForSide(side);
+    if (!Number.isFinite(score)) throw Error("invalid team score");
     const target = Math.max(0, Math.floor(score));
+    this.balances.set(side, target);
     this.pending.set(side, target);
     if (this.sync(team, target) || this.sync(team, target)) this.pending.delete(side);
     else roundFault("score_sync_pending_" + side);
@@ -2278,6 +2382,19 @@ async function OngoingGlobal_Update_Score_and_Time1(conditionState: any) {
   await OngoingGlobal_Update_Score_and_Time1_Action();
 }
 const OBJECTIVE_IDS = [200, 201, 202, 203, 204, 205];
+// Static objective fingerprints from the nine published Spatial JSON layouts.
+const OBJECTIVE_LAYOUTS = [
+  {"name":"Abbasid","key":"Abbasid","count":5,"anchors":[[200,-174.942,64.81074,-26.5188],[201,-155.893,66.79315,55.2006],[202,-80.046,61.98733,-14.1408]]},
+  {"name":"Aftermath","key":"Aftermath","count":5,"anchors":[[200,-570.7238,53.9695,-143.9811],[201,-550.8291,58.7115,-31.645],[202,-601.3182,55.5127,-29.2277]]},
+  {"name":"Capstone","key":"Capstone","count":6,"anchors":[[200,-152.854,137.613,160.565],[201,-40.3335,134.444,93.8635],[202,28.5975,168.608,231.385]]},
+  {"name":"eastwood","key":"Eastwood","count":5,"anchors":[[200,-173.066,233.0919,0.473425],[201,-62.604187,234.34791,173.74081],[202,70.4836,234.3379,24.662]]},
+  {"name":"Iberian","key":"Battery","count":5,"anchors":[[200,631.53,75.3772,196.612],[201,708.55,75.0457,97.0605],[202,776.054,82.1937,156.189]]},
+  {"name":"Metro","key":"Aftermath","count":3,"anchors":[[200,-117.915423,220.74890004,-2.215008],[201,23.50988,220.7705675,5.744156],[202,149.19833,214.4634844,3.826657]]},
+  {"name":"Paradise","key":"Paradise","count":5,"anchors":[[200,-1.6281509,54.940475,290.0548],[201,-249.15775,52.80651,160.06425],[202,-111.671936,45.13394,175.76582]]},
+  {"name":"Plaza","key":"Plaza","count":5,"anchors":[[200,45.957279,64.90134724,164.902894],[201,-61.090813,68.0649367,204.319414],[202,26.97435,67.3699218,97.461731]]},
+  {"name":"Subsurface","key":"Subsurface","count":5,"anchors":[[200,-201.4094,64.1005,26.9298],[201,-81.9403,65.9698,13.7618],[202,12.9596,65.423,-8.0211]]}
+] as const;
+type ObjectiveLayout = typeof OBJECTIVE_LAYOUTS[number];
 const TEAM_1_ID = 1;
 const TEAM_2_ID = 2;
 const NEUTRAL_TEAM_ID = 0;
@@ -2316,39 +2433,139 @@ class ObjectivePressure {
   private possibleGrowth1 = 0;
   private possibleGrowth2 = 0;
   layoutPending = false;
-  expectedPoints(): number {
-    let fallback = 6;
-    this.layoutPending = false;
+  private layoutName?: string;
+  private reportedLayout?: string;
+  private layoutCandidate?: string;
+  private layoutSamples = 0;
+  private layoutFirst = 0;
+  private layoutLast = 0;
+  private inspectLayout(): {layout?: ObjectiveLayout; anchors: number; conflict: boolean} {
+    const families = new Set<string>();
+    for (const key of new Set(OBJECTIVE_LAYOUTS.map(layout => layout.key))) {
+      try { if (mod.IsCurrentMap(mod.Maps[key]) === true) families.add(key); } catch {}
+    }
+    if (families.size > 1) return {anchors: 0, conflict: true};
+    const family = [...families][0];
+    const candidates = OBJECTIVE_LAYOUTS.filter(layout => !family || layout.key === family);
+    // Even a unique enum may be stale across an engine map transition. Inspect
+    // the actual layout witnesses while retaining enum-only compatibility when
+    // no coordinates can be read and nothing positively contradicts the enum.
+    const samples = new Map<number, number[]>();
+    const conflicted = new Set<number>();
+    const sample = (point: mod.CapturePoint, expected?: number) => {
+      try {
+        if (point == null || !mod.IsValid(point)) return;
+        const id = this.idOf(point);
+        if (id === undefined || id < 200 || id > 202 || (expected !== undefined && id !== expected)) return;
+        const pos = mod.GetObjectPosition(point);
+        const v = [mod.XComponentOf(pos), mod.YComponentOf(pos), mod.ZComponentOf(pos)];
+        if (!v.every(Number.isFinite)) return;
+        const old = samples.get(id);
+        if (old && v.some((value, i) => Math.abs(value - old[i]) > 2)) conflicted.add(id);
+        else samples.set(id, v);
+      } catch { /* A missing handle or vector does not prove a layout. */ }
+    };
+    for (const id of [200, 201, 202]) {
+      try { sample(mod.GetCapturePoint(id), id); } catch {}
+    }
     try {
-      if (mod.IsCurrentMap(mod.Maps.Capstone)) return 6;
-      if (
-        [mod.Maps.Eastwood, mod.Maps.Abbasid, mod.Maps.Paradise, mod.Maps.Plaza, mod.Maps.Battery].some((m) =>
-          mod.IsCurrentMap(m)
-        )
-      )
-        return 5;
-      // The two Aftermath layouts share a family. Use spatial anchors, never
-      // a short enumeration, to identify the three-point Metro variant.
-      if (mod.IsCurrentMap(mod.Maps.Aftermath)) {
-        fallback = 5;
-        this.layoutPending = true;
-        const anchor = mod.GetCapturePoint(200);
-        if (anchor != null && mod.IsValid(anchor) && mod.GetObjId(anchor) === 200) {
-          const pos = mod.GetObjectPosition(anchor);
-          if (matchesMapPosition(pos, [200, -117.91542, 220.7489, -2.21501])) {
-            this.layoutPending = false;
-            return 3;
-          }
-          if (matchesMapPosition(pos, [200, -570.7238, 53.9695, -143.9811])) {
-            this.layoutPending = false;
-            return 5;
-          }
-        }
+      const points = mod.GetAllCapturePoints();
+      for (const i of portalIndices(countPortalArray(points))) {
+        try { sample(portalValue<mod.CapturePoint>(points, i)); } catch {}
       }
-    } catch { /* retry below */ }
-    // Neither an unrecognized map nor a short roster proves the Metro layout.
+    } catch {}
+    const matched = OBJECTIVE_LAYOUTS.map(layout => ({
+      layout,
+      n: layout.anchors.filter(([id,x,y,z]) => {
+        const v = samples.get(id);
+        return !conflicted.has(id) && v !== undefined &&
+          Math.abs(v[0]-x)<=2 && Math.abs(v[1]-y)<=2 && Math.abs(v[2]-z)<=2;
+      }).length
+    })).filter(row => row.n > 0);
+    if (conflicted.size || matched.length > 1 ||
+        (matched.length === 1 && !candidates.includes(matched[0].layout)))
+      return {anchors: 0, conflict: true};
+    if (family && candidates.length === 1)
+      return {layout: candidates[0], anchors: matched[0]?.n ?? 0, conflict: false};
+    if (matched.length === 1 && matched[0].n >= (family ? 1 : 2))
+      return {layout: matched[0].layout, anchors: matched[0].n, conflict: false};
+    return {anchors: 0, conflict: false};
+  }
+  private clearLayoutCandidate() {
+    this.layoutCandidate = undefined;
+    this.layoutSamples = this.layoutFirst = this.layoutLast = 0;
+  }
+  private acceptLayout(layout: ObjectiveLayout, now: number) {
+    const previous = this.layoutName;
+    const changed = previous !== undefined && previous !== layout.name;
+    const recovered = this.active && this.layoutPending;
+    this.layoutName = layout.name;
+    this.verifiedCount = layout.count;
+    this.layoutPending = false;
+    this.clearLayoutCandidate();
+    if (changed || (recovered && previous === undefined)) {
+      // Identical ObjIDs do not prove identical objectives on another layout.
+      // Forget their ownership history, but retain setup records so a refresh
+      // does not re-run CapturePointSetup and reset an existing point's owner.
+      // The next roster scan rebinds each observed handle and excludes old IDs.
+      for (const r of this.pointRecords.values()) {
+        this.clearOwner(r);
+        r.accountedAt = now;
+        r.listed = false;
+      }
+      this.clearRosterCandidate();
+      this.pendingPointHoldLosses.clear();
+      this.pointHoldLossOverflow = false;
+      this.pointHoldRosterComplete = this.pointHoldPressureComplete = false;
+      this.rosterReadable = false;
+      this.missingBound = 0;
+      this.wasPartial = false;
+      this.team1 = this.team2 = this.possibleGrowth1 = this.possibleGrowth2 = 0;
+      if (changed) roundFault("layout_recovered_" + previous + "_" + layout.name);
+    }
+    if (changed || recovered) {
+      this.pointHoldPressureAt = -1;
+      this.restartPressure(now); // No retroactive ticket loss or stale fractional carry.
+    }
+  }
+  private reconcileLayout(now: number) {
+    const {layout, anchors, conflict} = this.inspectLayout();
+    if (!this.active && this.layoutName === undefined && layout && !conflict) {
+      this.acceptLayout(layout, now);
+      return;
+    }
+    if (!conflict && layout?.name === this.layoutName && layout !== undefined) {
+      // On an already witnessed contradiction, require a positive anchor
+      // before resuming the old identity. Ordinary missing reads are not a switch.
+      if (!this.layoutPending || anchors > 0) {
+        this.acceptLayout(layout, now);
+      } else this.clearLayoutCandidate();
+      return;
+    }
+    if (!layout && !conflict && !this.layoutPending && this.layoutName !== undefined) {
+      this.clearLayoutCandidate();
+      return; // Missing observations alone cannot disprove a verified layout.
+    }
     this.layoutPending = true;
-    return fallback;
+    // A changed established identity must have two matching independent
+    // anchors. A new enum alone, one false sample or partial roster is not enough.
+    if (!layout || conflict || (this.layoutName !== undefined && anchors < 2)) {
+      this.clearLayoutCandidate();
+      return;
+    }
+    if (this.layoutCandidate !== layout.name || now < this.layoutLast) {
+      this.layoutCandidate = layout.name;
+      this.layoutSamples = 1;
+      this.layoutFirst = this.layoutLast = now;
+      return;
+    }
+    // Three independent roster samples separated by normal refresh intervals.
+    // Frequent dirty notifications and a paused clock cannot inflate the count.
+    if (now - this.layoutLast < TICKET_BLEED_MAX_INTERVAL_SECONDS) return;
+    this.layoutLast = now;
+    this.layoutSamples++;
+    if (this.layoutSamples >= 3 && now - this.layoutFirst >= 2 * TICKET_BLEED_MAX_INTERVAL_SECONDS)
+      this.acceptLayout(layout, now);
   }
   restartPressure(now: number) {
     this.pointHoldTeam1Carry = this.pointHoldTeam2Carry = 0;
@@ -2362,6 +2579,7 @@ class ObjectivePressure {
   }
   guaranteedDifference() {
     // Charge only the lead that survives the other side's maximum possible growth.
+    if (this.layoutPending) return undefined;
     const lead = this.team1 - this.team2;
     const raw = lead > 0
       ? Math.max(0, lead - this.possibleGrowth2)
@@ -2407,7 +2625,11 @@ class ObjectivePressure {
     this.pointRecords.clear();
     this.clearRosterCandidate();
     this.rosterReadable = false;
-    this.verifiedCount = this.expectedPoints();
+    this.reportedLayout = undefined;
+    this.layoutName = undefined;
+    this.layoutPending = true;
+    this.clearLayoutCandidate();
+    this.verifiedCount = 0;
     this.missingBound = 0;
     this.wasPartial = false;
     this.pendingPointHoldLosses.clear();
@@ -2437,6 +2659,7 @@ class ObjectivePressure {
     if (!this.active || !this.holdState.gameOngoing || !Number.isFinite(now) || now <= record.accountedAt)
       return;
     if (
+      this.layoutPending ||
       (!this.pointHoldRosterComplete && !this.missingBound) ||
       this.pendingPointHoldLosses.size ||
       this.pointHoldLossOverflow
@@ -2453,9 +2676,16 @@ class ObjectivePressure {
     record.accountedAt = now;
   }
   refreshRoster(now: number) {
-    if (this.layoutPending) {
-      const expected = this.expectedPoints();
-      this.verifiedCount = Math.max(expected, this.pointRecords.size);
+    this.reconcileLayout(now);
+    const layoutReport = this.layoutPending ? "unverified_no_objective_bleed" : "verified_" + this.layoutName;
+    if (layoutReport !== this.reportedLayout) {
+      this.reportedLayout = layoutReport;
+      roundFault("layout_" + layoutReport);
+    }
+    const eligible = (id: number) => OBJECTIVE_IDS.includes(id) &&
+      (this.layoutPending || id < 200 + this.verifiedCount);
+    if (!this.layoutPending) {
+      for (const id of this.pointRecords.keys()) if (!eligible(id)) this.pointRecords.delete(id);
     }
     this.pointHoldRosterReadTime = now;
     this.pointHoldRosterDirty = false;
@@ -2463,6 +2693,12 @@ class ObjectivePressure {
     this.pointHoldRosterComplete = false;
     this.rosterReadable = false;
     this.missingBound = 0;
+    if (this.layoutPending && this.layoutName !== undefined) {
+      // Retain the last verified records during conflicting map evidence,
+      // rather than silently substituting objects with the same old IDs.
+      this.clearRosterCandidate();
+      return;
+    }
     const found = new Map<number, mod.CapturePoint>();
     try {
       const points = mod.GetAllCapturePoints(),
@@ -2478,7 +2714,7 @@ class ObjectivePressure {
           this.clearRosterCandidate();
           return;
         }
-        found.set(id, p);
+        if (eligible(id)) found.set(id, p);
       }
     } catch {
       this.clearRosterCandidate();
@@ -2487,7 +2723,7 @@ class ObjectivePressure {
     }
     // Cross-check omissions against individually addressable objectives on the eight maps.
     for (const id of new Set([...OBJECTIVE_IDS, ...this.pointRecords.keys()])) {
-      if (found.has(id)) continue;
+      if (found.has(id) || !eligible(id)) continue;
       try {
         const p = mod.GetCapturePoint(id);
         if (p != null && mod.IsValid(p) && this.idOf(p) === id) found.set(id, p);
@@ -2519,7 +2755,7 @@ class ObjectivePressure {
       });
     }
     this.rosterReadable = true;
-    this.pointHoldRosterComplete = found.size >= this.verifiedCount;
+    this.pointHoldRosterComplete = !this.layoutPending && found.size === this.verifiedCount;
     for (const [id, r] of this.pointRecords) {
       r.listed = found.has(id);
       if (!r.listed) {
@@ -2533,7 +2769,7 @@ class ObjectivePressure {
   // Reconcile stale IDs or unidentifiable loss events only after three clean
   // enumerations spanning two normal refresh intervals. Never replay missed bleed.
   reconcileRoster(now: number) {
-    if (!this.rosterReadable) {
+    if (!this.rosterReadable || this.layoutPending) {
       this.clearRosterCandidate();
       return;
     }
@@ -2613,6 +2849,9 @@ class ObjectivePressure {
   noteLoss(point: mod.CapturePoint): void {
     if (!this.active || !this.holdState.gameOngoing) return;
     const id = this.idOf(point);
+    // Ignore a positively identified object outside the official layout.
+    if (id !== undefined && (!OBJECTIVE_IDS.includes(id) ||
+        (!this.layoutPending && id >= 200 + this.verifiedCount))) return;
     const record = id === undefined ? undefined : this.pointRecords.get(id);
     if (record !== undefined) {
       this.clearOwner(record);
@@ -2633,6 +2872,7 @@ class ObjectivePressure {
       !this.active ||
       !this.holdState.gameOngoing ||
       !Number.isFinite(now) ||
+      (this.layoutPending && this.layoutName !== undefined) ||
       this.pointHoldPressureAt === now
     )
       return;
@@ -2743,6 +2983,12 @@ class ObjectivePressure {
     if (scanned) {
       this.refreshRoster(now);
     }
+    if (this.layoutPending && this.layoutName !== undefined) {
+      this.holdState.ticketBleedOwnershipDirty = false;
+      this.holdState.lastTicketBleedOwnershipReadTime = now;
+      this.pointHoldPressureComplete = false;
+      return;
+    }
     for (const point of this.pendingPointHoldLosses) {
       const id = this.idOf(point);
       const record = id === undefined ? undefined : this.pointRecords.get(id);
@@ -2833,10 +3079,10 @@ class ObjectivePressure {
         return owner.active;
       },
       get team1Score() {
-        return mod.GetVariable(mod.ObjectVariable(team(1), TeamScoreTeamVar)) as number;
+        return tickets.scoreForSide(1);
       },
       get team2Score() {
-        return mod.GetVariable(mod.ObjectVariable(team(2), TeamScoreTeamVar)) as number;
+        return tickets.scoreForSide(2);
       },
       get team1StartingScore() {
         return mod.GetVariable(mod.ObjectVariable(team(1), StartingScoreTeamVar)) as number;
@@ -3224,7 +3470,18 @@ function setVehicleSpawnerAutoSpawnIfValid(spawnerId: number, enabled: boolean) 
   const spawner = mod.GetVehicleSpawner(spawnerId);
   if (mod.IsValid(spawner)) mod.SetVehicleSpawnerAutoSpawn(spawner, enabled);
 }
-let endingStage: "none" | "freezing" | "effects" | "calling" | "exception" | "returned" | "observed" = "none";
+let endingStage: "none" | "freezing" | "effects" | "calling" | "exception" | "returned" | "observed" | "unverified" = "none";
+type FinalResult = { epoch: number; left: number; right: number; winnerId: 0 | 1 | 2; attempts: number; busy: boolean; polls: number };
+let finalResult: FinalResult | undefined;
+const FINAL_SYNC_ATTEMPTS = 20;
+const FINAL_SYNC_MAX_POLLS = 1200;
+function finalResultLog(s: FinalResult, status: string, readback?: ReturnType<TeamTickets["confirmFinalScores"]>) {
+  try {
+    console.log("[P3FINAL] " + JSON.stringify({ epoch: s.epoch, status, scores: [s.left, s.right], candidateWinnerId: s.winnerId,
+      winnerId: status === "verified_dispatch_intent" ? s.winnerId : null,
+      attempts: s.attempts, internal: readback?.local, sdk: readback?.sdk }));
+  } catch {}
+}
 let endReadFailures = 0;
 function noteEndRead() {
   if (++endReadFailures === 1 || endReadFailures === 30) roundFault("end_before_call_" + initialEpoch);
@@ -3232,11 +3489,11 @@ function noteEndRead() {
 function OngoingGlobal_End_Game_Condition(): boolean {
   if (roundFinishing || !mod.GetVariable(GameOngoingGlobalVar)) return false;
   const remaining = boundaryRemaining();
-  if (opening.guardUntaggedEnd) return corroboratesCurrentEnd(remaining);
-  // A failed timer read must not mask independently exhausted tickets.
-  return (remaining !== undefined && remaining <= 1) || hasExhaustedTeamTickets();
+  // R1 needs the same paired clock evidence as all subsequent rounds.
+  // Exhausted authoritative tickets remain independent of the clocks.
+  return corroboratesCurrentEnd(remaining);
 }
-function closeRound(boundaryAlreadyFresh = false) {
+function closeRound(boundaryAlreadyFresh = false, deferEndExport = false) {
   if (!boundaryAlreadyFresh) {
     const now = teamTime(), remaining = boundaryRemaining(), old = opening.closedAt;
     rememberRoundElapsed(now); // a failed/transient zero read cannot erase the live watermark
@@ -3266,7 +3523,7 @@ function closeRound(boundaryAlreadyFresh = false) {
   ++initialEpoch;
   captureWork.clear();
   roundStep("opening_end", () => openingHudEnd());
-  if (!boundaryAlreadyFresh) roundStep("export", mixFinish);
+  if (!boundaryAlreadyFresh) roundStep("export", () => mixFinish(!deferEndExport));
   roundStep("squad_end", () => squadScores.reset());
   readyAttackClosed = true;
   roundStep("classes_end", mixReset);
@@ -3282,53 +3539,104 @@ function closeRound(boundaryAlreadyFresh = false) {
 async function OngoingGlobal_End_Game_Action() {
   if (roundFinishing || endingStage !== "none") return;
   endingStage = "freezing";
-  let left: number, right: number, winner: mod.Team;
+  let left: number, right: number;
   try {
     tickets.settlePendingDeaths();
-    tickets.retryScores();
-    const a = mod.GetTeam(1),
-      b = mod.GetTeam(2);
-    left = Math.max(0, tickets.score(a));
-    right = Math.max(0, tickets.score(b));
-    if (!Number.isFinite(left) || !Number.isFinite(right)) throw Error("scores");
-    winner = left > right ? a : right > left ? b : mod.GetTeam(0);
+    left = tickets.scoreForSide(1);
+    right = tickets.scoreForSide(2);
   } catch {
     endingStage = "none";
-    opening.deferredStart = false;
     noteEndRead();
     return;
   }
   endingStage = "effects";
-  closeRound();
+  closeRound(false, true);
   const epoch = initialEpoch;
+  finalResult = { epoch, left, right, winnerId: left > right ? 1 : right > left ? 2 : 0, attempts: 0, busy: false, polls: 0 };
   const current = () => initialEpoch === epoch && endingStage === "effects";
   try {
     roundStep("pause", () => mod.PauseGameModeTime(true));
-    if (left !== right)
-      roundStep("winning", () => mod.SetMusicParam(mod.MusicParams.Core_IsWinning, 1, winner));
     roundStep("score_end", Scoreboard);
+    // Retain the existing short boundary grace and deferred-start guard.
     await mod.Wait(1);
     if (!current() || shouldHoldEndPresentation()) return;
     roundStep("music_end", () => mod.PlayMusic(mod.MusicEvents.Core_EndOfRound_Loop));
     roundStep("ticker_end", () => mod.SetHUDTicker(mod.GameModeTicker.None));
-    await Ending_UI();
-    if (!current()) return;
-    await mod.Wait(4);
+    // BF6 renders the result after EndGameMode; do not create a second result HUD.
   } catch {
     roundFault("presentation_end");
   } finally {
     if (!current()) return;
     if (shouldHoldEndPresentation()) {
       // Let a global poll adjudicate the reset before issuing an old EndGameMode.
-      opening.dispatchReady = { epoch, winner };
+      opening.dispatchReady = { epoch };
       return;
     }
-    await requestEngineEnd(epoch, winner);
+    await requestEngineEnd(epoch);
   }
 }
-async function requestEngineEnd(epoch: number, winner: mod.Team) {
-  if (epoch !== initialEpoch || endingStage !== "effects") return;
+function abandonFinalResult(snapshot: FinalResult, readback?: ReturnType<TeamTickets["confirmFinalScores"]>) {
+  if (snapshot !== finalResult || snapshot.epoch !== initialEpoch || endingStage !== "effects" ||
+      shouldHoldEndPresentation()) return;
+  endingStage = "unverified";
+  finalResultLog(snapshot, "unverified_no_dispatch", readback);
+  // No SDK operation can safely designate an unknown winner.
+  roundStep("end_unverified_unpause", () => mod.PauseGameModeTime(false));
+  roundStep("send_end", () => mixSend(8));
+}
+function watchFinalProgress() {
+  const snapshot = finalResult;
+  if (!snapshot || snapshot.epoch !== initialEpoch || endingStage !== "effects") return;
+  // A Wait promise that never resumes must not strand a paused local round.
+  // This is a bounded global-poll fallback, not a new elapsed-clock witness.
+  if (++snapshot.polls >= FINAL_SYNC_MAX_POLLS) abandonFinalResult(snapshot);
+}
+async function requestEngineEnd(epoch: number) {
+  const snapshot = finalResult;
+  const current = () => snapshot !== undefined && snapshot === finalResult &&
+    snapshot.epoch === epoch && epoch === initialEpoch && endingStage === "effects";
+  if (!snapshot || !current() || snapshot.busy) return;
+  snapshot.busy = true;
   opening.dispatchReady = undefined;
+  let winner: mod.Team | undefined;
+  let readback: ReturnType<TeamTickets["confirmFinalScores"]> | undefined;
+  try {
+    while (snapshot.attempts < FINAL_SYNC_ATTEMPTS && current()) {
+      if (shouldHoldEndPresentation()) {
+        opening.dispatchReady = { epoch };
+        return;
+      }
+      ++snapshot.attempts;
+      readback = tickets.confirmFinalScores(snapshot.left, snapshot.right);
+      if (readback.ok) {
+        try {
+          const candidate = mod.GetTeam(snapshot.winnerId);
+          if (candidate != null && teamId(candidate) === snapshot.winnerId) {
+            winner = candidate;
+            break;
+          }
+        } catch { /* A failed lookup is not permission to invent a winner. */ }
+      }
+      if (snapshot.attempts < FINAL_SYNC_ATTEMPTS) await mod.Wait(0.25);
+    }
+  } catch {
+    roundFault("final_sync_wait_failed_" + epoch);
+  } finally {
+    snapshot.busy = false;
+  }
+  if (!current()) return;
+  if (shouldHoldEndPresentation()) {
+    opening.dispatchReady = { epoch };
+    return;
+  }
+  if (winner === undefined || !readback?.ok) {
+    abandonFinalResult(snapshot, readback);
+    return;
+  }
+  if (snapshot.winnerId !== 0)
+    roundStep("winning", () => mod.SetMusicParam(mod.MusicParams.Core_IsWinning, 1, winner!));
+  finalResultLog(snapshot, "verified_dispatch_intent", readback);
+  roundStep("send_end", () => mixSend(8));
   // EndGameMode returns void. A synchronous throw cannot prove rejection.
   endingStage = "calling";
   try {
@@ -3676,8 +3984,8 @@ function OngoingGlobal_VO_Winning_Condition(): boolean {
     mod.And(
       mod.GetVariable(EnableVOGlobalVar),
       mod.GreaterThan(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar)),
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar))
+        tickets.scoreForSide(1),
+        tickets.scoreForSide(2)
       )
     )
   );
@@ -3710,8 +4018,8 @@ function OngoingGlobal_VO_Winning1_Condition(): boolean {
     mod.And(
       mod.GetVariable(EnableVOGlobalVar),
       mod.GreaterThan(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar)),
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar))
+        tickets.scoreForSide(2),
+        tickets.scoreForSide(1)
       )
     )
   );
@@ -3744,7 +4052,7 @@ function OngoingGlobal_VO_Low_Tickets_Condition(): boolean {
     mod.And(
       mod.GetVariable(EnableVOGlobalVar),
       mod.LessThanEqualTo(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar)),
+        tickets.scoreForSide(1),
         mod.GetVariable(LowTicketMusicGlobalVar)
       )
     )
@@ -3778,7 +4086,7 @@ function OngoingGlobal_VO_Low_Tickets1_Condition(): boolean {
     mod.And(
       mod.GetVariable(EnableVOGlobalVar),
       mod.LessThanEqualTo(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar)),
+        tickets.scoreForSide(2),
         mod.GetVariable(LowTicketMusicGlobalVar)
       )
     )
@@ -3853,6 +4161,7 @@ function getCaptureVoiceFlag(capturePoint: any): any {
 }
 
 function Scoreboard() {
+  const left = tickets.scoreForSide(1), right = tickets.scoreForSide(2);
   mod.SetScoreboardColumnNames(
     mod.Message("Score"),
     mod.Message("K"),
@@ -3864,38 +4173,38 @@ function Scoreboard() {
     mod.Message(
       "{}: {}",
       mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), FactionTeamVar)),
-      mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar))
+      left
     ),
     mod.Message(
       "{}: {}",
       mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), FactionTeamVar)),
-      mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar))
+      right
     )
   );
   updateRoundTimer();
   if (
     mod.Or(
       mod.LessThan(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar)),
+        left,
         mod.GetVariable(LowTicketMusicGlobalVar)
       ),
       mod.LessThan(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar)),
+        right,
         mod.GetVariable(LowTicketMusicGlobalVar)
       )
     )
   ) {
     if (
       mod.LessThan(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar)),
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar))
+        left,
+        right
       )
     ) {
       mod.SetVariable(
         EndMusicIntensityGlobalVar,
         mod.Multiply(
           mod.Divide(
-            mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar)),
+            left,
             mod.GetVariable(LowTicketMusicGlobalVar)
           ),
           4
@@ -3906,7 +4215,7 @@ function Scoreboard() {
         EndMusicIntensityGlobalVar,
         mod.Multiply(
           mod.Divide(
-            mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar)),
+            right,
             mod.GetVariable(LowTicketMusicGlobalVar)
           ),
           4
@@ -4729,7 +5038,7 @@ function ConquestAssaultWinCheck() {
       if (mod.GetVariable(mod.ObjectVariable(p, RuntimeSoldierAvailablePlayerVar)) === false) continue;
       if (mod.GetSoldierState(p, mod.SoldierStateBool.IsAlive) !== false) return;
     }
-    if (mod.GetVariable(mod.ObjectVariable(defenders, TeamScoreTeamVar)) > 0) tickets.setScore(defenders, 0);
+    if (tickets.scoreForSide(2) > 0) tickets.setScore(defenders, 0);
   } catch {
     // An unreadable soldier is not evidence of elimination. Re-evaluate next even tick.
     if (!assaultReadFault) roundFault("assault_deferred");
@@ -4737,138 +5046,8 @@ function ConquestAssaultWinCheck() {
   }
 }
 let assaultReadFault = false;
-function TeamUI(String: string, Team: any) {
-  mod.AddUIText(
-    mod.Concat(String, "left"),
-    mod.GetVariable(ScorePositionLeftGlobalVar),
-    mod.CreateVector(200, 70, 0),
-    mod.UIAnchor.TopCenter,
-    mod.FindUIWidgetWithName("container"),
-    false,
-    0,
-    mod.GetVariable(FriendlyBGColourGlobalVar),
-    0.4,
-    mod.UIBgFill.Solid,
-    mod.Message("{}", mod.GetVariable(mod.ObjectVariable(Team, TeamScoreTeamVar))),
-    64,
-    mod.GetVariable(FriendlyTextColourGlobalVar),
-    1,
-    mod.UIAnchor.Center,
-    mod.UIDepth.AboveGameUI,
-    Team
-  );
-  mod.AddUIText(
-    mod.Concat(String, "right"),
-    mod.GetVariable(ScorePositionRightGlobalVar),
-    mod.CreateVector(200, 70, 0),
-    mod.UIAnchor.TopCenter,
-    mod.FindUIWidgetWithName("container"),
-    false,
-    0,
-    mod.GetVariable(EnemyBGColourGlobalVar),
-    0.4,
-    mod.UIBgFill.Solid,
-    mod.Message(
-      "{}",
-      mod.GetVariable(
-        mod.ObjectVariable(mod.GetVariable(mod.ObjectVariable(Team, OtherTeamTeamVar)), TeamScoreTeamVar)
-      )
-    ),
-    64,
-    mod.GetVariable(EnemyTextColourGlobalVar),
-    1,
-    mod.UIAnchor.Center,
-    mod.UIDepth.AboveGameUI,
-    Team
-  );
-  mod.AddUIText(
-    mod.Concat(String, "result"),
-    mod.CreateVector(0, 200, 0),
-    mod.CreateVector(10000, 0, 0),
-    mod.UIAnchor.TopCenter,
-    mod.FindUIWidgetWithName("container"),
-    true,
-    0,
-    mod.CreateVector(0.5, 0.5, 0.5),
-    0.4,
-    mod.UIBgFill.Solid,
-    mod.Message(""),
-    64,
-    mod.CreateVector(1, 1, 1),
-    1,
-    mod.UIAnchor.Center,
-    mod.UIDepth.AboveGameUI,
-    Team
-  );
-  if (
-    mod.GreaterThan(
-      mod.GetVariable(mod.ObjectVariable(Team, TeamScoreTeamVar)),
-      mod.GetVariable(
-        mod.ObjectVariable(mod.GetVariable(mod.ObjectVariable(Team, OtherTeamTeamVar)), TeamScoreTeamVar)
-      )
-    )
-  ) {
-    mod.SetUIWidgetBgColor(
-      mod.FindUIWidgetWithName(mod.Concat(String, "result")),
-      mod.GetVariable(FriendlyBGColourGlobalVar)
-    );
-    mod.SetUITextColor(
-      mod.FindUIWidgetWithName(mod.Concat(String, "result")),
-      mod.GetVariable(FriendlyTextColourGlobalVar)
-    );
-    mod.SetVariable(mod.ObjectVariable(Team, EndingTextTeamVar), "VICTORY");
-  } else if (
-    mod.GreaterThan(
-      mod.GetVariable(
-        mod.ObjectVariable(mod.GetVariable(mod.ObjectVariable(Team, OtherTeamTeamVar)), TeamScoreTeamVar)
-      ),
-      mod.GetVariable(mod.ObjectVariable(Team, TeamScoreTeamVar))
-    )
-  ) {
-    mod.SetUIWidgetBgColor(
-      mod.FindUIWidgetWithName(mod.Concat(String, "result")),
-      mod.GetVariable(EnemyBGColourGlobalVar)
-    );
-    mod.SetUITextColor(
-      mod.FindUIWidgetWithName(mod.Concat(String, "result")),
-      mod.GetVariable(EnemyTextColourGlobalVar)
-    );
-    mod.SetVariable(mod.ObjectVariable(Team, EndingTextTeamVar), "DEFEAT");
-  } else {
-    mod.SetVariable(mod.ObjectVariable(Team, EndingTextTeamVar), "DRAW");
-  }
-}
-async function Ending_UI() {
-  const epoch = initialEpoch;
-  mod.SetVariable(ScorePositionLeftGlobalVar, mod.CreateVector(-300, 385, 0));
-  mod.SetVariable(ScorePositionRightGlobalVar, mod.CreateVector(300, 385, 0));
-  mod.SetUIWidgetSize(mod.FindUIWidgetWithName("Timer"), mod.CreateVector(190, 60, 0));
-  mod.SetUITextSize(mod.FindUIWidgetWithName("Timer"), 48);
-  mod.SetUIWidgetPosition(mod.FindUIWidgetWithName("Timer"), mod.CreateVector(0, 390, 0));
-  mod.SetUIWidgetBgColor(mod.FindUIWidgetWithName("container2"), mod.CreateVector(0, 0, 0));
-  mod.SetUIWidgetBgAlpha(mod.FindUIWidgetWithName("container2"), 0.5);
-  mod.SetUIWidgetBgFill(mod.FindUIWidgetWithName("container2"), mod.UIBgFill.Solid);
-  mod.SetUIWidgetVisible(mod.FindUIWidgetWithName("container"), true);
-  mod.SetUIWidgetVisible(mod.FindUIWidgetWithName("Timer"), true);
-  TeamUI("T1", mod.GetTeam(1));
-  TeamUI("T2", mod.GetTeam(2));
-  for (let iteratorVar = 0; iteratorVar < 80; iteratorVar += 5) {
-    mod.SetUIWidgetSize(mod.FindUIWidgetWithName("T1result"), mod.CreateVector(10000, iteratorVar, 0));
-    mod.SetUIWidgetSize(mod.FindUIWidgetWithName("T2result"), mod.CreateVector(10000, iteratorVar, 0));
-    await mod.Wait(0.033);
-    if (epoch !== initialEpoch || endingStage === "observed" || shouldHoldEndPresentation()) return;
-  }
-  TeamUIEnable("T1", mod.GetTeam(1));
-  TeamUIEnable("T2", mod.GetTeam(2));
-}
-function TeamUIEnable(String: string, Team: any) {
-  mod.SetUIWidgetVisible(mod.FindUIWidgetWithName(mod.Concat(String, "left")), true);
-  mod.SetUIWidgetVisible(mod.FindUIWidgetWithName(mod.Concat(String, "right")), true);
-  mod.SetUITextLabel(
-    mod.FindUIWidgetWithName(mod.Concat(String, "result")),
-    mod.Message(mod.GetVariable(mod.ObjectVariable(Team, EndingTextTeamVar)))
-  );
-}
+// Result presentation is owned by the native BF6 end screen.
+// Kept as an empty source slot so the audited module order remains unchanged.
 function weatherDraw(chance: number): boolean {
   const draw = mod.RandomReal(0, 100);
   return chance >= 100 || (chance > 0 && draw <= chance);
@@ -5209,7 +5388,7 @@ function hasExhaustedTeamTickets() {
   // Each side is independent. A failed read cannot mask a valid zero on the other.
   for (const side of [TEAM_1_ID, TEAM_2_ID]) {
     try {
-      const score = tickets.score(mod.GetTeam(side));
+      const score = tickets.scoreForSide(side);
       if (typeof score === "number" && Number.isFinite(score) && score === 0) return true;
     } catch {}
   }
@@ -5303,6 +5482,10 @@ function observeRoundReset(now = teamTime(), remaining = boundaryRemaining()) {
   return now;
 }
 function resumeDeferredStart(): Promise<void> | undefined {
+  if (endingStage === "effects" && !opening.deferredStart) {
+    watchFinalProgress();
+    return;
+  }
   const observed = endingStage === "observed";
   if (endingStage === "effects" && opening.deferredStart) {
     if (observeRoundReset() !== undefined) {
@@ -5311,10 +5494,10 @@ function resumeDeferredStart(): Promise<void> | undefined {
     }
     const ready = opening.dispatchReady;
     if (ready && !shouldHoldEndPresentation())
-      return requestEngineEnd(ready.epoch, ready.winner);
+      return requestEngineEnd(ready.epoch);
     return;
   }
-  if (!observed && endingStage !== "returned" && endingStage !== "exception") return;
+  if (!observed && endingStage !== "returned" && endingStage !== "exception" && endingStage !== "unverified") return;
   const now = observeRoundReset();
   if (now === undefined || !opening.deferredStart) return;
   if (!observed) {
@@ -5404,6 +5587,8 @@ export function OngoingGlobal() {
       updateRoundGauges(now);
       squadScores.tick(now);
       slTick(now);
+      cAuditTick(now);
+      roundStep("hq_marker", () => tickHqMarkers(now));
       if (now >= mixDue) {
         mixPoll(now);
         tickets.b20Sample("P");
@@ -5462,6 +5647,7 @@ async function startNextRound() {
   readyAttackClosed = false;
   assaultReadFault = false;
   roundStep("squad_reset", () => squadScores.reset());
+  resetHqMarkers();
   resetBotExport();
   roundStep("classes", mixReset);
   playerScores.resetLives();
@@ -5504,6 +5690,8 @@ export function OnGameModeEnding() {
 function acceptEngineEnd(boundaryAlreadyFresh = false) {
   roundFault((boundaryAlreadyFresh ? "ending_clock_recovered_" : "ending_event_") + initialEpoch +
     "_after_" + endingStage);
+  if (endingStage === "none" || endingStage === "effects" || endingStage === "unverified")
+    roundFault("engine_end_without_verified_dispatch_" + initialEpoch);
   endingStage = "observed";
   if (!roundFinishing) {
     // The old match cannot be settled against a newly reset engine scoreboard.
@@ -5513,11 +5701,120 @@ function acceptEngineEnd(boundaryAlreadyFresh = false) {
     }
     closeRound(boundaryAlreadyFresh);
   }
-  if (!boundaryAlreadyFresh && tickets.b20Active) {
-    roundStep("diagnostic_end", () => tickets.b20Sample("E"));
+  if (!boundaryAlreadyFresh) {
+    if (tickets.b20Active) roundStep("diagnostic_end", () => tickets.b20Sample("E"));
+    // A scripted close may have deferred the final export pending score
+    // confirmation. An engine-originated close still releases it once.
     roundStep("send_end", () => mixSend(8));
   }
   // A pending start is evaluated by the next global poll, never by an end callback.
+}
+
+// A position, Team 1 target, Team 2 target. Aftermath and Metro share a map enum.
+// HQ affiliation comes from the layout, not the point ID (reversed on Abbasid and Eastwood).
+const hqLayouts = [
+  [[-174.942, 64.81074, -26.5188], [-295.16337, 66.7635, 64.54155], [151.07037, 62.3608, -56.69695]], // Abbasid
+  [[-570.7238, 53.9695, -143.9811], [-667.37688, 55.6149, -149.43272], [-542.74911, 60.6287, 37.68698]], // Aftermath
+  [[-152.854, 137.613, 160.565], [-282.997, 130.816, 113.216], [256.036, 139.705, 450.086]], // Capstone
+  [[-173.066, 233.0919, 0.47342], [-418.24056, 226.719, 115.3314], [332.61387, 240.308, -142.36307]], // eastwood
+  [[631.53, 75.3772, 196.612], [591.97811, 69.7733, 115.90423], [899.71416, 77.1742, 151.1372]], // Iberian
+  [[-117.91542, 220.7489, -2.21501], [-173.20027, 218.09357, -10.58247], [207.37691, 214.41977, 15.65355]], // Metro
+  [[-1.62815, 54.94047, 290.0548], [115.72425, 49.89939, -109.04838], [-178.97905, 50.10355, 486.95095]], // Paradise
+  [[45.95728, 64.90135, 164.90289], [135.72514, 65.08466, 235.95115], [-54.60521, 64.25591, -42.90897]], // Plaza
+];
+type HqPosition = {x:number; y:number; z:number};
+let hqTargets: HqPosition[] | undefined;
+function findHqTargets(): HqPosition[] | undefined {
+  if (mod.IsCurrentMap(mod.Maps.Subsurface)) return hqStations;
+  const a = mod.GetCapturePoint(200);
+  if (!mod.IsValid(a)) return;
+  const pos = mod.GetObjectPosition(a);
+  for (const [[x,y,z], t1, t2] of hqLayouts) {
+    if (mod.DistanceBetween(pos,mod.CreateVector(x,y,z)) <= 2)
+      return [t1,t2].map(([x,y,z]) => ({x,y,z}));
+  }
+  return;
+}
+// Only Hagental uses named targets and a runtime fallback.
+const hqStations = [
+  { id: 998, x: -246.6, y: 64.085, z: 95.8, yaw: -Math.PI/4 },
+  { id: 999, x: 269.8, y: 66.015, z: -126.4, yaw: 3*Math.PI/4 }
+];
+const hqMarks = new Map<number, {player: mod.Player; side: number; icon: mod.WorldIcon}>();
+let hqDue = 0, hqAttempts = 0;
+const hqReady = new Set<number>();
+function removeHqMark(id: number) {
+  const m = hqMarks.get(id);
+  if (!m) return;
+  hqMarks.delete(id);
+  try { mod.EnableWorldIconText(m.icon,false); mod.EnableWorldIconImage(m.icon,false); } catch {}
+  try { mod.UnspawnObject(m.icon); } catch {}
+}
+function resetHqMarkers() {
+  for (const id of hqMarks.keys()) removeHqMark(id);
+  hqDue = hqAttempts = 0;
+  hqReady.clear();
+  hqTargets = undefined;
+}
+function tickHqMarkers(now: number) {
+  if (now < hqDue) return;
+  hqDue = now + .4;
+  if (!hqTargets) hqTargets = findHqTargets();
+  if (!hqTargets) { hqDue = now + 2; return; }
+  if (hqTargets === hqStations && hqAttempts < 3) {
+    hqAttempts++;
+    for (const s of hqStations) {
+      if (hqReady.has(s.id)) continue;
+      try {
+        const point = mod.GetInteractPoint(s.id);
+        if (!mod.IsValid(point)) {
+          if (hqAttempts === 3) console.log("[HQ20] point missing "+s.id);
+          continue;
+        }
+        mod.EnableInteractPoint(point,true);
+        const obj = mod.GetSpatialObject(s.id+3000);
+        if (mod.IsValid(obj)) {
+          hqReady.add(s.id);
+          console.log("[HQ20] static "+s.id);
+        }
+      } catch { if (hqAttempts === 3) console.log("[HQ20] lookup error "+s.id); }
+      if (!hqReady.has(s.id) && hqAttempts === 3) {
+        try {
+          const raw = mod.SpawnObject(mod.RuntimeSpawn_Common.MannequinRotation_01,
+            mod.CreateVector(s.x,s.y,s.z),mod.CreateVector(0,s.yaw,0));
+          console.log("[HQ20] fallback "+s.id+" result="+raw);
+        } catch { console.log("[HQ20] spawn error "+s.id); }
+      }
+    }
+  }
+  const visible = new Set<number>();
+  for (const [id,life] of playerScores.lifeEntries()) {
+    const p = life.player;
+    try {
+      if (life.held || life.death || !mod.IsPlayerValid(p) ||
+          mod.GetSoldierState(p,mod.SoldierStateBool.IsAlive)!==true ||
+          mod.GetSoldierState(p,mod.SoldierStateBool.IsAISoldier)!==false) continue;
+      const side = initialTeam(p), s = hqTargets[side-1];
+      if (!s || !(mod.DistanceBetween(mod.GetObjectPosition(p),mod.CreateVector(s.x,s.y,s.z))<=20)) continue;
+      const old = hqMarks.get(id);
+      if (!old || old.side!==side || !mod.Equals(old.player,p)) {
+        removeHqMark(id);
+        const raw = mod.SpawnObject(mod.RuntimeSpawn_Common.WorldIcon,
+          mod.CreateVector(s.x,s.y+2.25,s.z),mod.CreateVector(0,0,0));
+        const icon: mod.WorldIcon = typeof raw==="number" ? mod.GetWorldIcon(raw) : raw;
+        hqMarks.set(id,{player:p,side,icon});
+        mod.SetWorldIconOwner(icon,p);
+        mod.SetWorldIconImage(icon,mod.WorldIconImages.SquadPing);
+        mod.SetWorldIconColor(icon,mod.CreateVector(1,.8,.05));
+        mod.SetWorldIconText(icon,mod.Message(mod.stringkeys.hq_change_team));
+        mod.EnableWorldIconImage(icon,true);
+        mod.EnableWorldIconText(icon,true);
+        console.log("[HQ20] marker team="+side);
+      }
+      visible.add(id);
+    } catch { removeHqMark(id); }
+  }
+  for (const id of hqMarks.keys()) if (!visible.has(id)) removeHqMark(id);
 }
 export function OnPlayerEarnedKill(
   eventPlayer: mod.Player,
@@ -6006,7 +6303,9 @@ export function OnPlayerExitCapturePoint(eventPlayer: mod.Player, eventCapturePo
   );
 }
 export async function OnPlayerInteract(eventPlayer: mod.Player, eventInteractPoint: mod.InteractPoint) {
-  if ([998, 999].includes(mod.GetObjId(eventInteractPoint))) {
+  const point = mod.GetObjId(eventInteractPoint);
+  if (point === 998 || point === 999) {
+    manualTeamInput(eventPlayer, point, "E_entry");
     rememberFirstLife(eventPlayer, false);
     if (initialSlots.size || lateSlots.size) interruptInitial(eventPlayer);
   }
@@ -6034,7 +6333,8 @@ export function OnPlayerExitAreaTrigger(eventPlayer: mod.Player, eventAreaTrigge
 async function OnPlayerInteract_Team_Switcher_and_Repel_Logic_Action(eventInfo: any) {
   const point = mod.GetObjId(eventInfo.eventInteractPoint);
   if (point === 998 || point === 999) {
-    if (mod.GetVariable(EnableTeamSwitchingGlobalVar)) await manualTeamSwitch(eventInfo.eventPlayer);
+    if (mod.GetVariable(EnableTeamSwitchingGlobalVar)) await manualTeamSwitch(eventInfo.eventPlayer, point);
+    else manualTeamInput(eventInfo.eventPlayer, point, "E_denied", "disabled");
     return;
   }
   if (
@@ -6094,13 +6394,15 @@ let mixExported = false,
   mixStage = 0,
   mixSentTick = -1;
 function resetBotExport() {
+  hagentalAudit = new HagentalAudit();
   mixExported = false;
   mixLastTick = -1;
   mixStage = 0;
   mixSentTick = -1;
 }
 function mixSend(stage: number) {
-  if (readyAttackClosed || !pressure.active || stage <= mixStage || mixExportAttempts >= (stage === 8 ? 8 : 7))
+  if (((readyAttackClosed || !pressure.active) && !(stage === 8 && mixExported)) ||
+      stage <= mixStage || mixExportAttempts >= (stage === 8 ? 8 : 7))
     return;
   mixStage = stage;
   if (stage !== 8 && mixSentTick >= 0 && mixSentTick === mixLastTick) return;
@@ -6119,11 +6421,12 @@ function mixSend(stage: number) {
     } catch {}
   }
 }
-function mixFinish() {
+function mixFinish(send = true) {
   if (mixExported || readyAttackClosed || !pressure.active) return;
   mixExported = true;
+  cAuditTick(mod.GetMatchTimeElapsed(), true);
   tickets.b20Sample("E");
-  mixSend(8);
+  if (send) mixSend(8);
 }
 function mixPoll(now: number, final = false) {
   if (!Number.isFinite(now) || (!final && now < mixDue) || readyAttackClosed || !pressure.active) return;
@@ -6158,6 +6461,111 @@ function sendArtilleryLog(t: number, limit: number) {
   mixSentTick = Math.round(t * 10);
   slLog("art_tx", { i: mixExportAttempts, areaSends });
   mod.SendPortalLogToAdmin();
+}
+
+// Dev37 Hagental only. Coordinates relative to flag 202, identical in both layouts.
+type CTrack = { life: ScoreLife; side: number; x: number; z: number; t: number;
+  ax: number; az: number; since: number; stalled: boolean };
+class HagentalAudit {
+  due = 0;
+  report = 0;
+  map = false;
+  last = -1;
+  owner = -1;
+  changes = 0;
+  errors = 0;
+  seq = 0;
+  held = [0, 0, 0];
+  tracks = new Map<number, CTrack>();
+  // T1 then T2: west, east, north, south, sand A, sand B, other.
+  entries = Array(14).fill(0) as number[];
+  unique = this.entries.map(() => new Set<number>());
+  stalls = Array(8).fill(0) as number[];
+  seconds = Array(8).fill(0) as number[];
+  gate(x: number, z: number, nx: number, nz: number) {
+    // Last crossed plane selects the actual edge for diagonal approaches.
+    const tx = Math.abs(x) > 9.55 ? (Math.sign(x)*9.55-x)/(nx-x) : -1;
+    const tz = Math.abs(z) > 11.45 ? (Math.sign(z)*11.45-z)/(nz-z) : -1;
+    if (tx > tz) {
+      const s = Math.sign(x), offset = (z + tx*(nz-z))*s;
+      return offset >= 5.99 && offset <= 8.99 ? (s < 0 ? 0 : 1) : 6;
+    }
+    const s = Math.sign(z), offset = (x + tz*(nx-x))*s;
+    if (offset >= -5.46 && offset <= -2.38) return s < 0 ? 2 : 3;
+    return offset >= 5.38 && offset <= 8.1 ? (s < 0 ? 4 : 5) : 6;
+  }
+  move(id: number, life: ScoreLife, side: number, x: number, z: number, t: number) {
+    const p = this.tracks.get(id);
+    if (!p || p.life !== life || p.side !== side || t-p.t > 1 || t<=p.t ||
+        Math.hypot(x-p.x,z-p.z)>10*(t-p.t)+0.5) {
+      this.tracks.set(id,{life,side,x,z,t,ax:x,az:z,since:t,stalled:false});
+      return;
+    }
+    const dx=Math.abs(x)-9.55, dz=Math.abs(z)-11.45;
+    if (dx<=0 && dz<=0 && (Math.abs(p.x)>9.55 || Math.abs(p.z)>11.45)) {
+      const g=side*7+this.gate(p.x,p.z,x,z);
+      this.entries[g]++;
+      this.unique[g].add(id);
+    }
+    const edge=side*4+(dx>dz ? (x<0?0:1) : (z<0?2:3));
+    if (Math.abs(Math.max(dx,dz))>2 || Math.hypot(x-p.ax,z-p.az)>1.5) {
+      p.ax=x; p.az=z; p.since=t; p.stalled=false;
+    } else if (t-p.since>=10) {
+      if (!p.stalled) {
+        p.stalled=true;
+        this.stalls[edge]++;
+        this.seconds[edge]+=t-p.since;
+        if (this.stalls[edge]<=8) console.log("[HC-STOP] "+JSON.stringify([Math.round(t),edge,Math.round(x),Math.round(z)]));
+      } else this.seconds[edge]+=t-p.t;
+    }
+    p.x=x; p.z=z; p.t=t;
+  }
+  sample(t: number, end=false) {
+    if (t<this.due && !end) return;
+    this.due=t+0.45;
+    if (!this.map) {
+      this.map=mod.IsCurrentMap(mod.Maps.Subsurface)===true;
+      if (!this.map) { this.due=t+10; return; }
+    }
+    const alive=[0,0], inside=[0,0];
+    let human=0, owner=-1, progress=-1;
+    try {
+      const point=mod.GetCapturePoint(202), team=mod.GetCurrentOwnerTeam(point);
+      owner=mod.Equals(team,mod.GetTeam(1))?1:mod.Equals(team,mod.GetTeam(2))?2:
+        mod.Equals(team,mod.GetTeam(0))?0:-1;
+      progress=Math.round(100*mod.GetCaptureProgress(point));
+    } catch { this.errors++; }
+    const changed=owner!==this.owner;
+    if (this.last>=0 && this.owner>=0 && t-this.last<=1.5) this.held[this.owner]+=t-this.last;
+    if (changed && this.owner>=0 && owner>=0) this.changes++;
+    this.last=t; this.owner=owner;
+    for (const [id,life] of playerScores.lifeEntries()) {
+      try {
+        const p=life.player;
+        if (life.held || life.death || !mod.IsPlayerValid(p) ||
+            mod.GetSoldierState(p,mod.SoldierStateBool.IsAlive)!==true) continue;
+        if (mod.GetSoldierState(p,mod.SoldierStateBool.IsAISoldier)!==true) {human++;continue;}
+        const side=initialTeam(p)-1;
+        if (side<0) continue;
+        alive[side]++;
+        const v=mod.GetObjectPosition(p), x=mod.XComponentOf(v)-12.9596, z=mod.ZComponentOf(v)+8.0211;
+        if (!(Math.abs(x)<=19 && Math.abs(z)<=21 && Math.abs(mod.YComponentOf(v)-65)<5)) continue;
+        if (Math.abs(x)<=9.55 && Math.abs(z)<=11.45) inside[side]++;
+        this.move(id,life,side,x,z,t);
+      } catch { this.errors++; }
+    }
+    for (const [id,p] of this.tracks) if(p.t!==t) this.tracks.delete(id);
+    if (changed || t>=this.report || end) {
+      this.report=(Math.floor(t/15)+1)*15;
+      console.log("[HC37] "+JSON.stringify({n:++this.seq,t:Math.round(t*10)/10,end,owner,progress,
+        held:this.held.map(Math.round),changes:this.changes,alive,human,inside,
+        entries:this.entries,unique:this.unique.map(s=>s.size),stalls:this.stalls,seconds:this.seconds.map(Math.round),errors:this.errors}));
+    }
+  }
+}
+let hagentalAudit = new HagentalAudit();
+function cAuditTick(t: number, end=false) {
+  try { hagentalAudit.sample(t,end); } catch { hagentalAudit.errors++; }
 }
 // SquadScore only. Adapted from dev.71's team-scoped accounts and private HUD.
 type SquadAccount = { points: number };
@@ -6510,7 +6918,7 @@ class SquadScores {
       const seconds = req?.art?.index
         ? req.art.index
         : remaining > 0
-          ? Math.min(req?.sm ? SM_DELAY : 20, remaining)
+          ? Math.min(req?.sm ? SM_DELAY : ART.delay, remaining)
           : 0;
       const choice =
         req && seconds
@@ -6741,6 +7149,7 @@ class SquadScores {
     return this.accounts.get(q)?.points ?? 0;
   }
   canPay(q: string, c: number) {
+    if (slProhibited(c)) return false;
     const cost = slPrices[c],
       balance = this.balance(q);
     return (
@@ -6765,24 +7174,27 @@ type SQBucket = {
   last?: string;
 };
 
-// Request-only support trial. 18EUB input/ray pattern. Smoke and artillery trial. Recon remains simulated.
+// Released support: smoke and artillery only.
 const SUPPORT_COST_PT = {
   smoke: 1500, // 煙幕
   recon: 2500, // 偵察
   artillery: 5000 // 砲撃
 } as const;
-const slOptions = ["sr_art", "sr_smoke", "sr_spot"];
-const slNames = ["artillery", "combined", "recon"];
+const slOptions = ["sr_art", "sr_smoke"];
+const slNames = ["artillery", "smoke"];
 const slReadyStrings = slOptions.map((k) => k + "_ready"),
   slTimeStrings = [...slOptions.map((k) => k + "_time"), "sr_dense_time", "sr_impact_time"];
 const slCancelId = slOptions.length,
-  slMenuOrder = [1, 0, 2, slCancelId];
-const SM_DELAY = 3,
+  slMenuOrder = [1, 0, slCancelId];
+const SM_DELAY = 8,
   SM_GAP = 1;
 function slSmoke(c: number) {
   return c === 1;
 }
-const REQUEST12_FREE = true;
+function slProhibited(c: number): boolean {
+  return (c === 0 || slSmoke(c)) && mod.IsCurrentMap(mod.Maps.Subsurface) === true;
+}
+const REQUEST12_FREE = false;
 const slPrices = slOptions.map((_, c) =>
   REQUEST12_FREE
     ? 0
@@ -7128,6 +7540,7 @@ function slFundsLabel(balance: number) {
   return mod.Message(mod.stringkeys.sr_trial, balance);
 }
 function slPriceLabel(c: number, balance: number) {
+  if (slProhibited(c)) return mod.Message(c === 0 ? mod.stringkeys.sr_art : mod.stringkeys.sr_smoke);
   const cost = slPrices[c],
     short = cost - balance;
   return short > 0
@@ -7180,12 +7593,14 @@ function slMenu(o: SLState) {
       y: number,
       height: number,
       size: number,
-      color: mod.Vector
+      color: mod.Vector,
+      x = 0,
+      width = 494
     ) => {
       mod.AddUIText(
         name + suffix,
-        slVec(0, y),
-        slVec(494, height),
+        slVec(x, y),
+        slVec(width, height),
         a.TopCenter,
         root,
         true,
@@ -7206,12 +7621,13 @@ function slMenu(o: SLState) {
     const balance = squadScores.balance(o.q);
     label("_test", slFundsLabel(balance), 49, 28, 17, accent);
     for (const [row, i] of slMenuOrder.entries()) {
-      const b = name + "_" + i,
+      const banned = slProhibited(i),
+        b = name + "_" + i,
         y = 86 + 52 * row;
       mod.AddUIButton(
         b,
-        slVec(0, y),
-        slVec(480, 44),
+        slVec(banned ? -70 : 0, y),
+        slVec(banned ? 340 : 480, 44),
         a.TopCenter,
         root,
         true,
@@ -7240,8 +7656,11 @@ function slMenu(o: SLState) {
         y,
         44,
         19,
-        i === slCancelId ? accent : light
+        i === slCancelId ? accent : light,
+        banned ? -70 : 0,
+        banned ? 340 : 494
       );
+      if (banned) label("_ban" + i, mod.Message(mod.stringkeys.sr_prohibited), y, 44, 22, slVec(1, 0.18, 0.18), 170, 140);
     }
     slRefreshMenu(o);
     mod.EnableUIInputMode(true, p);
@@ -7689,7 +8108,7 @@ function slCommit(ray: SLRay, xyz: number[], t: number) {
     slLog("failed", { q, n, c, cost, balance: squadScores.balance(q), stage: "accept" });
     return false;
   }
-  const delay = slSmoke(c) ? SM_DELAY : c === 0 ? ART.delay : 20;
+  const delay = slSmoke(c) ? SM_DELAY : ART.delay;
   const req: SLRequest = {
     cost,
     serial: n,
@@ -8494,9 +8913,8 @@ function smAccepted(req: SLRequest, ray: SLRay) {
     });
   } catch {}
 }
-const ART_TRIAL = true;
 const ART = {
-  delay: ART_TRIAL ? 3 : 10,
+  delay: 12,
   spacing: 1,
   ring: 11.25,
   range: 5,
@@ -8758,7 +9176,7 @@ function artStep(req: SLRequest, t: number) {
       return false;
     }
   }
-  if (areaCairo()) scheduleArtilleryLog(t);
+  if (areaAllowed(req)) scheduleArtilleryLog(t);
   slLog("complete", {
     q: req.q,
     n: req.serial,
@@ -8793,9 +9211,9 @@ function areaReset() {
   areaW.clear();
   resetArtilleryLog();
 }
-function areaCairo() {
+function areaAllowed(req: SLRequest) {
   try {
-    return mod.IsCurrentMap(mod.Maps.Abbasid) === true;
+    return !slProhibited(req.choice);
   } catch {
     return false;
   }
@@ -8986,7 +9404,7 @@ function areaAfter(w: Watch15, t: number, phase: string) {
 }
 
 function areaCall(req: SLRequest, at: number[], t: number) {
-  if (!areaCairo()) return { area: "wrong_map" };
+  if (!areaAllowed(req)) return { area: "prohibited_or_unavailable" };
   let w: Watch15 | undefined;
   try {
     w = areaWatch(req, at, t);

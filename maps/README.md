@@ -1,21 +1,45 @@
-# Request35 のマップ配置データ
+# Dev37 のマップ配置データ
 
 [配置ファイル一覧](layouts/) · [SHA-256](layouts/SHA256.txt)
 
-Portal の公式エクスポートから取り出した8面の配置データです。下表は Request35 の登録順です。Portal で対応するマップを選び、各行の .spatial.json を読み込んでください。個別に保存する場合は GitHub の「Download raw file」を使用します。
+Dev36の配置を基に6面を更新しました。既存8面の順序を維持し、9面目にハーゲンタール基地を追加しました。Portal で対応するマップを選び、各行の .spatial.json を読み込んでください。個別に保存する場合は GitHub の「Download raw file」を使用します。
 
 | 順番 | マップID | Portal投入用 |
 | ---: | --- | --- |
-| 1 | MP_Abbasid | [Lab_MP_Abbasid_2.2.3.spatial.json](layouts/Lab_MP_Abbasid_2.2.3.spatial.json) |
-| 2 | MP_Capstone | [Lab_MP_Capstone_1.5.spatial.json](layouts/Lab_MP_Capstone_1.5.spatial.json) |
-| 3 | MP_Paradise | [Lab_MP_Paradise_1.2.spatial.json](layouts/Lab_MP_Paradise_1.2.spatial.json) |
-| 4 | MP_Plaza | [Lab_MP_Plaza_1.0.spatial.json](layouts/Lab_MP_Plaza_1.0.spatial.json) |
+| 1 | MP_Abbasid | [Lab_MP_Abbasid_2.2.4.spatial.json](layouts/Lab_MP_Abbasid_2.2.4.spatial.json) |
+| 2 | MP_Capstone | [Lab_MP_Capstone_1.6.spatial.json](layouts/Lab_MP_Capstone_1.6.spatial.json) |
+| 3 | MP_Paradise | [Lab_MP_Paradise_1.3.spatial.json](layouts/Lab_MP_Paradise_1.3.spatial.json) |
+| 4 | MP_Plaza | [Lab_MP_Plaza_1.1.spatial.json](layouts/Lab_MP_Plaza_1.1.spatial.json) |
 | 5 | MP_Aftermath | [Lab_MP_Aftermath_1.3.spatial.json](layouts/Lab_MP_Aftermath_1.3.spatial.json) |
-| 6 | MP_Eastwood | [Lab_mp_eastwood_1.2.spatial.json](layouts/Lab_mp_eastwood_1.2.spatial.json) |
-| 7 | MP_Battery | [Lab_MP_Iberian_1.2.spatial.json](layouts/Lab_MP_Iberian_1.2.spatial.json) |
+| 6 | MP_Eastwood | [Lab_mp_eastwood_1.3.spatial.json](layouts/Lab_mp_eastwood_1.3.spatial.json) |
+| 7 | MP_Battery | [Lab_MP_Iberian_1.3.spatial.json](layouts/Lab_MP_Iberian_1.3.spatial.json) |
 | 8 | MP_Aftermath_Portal | [Lab_MP_Metro_1.0.spatial.json](layouts/Lab_MP_Metro_1.0.spatial.json) |
+| 9 | MP_Subsurface | [Lab_MP_Subsurface_1.0.spatial.json](layouts/Lab_MP_Subsurface_1.0.spatial.json) |
 
-ver261220 と Request35 は同じ8ファイルを使用し、登録順が異なります。Godot 編集用の .tscn、ゲーム本体の地形や建物、サーバー設定は含みません。
+## ハーゲンタール基地 v1.0
+
+[C拠点の入口と補給位置](Hagental-C.png) · [迂回路と追加遮蔽](Hagental-Bypass-1.0.png) · Andy V16.1 の5拠点版を使用。Dev37 の script.ts と strings.json を併用してください。
+
+A・B・D・E は旗から水平約1.5〜1.6mに各1箱。Cは中央の瓦礫を避け、旗から水平約8.6mの両側で防壁の内側に各1箱。Cの外周はコンクリート壁とヘスコ防壁で囲み、通常入口4か所（主通路2、側道2、各幅約3m）と土嚢の副入口2か所（高さ約1.2m）を設けました。図の黄色は通常進入、橙色は乗り越え想定です。占領範囲は変更していないため、外壁の外にも判定が残る部分があります。側道の入口付近には約0.65mの下り段差があります。Cの要塞部分は180度回転対称です。北・南の迂回路には地形に合わせ、各3組（各6基、計12基）のヘスコ防壁を追加しました。迂回路図の線は推定経路です。標準BOTの通行は実機未確認です。煙幕と砲撃は使用禁止です。実機で補給操作、通行、射線、赤字表示を確認してください。
+
+## Dev37 の変更
+
+HQに追加登録した既存の兵器スポナーは両軍合計34基です。下表は各陣営の登録数です。車種・座標・自動スポーン・再出現時間は変更していません。
+
+| マップ | 片軍の追加数 | 車種 |
+|---|---:|---|
+| Abbasid | 3 | 戦車、IFV 2台 |
+| Capstone | 6 | 戦車、IFV、対空戦車、ヘリ、固定翼機2機 |
+| Eastwood | 5 | 戦車、IFV、対空戦車、ヘリ2機 |
+| Iberian | 2 | 戦車、IFV |
+| Plaza | 1 | IFV |
+
+- ParadiseはHQの既存登録を各10基とも維持し、E屋上の追加床だけを除去しました。軽輸送車やバイクを含め、自動スポーンも有効です。
+- CapstoneはAに近いTeam1のA出撃地点8か所を地形の陰に移しました。Team2の出撃地点とDの対空車両は従来どおりです。
+- PlazaのTeam2の名前にLeopardを含むスポナーは実際の車種がFlyer60のため登録対象外です。AftermathとMetroには車両スポナーがありません。
+- 実機では開幕の無人車両の配置、出撃画面での選択、破壊後の再出現を別々に確認してください。HQへの登録だけでは車種ごとの表示や搭乗可否を保証できません。
+
+Godot 編集用の .tscn、ゲーム本体の地形や建物、サーバー設定は含みません。
 
 ## 旧版の資料
 

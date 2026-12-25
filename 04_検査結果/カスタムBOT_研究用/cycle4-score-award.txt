@@ -1,7 +1,0 @@
-PASS personal points do not cross a clock boundary: rollover
-PASS personal points do not cross a clock boundary: rebound
-PASS objective points and order: capture rollover
-PASS objective points and order: capture rebound
-PASS objective points and order: neutralize rollover
-PASS objective points and order: neutralize rebound
-{"total":6,"failed":0}

@@ -1,7 +1,7 @@
 Core/Assault.ts Core/Initialize.ts roundFault
 Core/Assault.ts Core/Portal.ts portalIndices portalValue
-Core/Assault.ts Core/Tickets.ts tickets.setScore
-Core/Assault.ts Core/VariableIds.ts ConquestAssaultGlobalVar FlagsTeamVar RuntimeSoldierAvailablePlayerVar TeamScoreTeamVar
+Core/Assault.ts Core/Tickets.ts tickets.scoreForSide tickets.setScore
+Core/Assault.ts Core/VariableIds.ts ConquestAssaultGlobalVar FlagsTeamVar RuntimeSoldierAvailablePlayerVar
 Core/Effects.ts Core/Initialize.ts roundFault roundStep
 Core/Effects.ts Core/Portal.ts portalValue
 Core/Effects.ts Core/RoundState.ts initialEpoch
@@ -32,24 +32,23 @@ Core/Presentation.ts HUD/Scoreboard.ts Scoreboard
 Core/Presentation.ts Objectives/Pressure.ts pressure.prepare
 Core/RoundClock.ts Core/Initialize.ts !opening.boundaryWaits !opening.closedAt !opening.closedRemaining !opening.deferredStart !opening.lifecycleOverflow !opening.liveClockSampleAt !opening.resetConfirmed !opening.resetCountdownPolls !opening.resetFirst !opening.resetFirstRemaining !opening.resetLast !opening.startGraceAt !opening.startGraceTicks opening opening.boundaryWaits opening.closedAt opening.closedRemaining opening.deferredLifecycle.length opening.deferredLifecycle.push opening.deferredStart opening.dispatchReady opening.lifecycleOverflow opening.liveClockSampleAt opening.liveStartSeen opening.pendingEngineEnd opening.resetConfirmed opening.resetCountdownPolls opening.resetFirst opening.resetFirstRemaining opening.resetLast opening.startGraceAt roundFault roundFinishing roundStep
 Core/RoundClock.ts Core/Portal.ts teamTime
-Core/RoundClock.ts Core/RoundEnd.ts endingStage requestEngineEnd
+Core/RoundClock.ts Core/RoundEnd.ts endingStage requestEngineEnd watchFinalProgress
 Core/RoundClock.ts Core/RoundState.ts initialEpoch
-Core/RoundClock.ts Core/Tickets.ts tickets.score
+Core/RoundClock.ts Core/Tickets.ts tickets.scoreForSide
 Core/RoundClock.ts Core/VariableIds.ts TimeLimitGlobalVar
 Core/RoundClock.ts Events/Round.ts acceptEngineEnd startNextRound
 Core/RoundClock.ts Objectives/Pressure.ts TEAM_1_ID TEAM_2_ID
-Core/RoundEnd.ts Core/Initialize.ts !opening.closedRemaining !opening.deferredLifecycle.length !opening.deferredStart !opening.dispatchReady !opening.liveStartSeen !opening.phase !roundFinishing opening.closedAt opening.closedRemaining opening.guardUntaggedEnd roundFault roundFinishing roundStep
-Core/RoundEnd.ts Core/Portal.ts teamTime
-Core/RoundEnd.ts Core/RoundClock.ts RESET_MIN_DROP boundaryRemaining clearResetWitness coherentRoundClocks corroboratesCurrentEnd hasExhaustedTeamTickets rememberRoundElapsed shouldHoldEndPresentation
+Core/RoundEnd.ts Core/Initialize.ts !opening.closedRemaining !opening.deferredLifecycle.length !opening.dispatchReady !opening.liveStartSeen !opening.phase !roundFinishing opening.closedAt opening.closedRemaining roundFault roundFinishing roundStep
+Core/RoundEnd.ts Core/Portal.ts teamId teamTime
+Core/RoundEnd.ts Core/RoundClock.ts RESET_MIN_DROP boundaryRemaining clearResetWitness coherentRoundClocks corroboratesCurrentEnd rememberRoundElapsed shouldHoldEndPresentation
 Core/RoundEnd.ts Core/RoundState.ts !initialDispatched !initialEpoch !initialStarted !readyAttackClosed initialEpoch
-Core/RoundEnd.ts Core/Tickets.ts tickets.retryScores tickets.score tickets.settlePendingDeaths
+Core/RoundEnd.ts Core/Tickets.ts TeamTickets tickets.confirmFinalScores tickets.scoreForSide tickets.settlePendingDeaths
 Core/RoundEnd.ts Core/VariableIds.ts GameOngoingGlobalVar TimeLimitGlobalVar
 Core/RoundEnd.ts CustomAI/AttackState.ts !activeReadyAttackLoops
 Core/RoundEnd.ts CustomAI/Classes.ts resetClassMix
-Core/RoundEnd.ts Diagnostics/Bots.ts mixFinish
+Core/RoundEnd.ts Diagnostics/Bots.ts mixFinish mixSend
 Core/RoundEnd.ts HUD/Countdown.ts openingHudEnd openingJoins.clear
 Core/RoundEnd.ts HUD/Player.ts dropOobUi oobUi.keys
-Core/RoundEnd.ts HUD/Results.ts Ending_UI
 Core/RoundEnd.ts HUD/RoundHeader.ts retireRoundGauges
 Core/RoundEnd.ts HUD/Scoreboard.ts Scoreboard
 Core/RoundEnd.ts Objectives/Capture.ts captureWork.clear
@@ -91,7 +90,8 @@ Core/Tickets.ts Players/Scores.ts DeathSettlement ScoreLife playerScores.endLife
 Core/Tickets.ts Players/TeamState.ts activeMove sameInitialLife
 Core/Tickets.ts Squads/Points.ts squadScores.sqEmit
 Core/Voice.ts Core/Portal.ts valueInArrayIfPresent
-Core/Voice.ts Core/VariableIds.ts EnableVOGlobalVar FlagAnnounceGlobalVar GameOngoingGlobalVar LowTicketMusicGlobalVar TeamScoreTeamVar VO5GlobalVar VO6GlobalVar
+Core/Voice.ts Core/Tickets.ts tickets.scoreForSide
+Core/Voice.ts Core/VariableIds.ts EnableVOGlobalVar FlagAnnounceGlobalVar GameOngoingGlobalVar LowTicketMusicGlobalVar VO5GlobalVar VO6GlobalVar
 CustomAI/Aircraft.ts Core/Portal.ts matchesMapPosition portalIndices portalValue
 CustomAI/AttackState.ts Core/Portal.ts isRuntimeSoldierAvailable
 CustomAI/AttackState.ts Core/RoundState.ts initialEpoch readyAttackClosed
@@ -219,7 +219,7 @@ Diagnostics/Bots.ts CustomAI/DefenseAudit.ts defLogEnd defLogTotals
 Diagnostics/Bots.ts CustomAI/Engineer.ts engineerGearSnapshot
 Diagnostics/Bots.ts Objectives/Pressure.ts pressure.active
 Diagnostics/Bots.ts Players/BotRoster.ts mixSeen.get rosterAI rosterGoal
-Diagnostics/Bots.ts Players/Scores.ts ScoreLife playerScores.life
+Diagnostics/Bots.ts Players/Scores.ts ScoreLife playerScores.life playerScores.lifeEntries
 Diagnostics/Bots.ts Squads/SupportState.ts slLog
 Diagnostics/Inventory.ts Core/Tickets.ts tickets.b20Round
 Diagnostics/Inventory.ts Squads/Device.ts SLInv
@@ -267,7 +267,7 @@ Events/Interactions.ts Players/Ammo.ts AMMO_RESUPPLY_INTERACT_ID resupplyPlayerA
 Events/Interactions.ts Players/AreaTriggers.ts OnPlayerEnterAreaTrigger_Area_Trigger OnPlayerEnterAreaTrigger_EnterArea OnPlayerExitAreaTrigger_Exit_Area_Action RepelLogic
 Events/Interactions.ts Players/LateJoin.ts rememberFirstLife
 Events/Interactions.ts Players/TeamState.ts initialSlots.size lateSlots.size
-Events/Interactions.ts Players/TeamTransfer.ts interruptInitial manualTeamSwitch
+Events/Interactions.ts Players/TeamTransfer.ts interruptInitial manualTeamInput manualTeamSwitch
 Events/Objectives.ts Core/Initialize.ts roundFault
 Events/Objectives.ts Core/Portal.ts isRuntimeSoldierAvailable
 Events/Objectives.ts Core/RoundClock.ts deferBoundaryLifecycle
@@ -305,7 +305,7 @@ Events/Players.ts Squads/Device.ts slDeploy slInterrupt
 Events/Players.ts Squads/Points.ts squadScores.join
 Events/Round.ts Core/Assault.ts !assaultReadFault
 Events/Round.ts Core/Initialize.ts !opening !opening.closedRemaining !opening.deferredStart !opening.guardUntaggedEnd !opening.liveClockFault !opening.liveStartSeen !opening.pendingEngineEnd !opening.requested !opening.startGraceAt !roundFinishing OngoingGlobal_Initialise newOpening opening.closedAt opening.closedRemaining opening.deferredStart opening.guardUntaggedEnd opening.liveClockFault opening.liveStartSeen opening.pendingEngineEnd opening.phase opening.resetLast roundFault roundFinishing roundStep
-Events/Round.ts Core/Portal.ts teamTime
+Events/Round.ts Core/Portal.ts initialTeam teamTime
 Events/Round.ts Core/RoundClock.ts RESET_MIN_DROP RESET_OPEN_WINDOW boundaryRemaining coherentRoundClocks corroboratesCurrentEnd looksLikeElapsedReset recoverUnattributedEngineEnd rememberLiveClock rememberRoundElapsed replayBoundaryLifecycle resumeDeferredStart shouldHoldEndPresentation suspectLiveRollover
 Events/Round.ts Core/RoundEnd.ts !endReadFailures !endingStage OngoingGlobal_End_Game_Action OngoingGlobal_End_Game_Condition closeRound endingStage noteEndRead
 Events/Round.ts Core/RoundStart.ts OnGameModeStarted_Mode_Setup_Action
@@ -318,14 +318,14 @@ Events/Round.ts CustomAI/Classes.ts resetClassMix
 Events/Round.ts CustomAI/Defense.ts defenseTick
 Events/Round.ts CustomAI/Sprint.ts sprintTick
 Events/Round.ts CustomAI/Support.ts !supportFaulted supportReset supportTick
-Events/Round.ts Diagnostics/Bots.ts mixDue mixLastTick mixPoll mixSend resetBotExport
+Events/Round.ts Diagnostics/Bots.ts cAuditTick mixDue mixLastTick mixPoll mixSend resetBotExport
 Events/Round.ts HUD/Countdown.ts openingHudTick
 Events/Round.ts HUD/RoundHeader.ts updateRoundGauges
 Events/Round.ts Objectives/Pressure.ts pressure.active pressure.tick
 Events/Round.ts Players/Ammo.ts ammoResupplyLastUsedByPlayerId.clear enableAmmoResupplyVFX
 Events/Round.ts Players/LateJoin.ts lateUnlocks.clear lateWatch
 Events/Round.ts Players/Membership.ts pollPlayerLeaves
-Events/Round.ts Players/Scores.ts playerScores.resetLives
+Events/Round.ts Players/Scores.ts playerScores.lifeEntries playerScores.resetLives
 Events/Round.ts Players/Shuffle.ts takeInitialRoster
 Events/Round.ts Squads/Points.ts squadScores.reset squadScores.tick
 Events/Round.ts Squads/Terminal.ts slTick
@@ -359,16 +359,13 @@ HUD/PointGauge.ts Core/VariableIds.ts AppendGlobalVar FlagLettersGlobalVar GameO
 HUD/PointGauge.ts HUD/RoundHeader.ts gaugeSecond
 HUD/PointGauge.ts HUD/Widgets.ts BLACK addText find message
 HUD/PointGauge.ts Objectives/Pressure.ts NEUTRAL_TEAM_ID OBJECTIVE_IDS.filter POINT_HOLD_MATURITY_SECONDS PointHoldRecord TEAM_1_ID TEAM_2_ID pressure.active pressure.guaranteedDifference pressure.hasUncertainGrowth pressure.pointHoldPressureAt pressure.pointHoldPressureComplete pressure.receivingTeam pressure.records.get pressure.records.has pressure.team1 pressure.team2
-HUD/Results.ts Core/RoundClock.ts shouldHoldEndPresentation
-HUD/Results.ts Core/RoundEnd.ts endingStage
-HUD/Results.ts Core/RoundState.ts initialEpoch
-HUD/Results.ts Core/VariableIds.ts EndingTextTeamVar EnemyBGColourGlobalVar EnemyTextColourGlobalVar FriendlyBGColourGlobalVar FriendlyTextColourGlobalVar OtherTeamTeamVar ScorePositionLeftGlobalVar ScorePositionRightGlobalVar TeamScoreTeamVar
 HUD/RoundHeader.ts Core/Portal.ts team
 HUD/RoundHeader.ts Core/VariableIds.ts EnableHeaderUIGlobalVar EnableTimerUIGlobalVar
 HUD/RoundHeader.ts HUD/PointGauge.ts createPointGaugeHud pointGaugeViews.clear pointGaugeViews.size pointGaugeViews.values updatePointGaugeHud
 HUD/RoundHeader.ts HUD/Widgets.ts find message scoreRootName
 HUD/RoundHeader.ts Objectives/Pressure.ts TEAM_1_ID TEAM_2_ID pressure.active
-HUD/Scoreboard.ts Core/VariableIds.ts EndMusicIntensityGlobalVar FactionTeamVar LowTicketMusicGlobalVar TeamScoreTeamVar
+HUD/Scoreboard.ts Core/Tickets.ts tickets.scoreForSide
+HUD/Scoreboard.ts Core/VariableIds.ts EndMusicIntensityGlobalVar FactionTeamVar LowTicketMusicGlobalVar
 HUD/Scoreboard.ts HUD/RoundHeader.ts updateRoundTimer
 Objectives/Capture.ts Core/Initialize.ts roundFault roundFinishing roundStep
 Objectives/Capture.ts Core/Portal.ts portalIndices portalValue
@@ -382,9 +379,9 @@ Objectives/Capture.ts Objectives/Pressure.ts pressure.ownershipChanged
 Objectives/Capture.ts Objectives/Setup.ts ObjectiveVehicleSpawn
 Objectives/Capture.ts Players/Scores.ts ScoreLife playerScores.life playerScores.scoreObjective
 Objectives/Pressure.ts Core/Initialize.ts roundFault roundStep
-Objectives/Pressure.ts Core/Portal.ts countPortalArray matchesMapPosition portalIndices portalValue team teamId teamTime
-Objectives/Pressure.ts Core/Tickets.ts tickets.add
-Objectives/Pressure.ts Core/VariableIds.ts FlagsTeamVar StartingScoreTeamVar TeamScoreTeamVar
+Objectives/Pressure.ts Core/Portal.ts countPortalArray portalIndices portalValue team teamId teamTime
+Objectives/Pressure.ts Core/Tickets.ts tickets.add tickets.scoreForSide
+Objectives/Pressure.ts Core/VariableIds.ts FlagsTeamVar StartingScoreTeamVar
 Objectives/Pressure.ts CustomAI/Defense.ts defenseInitialize
 Objectives/Pressure.ts HUD/Scoreboard.ts Scoreboard
 Objectives/Pressure.ts Objectives/Setup.ts CapturePointSetup
@@ -431,8 +428,8 @@ Players/LateJoin.ts Core/RoundState.ts initialEpoch initialStarted
 Players/LateJoin.ts Core/VariableIds.ts GameOngoingGlobalVar RuntimeSoldierAvailablePlayerVar
 Players/LateJoin.ts Players/Scores.ts playerScores.hasLife
 Players/LateJoin.ts Players/Shuffle.ts openingMember
-Players/LateJoin.ts Players/TeamState.ts InitialSlot activeMove capacityBlock earlyLife.delete earlyLife.has earlyLife.set enrolledIds.add enrolledIds.has initialSlots lateSlots lateSlots.delete lateSlots.get lateSlots.set lateSlots.size lateSlots.values manualSlots sameInitialLife startRosterKnown teamRecord
-Players/LateJoin.ts Players/TeamTiming.ts canMoveNow collectingRoster deploymentAudit.set preOpen
+Players/LateJoin.ts Players/TeamState.ts InitialSlot activeMove capacityBlock earlyLife.delete earlyLife.has earlyLife.set enrolledIds.add enrolledIds.has initialSlots lateSlots lateSlots.delete lateSlots.get lateSlots.set lateSlots.size lateSlots.values manualSlots sameInitialLife startRosterKnown teamRecord watchTeamPoints
+Players/LateJoin.ts Players/TeamTiming.ts canMoveNow collectingRoster deploymentAudit.delete deploymentAudit.set preOpen
 Players/Membership.ts Core/Initialize.ts roundFault roundStep
 Players/Membership.ts Core/Portal.ts teamTime
 Players/Membership.ts Core/Tickets.ts tickets.b20Leave tickets.settlePendingDeaths
@@ -468,16 +465,18 @@ Players/TeamLifecycle.ts Core/VariableIds.ts InvisibleWallTriggeredPlayerVar
 Players/TeamLifecycle.ts Players/Bounds.ts DisableOutOfBounds
 Players/TeamLifecycle.ts Players/LateJoin.ts lateEnd lateFinish
 Players/TeamLifecycle.ts Players/Shuffle.ts closeOpening
-Players/TeamLifecycle.ts Players/TeamState.ts !startRosterKnown activeMove earlyLife.clear enrolledIds.clear initialSlots.clear initialSlots.delete initialSlots.size lateSlots.clear lateSlots.get lateSlots.size lateSlots.values manualSlots.clear manualSlots.delete manualSlots.size moveLog sameInitialLife teamCancel
+Players/TeamLifecycle.ts Players/TeamState.ts !startRosterKnown activeMove earlyLife.clear enrolledIds.clear initialSlots.delete initialSlots.get initialSlots.size lateSlots.clear lateSlots.get lateSlots.size manualSlots.clear manualSlots.delete manualSlots.get manualSlots.size moveLog resetTeamPoints sameInitialLife teamCancel
 Players/TeamLifecycle.ts Players/TeamTiming.ts deploymentAudit.clear joinAt.clear seenAt.clear
 Players/TeamLifecycle.ts Players/TeamTransfer.ts movedHud.clear
 Players/TeamState.ts Core/Portal.ts initialHuman initialTeam portalIndices portalValue
-Players/TeamState.ts Core/VariableIds.ts CustomAIPlayerVar GameOngoingGlobalVar
+Players/TeamState.ts Core/VariableIds.ts CustomAIPlayerVar EnableTeamSwitchingGlobalVar GameOngoingGlobalVar
 Players/TeamTiming.ts Core/Portal.ts initialTeam teamTime
 Players/TeamTiming.ts Players/TeamState.ts InitialSlot teamRecord
 Players/TeamTransfer.ts Core/Portal.ts initialHuman initialTeam
+Players/TeamTransfer.ts Core/RoundEnd.ts endingStage
 Players/TeamTransfer.ts Core/RoundState.ts initialEpoch readyAttackClosed
-Players/TeamTransfer.ts Core/VariableIds.ts EnableHeaderUIGlobalVar GameOngoingGlobalVar RuntimeSoldierAvailablePlayerVar TeamScoreTeamVar
+Players/TeamTransfer.ts Core/Tickets.ts tickets.scoreForSide
+Players/TeamTransfer.ts Core/VariableIds.ts EnableHeaderUIGlobalVar GameOngoingGlobalVar RuntimeSoldierAvailablePlayerVar
 Players/TeamTransfer.ts Players/LateJoin.ts lateFinish
 Players/TeamTransfer.ts Players/Scores.ts playerScores.life
 Players/TeamTransfer.ts Players/TeamState.ts InitialSlot activeMove capacityBlock currentInitial initialSlots.delete initialSlots.get initialSlots.size lateSlots.get lateSlots.size manualSlots.delete manualSlots.get manualSlots.set manualSlots.size moveLog sameInitialLife teamCancel
@@ -488,10 +487,11 @@ Squads/AreaDamage.ts Diagnostics/Smoke.ts smDistance smRound
 Squads/AreaDamage.ts Players/Scores.ts ScoreLife playerScores.life
 Squads/AreaDamage.ts Squads/ArtilleryTargeting.ts artBudget artDistance artRay
 Squads/AreaDamage.ts Squads/Points.ts squadScores.sqWho squadScores.squadDeparted.has squadScores.squadOwners.values
+Squads/AreaDamage.ts Squads/SupportRules.ts slProhibited
 Squads/AreaDamage.ts Squads/SupportState.ts SLRequest slAccepted.size slLog slNow slVec slXYZ
 Squads/Artillery.ts Diagnostics/Bots.ts scheduleArtilleryLog
 Squads/Artillery.ts Diagnostics/Smoke.ts smReadPos smRound
-Squads/Artillery.ts Squads/AreaDamage.ts areaCairo areaCall
+Squads/Artillery.ts Squads/AreaDamage.ts areaAllowed areaCall
 Squads/Artillery.ts Squads/ArtilleryTargeting.ts ART.spacing ART.ttl
 Squads/Artillery.ts Squads/Effects.ts SMGroup SMHandle smClean smGroups smGroups.add
 Squads/Artillery.ts Squads/SupportState.ts SLRequest slLog slNow slVec
@@ -515,14 +515,15 @@ Squads/Effects.ts Squads/SupportState.ts slLog
 Squads/Menu.ts HUD/Widgets.ts find
 Squads/Menu.ts Squads/ArtilleryTargeting.ts slBlocked
 Squads/Menu.ts Squads/Points.ts SQProbe squadScores.balance squadScores.canPay squadScores.displaySquadScore squadScores.members squadScores.readKey squadScores.recordUiError squadScores.sqWho squadScores.squadDeparted.has squadScores.squadOwners.get squadScores.wallet
-Squads/Menu.ts Squads/SupportRules.ts slCancelId slMenuOrder.entries slOptions.keys slOptions[] slPrices slPrices[] slReadyStrings[]
+Squads/Menu.ts Squads/SupportRules.ts slCancelId slMenuOrder.entries slOptions.keys slOptions[] slPrices slPrices[] slProhibited slReadyStrings[]
 Squads/Menu.ts Squads/SupportState.ts !slSeq SLState slBusy.has slLog slNow slReserved.has slTrash.add slTrash.delete slUnlock.delete slUnlock.set slVec
 Squads/Points.ts Core/Portal.ts initialTeam portalIndices portalValue
 Squads/Points.ts Core/RoundState.ts initialEpoch
 Squads/Points.ts Core/VariableIds.ts RuntimeSoldierAvailablePlayerVar
 Squads/Points.ts HUD/Widgets.ts BLACK find message
 Squads/Points.ts Players/BotRoster.ts mixSeen.get
-Squads/Points.ts Squads/SupportRules.ts REQUEST12_FREE SM_DELAY slOptions.length slPrices[] slTimeStrings[]
+Squads/Points.ts Squads/ArtilleryTargeting.ts ART.delay
+Squads/Points.ts Squads/SupportRules.ts REQUEST12_FREE SM_DELAY slOptions.length slPrices[] slProhibited slTimeStrings[]
 Squads/Points.ts Squads/SupportState.ts slBusy.get slNow
 Squads/Points.ts Squads/Terminal.ts slLeave slReset slVacant
 Squads/Request.ts Diagnostics/Smoke.ts smAccepted smBefore
@@ -559,3 +560,4 @@ Squads/Terminal.ts Squads/Menu.ts slCancel slClear slDot slFree slRefreshMenu sl
 Squads/Terminal.ts Squads/Points.ts squadScores.live squadScores.squadDeparted.has squadScores.squadOwners
 Squads/Terminal.ts Squads/Smoke.ts smDispatch smReleasePlayer
 Squads/Terminal.ts Squads/SupportState.ts !slCheck !slNext resetSupportLogs slAccepted slAccepted.clear slAccepted.delete slBusy.clear slBusy.delete slBusy.get slBusy.keys slBusy.values slCheck slDraining.clear slDraining.delete slDraining.keys slDraining.size slLog slNext slNotice slOps slOps.has slOps.keys slOps.set slRays.get slReserved.clear slTrash slUnlock smStageDue
+Players/TeamTransfer.ts Core/Initialize.ts roundFinishing

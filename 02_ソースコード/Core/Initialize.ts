@@ -36,7 +36,7 @@ function newOpening() {
     liveStartSeen: false,
     deferredLifecycle: [] as (() => void)[],
     lifecycleOverflow: false,
-    dispatchReady: undefined as { epoch: number; winner: mod.Team } | undefined,
+    dispatchReady: undefined as { epoch: number } | undefined,
     requested: false
   };
 }

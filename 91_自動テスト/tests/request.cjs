@@ -9,7 +9,8 @@ let roster=[p,f,b,e,o],t=0,rays=[],events=[],notices=[],inputs=new Set,ui=new Ma
 const vec=(x,y,z)=>[x,y,z],same=(a,b)=>a===b;
 function add(name,parent,p,label){assert(!ui.has(name));ui.set(name,{name,parent,p,label,alpha:1});}
 function del(w){ui.delete(w.name);for(const item of ui.values())if(item.parent===w)del(item);}
-const noop=()=>{},mod={GetMatchTimeElapsed:()=>t,GetAllPlayers:()=>roster,CountOf:r=>r.length,ValueInArray:(r,i)=>r[i],IsPlayerValid:p=>!!p?.valid,GetObjId:p=>p.id,GetTeam:p=>typeof p==='number'?p:p.side,Equals:same,GetSquad:p=>p.squad,IsValid:x=>!!x,GetSquadName:q=>q,IsSquadLeader:p=>p.leader,GetVariable:k=>k[0][k[1]],ObjectVariable:(p,key)=>[p,key],GetSoldierState:(p,k)=>k==='eye'?[1,5,1]:k==='look'?[1,0,0]:p[k],SoldierStateBool:{IsAISoldier:'bot',IsAlive:'alive',IsManDown:'down',IsInVehicle:'vehicle'},SoldierStateVector:{EyePosition:'eye',GetFacingDirection:'look'},
+let underground=false;
+const noop=()=>{},mod={Maps:{Subsurface:"Subsurface"},IsCurrentMap:m=>underground&&m==="Subsurface",GetMatchTimeElapsed:()=>t,GetAllPlayers:()=>roster,CountOf:r=>r.length,ValueInArray:(r,i)=>r[i],IsPlayerValid:p=>!!p?.valid,GetObjId:p=>p.id,GetTeam:p=>typeof p==='number'?p:p.side,Equals:same,GetSquad:p=>p.squad,IsValid:x=>!!x,GetSquadName:q=>q,IsSquadLeader:p=>p.leader,GetVariable:k=>k[0][k[1]],ObjectVariable:(p,key)=>[p,key],GetSoldierState:(p,k)=>k==='eye'?[1,5,1]:k==='look'?[1,0,0]:p[k],SoldierStateBool:{IsAISoldier:'bot',IsAlive:'alive',IsManDown:'down',IsInVehicle:'vehicle'},SoldierStateVector:{EyePosition:'eye',GetFacingDirection:'look'},
  Gadgets:{Misc_PortalGadget:'device'},InventorySlots:{GadgetTwo:'two'},HasEquipment:(p,k)=>uncertain?undefined:p[k],AddEquipment:(p,k,slot)=>{assert.equal(slot,'two');assert.equal(k,'device');assert(p.leader&&!p.bot);grants.push(p);if(!ignoreGrant)p[k]=true},IsInventorySlotActive:(p,k)=>p.slot&&k==='two',
  CreateVector:vec,XComponentOf:v=>v[0],YComponentOf:v=>v[1],ZComponentOf:v=>v[2],Add:(a,b)=>a.map((x,i)=>x+b[i]),Multiply:(a,b)=>a.map(x=>x*b),Normalize:v=>v,RayCast:(p,a,b)=>{if(failRay)throw Error('sync');rays.push({p,a,b})},
  UIAnchor:{TopCenter:'tc',Center:'c',BottomLeft:'bl'},UIButtonEvent:{ButtonUp:1},UIBgFill:{Solid:1,None:0},UIDepth:{AboveGameUI:1},GetUIRoot:()=>null,GetUIWidgetName:b=>b.name,FindUIWidgetWithName:n=>{assert(ui.has(n),n);return ui.get(n)},HasUIWidgetWithName:n=>ui.has(n),DeleteUIWidget:del,SetUIWidgetVisible:noop,EnableUIInputMode:(active,p)=>{if(!active&&failUnlock)throw Error('unlock');if(active)inputs.add(p);else inputs.delete(p)},AddUIContainer:(...a)=>add(a[0],a[4],a.at(-1)),AddUIButton:(...a)=>{if(failMenu)throw Error('menu');add(a[0],a[4],a.at(-1))},SetUIButtonEnabled:(w,b)=>w.enabled=b,EnableUIButtonEvent:noop,AddUIText:(...a)=>add(a[0],a.length===6?null:a[4],a.at(-1),a.length===6?a[4]:a[10]),SetUITextLabel:(w,v)=>w.label=v,SetUITextAlpha:(w,v)=>w.alpha=v,SetUITextSize:(w,z)=>w.font=z,SetUIWidgetSize:(w,z)=>w.size=z,GetUIWidgetVisible:()=>true,GetUIWidgetPosition:()=>[340,286,0],GetUITextSize:w=>w.font,GetUITextAlpha:w=>1,SetUIWidgetDepth:noop,SetUIWidgetBgFill:noop,SetUIWidgetBgColor:noop,SetUIWidgetBgAlpha:noop,SetUITextColor:noop,SetUITextAnchor:noop,stringkeys:labels,Message:(k,...values)=>{assert(k);return values.reduce((s,v)=>s.replace('{}',v),k)},DisplayNotificationMessage:(m,p)=>notices.push({m,p})};
@@ -32,17 +33,28 @@ const accepted=()=>events.filter(x=>x.event==='accepted').length;
 const view=p=>ui.get('ConquestSquadScore_'+p.id),clock=p=>/残り|炸裂まで|強化煙幕まで/.test(view(p)?.label)?view(p):undefined;
 e.device=true;tick(5);env.creditSquad(p,9500);env.creditSquad(e,1500);env.creditSquad(o,5000);assert.deepEqual(grants,[p,o]);assert(!f.device&&!b.device);aim(f);aim(b);assert(!inputs.size);
 aim(p);const first=button(p,0);aim(p);assert.equal(button(p,0),first);up(p);aim(p);up(p);assert(!inputs.size);
-menu(p);click(p,first);assert(inputs.has(p));click(p,button(p,3));assert(!inputs.size);assert.equal(rays.length,0);
+underground=true;
+menu(p);
+for(const i of [0,1]){
+  assert.equal(button(p,i).enabled,false);
+  assert.equal(ui.get(op(p).menu+'_ban'+i).label,'使用禁止');
+  click(p,button(p,i));
+  assert(inputs.has(p)&&op(p).pick===-1);
+}
+assert.equal(read('slCancelId'),2);assert.equal(button(p,3),undefined);
+click(p,button(p,2));assert(!inputs.size && !rays.length && wallet()===10000);
+underground=false;
+menu(p);click(p,first);assert(inputs.has(p));click(p,button(p,2));assert(!inputs.size);assert.equal(rays.length,0);
 menu(p);fire(p);click(p,button(p,0));tick(3);fire(p);assert.equal(rays.length,0);stop(p);
 assert.equal(wallet(),10000);fire(p);fire(p);stop(p);assert.equal(rays.length,1);assert.deepEqual(rays[0].a,[2,5,1]);assert.deepEqual(rays[0].b,[2002,5,1]);
-hit(p);hit(p);assert.equal(accepted(),1);assert.equal(wallet(),10000);assert(clock(p).label.includes('3'));assert(clock(f));assert(!clock(e)&&!clock(o)&&!clock(b));
+hit(p);hit(p);assert.equal(accepted(),1);assert.equal(wallet(),5000);assert(clock(p).label.includes('12'));assert(clock(f));assert(!clock(e)&&!clock(o)&&!clock(b));
 aim(p);up(p);assert(!inputs.size);
-console.log('PASS human leaders only, existing device kept, AIM edge, cancel, stale button, held Fire blocked, one ray, free, squad-private countdown');
+console.log('PASS human leaders only, existing device kept, AIM edge, cancel, stale button, held Fire blocked, one ray, 5000 pt, squad-private countdown');
 p.leader=false;f.leader=true;tick(5);assert(f.device&&p.device);aim(p);aim(f);up(f);assert(!inputs.size);
-launch(e,1);hit(e);assert.equal(accepted(),2);assert(clock(e));env.squadLeave(p.id);roster=roster.filter(x=>x!==p);tick(4);assert(view(f).label.includes('砲撃中'));
-tick(70);assert(!clock(f));assert.equal(wallet(),10000);assert.equal(events.filter(x=>x.event==='complete').length,2);
+launch(e,1);hit(e);assert.equal(accepted(),2);assert(clock(e));env.squadLeave(p.id);roster=roster.filter(x=>x!==p);tick(40);assert(view(f).label.includes('砲撃中'));
+tick(70);assert(!clock(f));assert.equal(wallet(),5000);assert.equal(events.filter(x=>x.event==='complete').length,2);
 console.log('PASS accepted request survives leader change and leave; separate enemy squad concurrent; no post-effect CD');
-launch(f,2);f.leader=false;aim(f);f.leader=true;hit(f);assert.equal(accepted(),2);assert.equal(read('slReserved.size'),0);tick(5);
+launch(f,1);f.leader=false;aim(f);f.leader=true;hit(f);assert.equal(accepted(),2);assert.equal(read('slReserved.size'),0);tick(5);
 launch(f);f.squad='Other';hit(f);assert.equal(accepted(),2);f.squad='SHADOW';tick(5);
 launch(f);f.leader=false;hit(f);assert.equal(accepted(),2);f.leader=true;tick(5);
 menu(f);f.leader=false;click(f,button(f,1));assert(!inputs.has(f));f.leader=true;tick(5);
@@ -52,20 +64,20 @@ launch(f);env.OnRayCastHit(f,[15,20,0],[0,1,0]);assert.equal(accepted(),2);asser
 console.log('PASS selection, Fire, callback recheck leadership, no squad, role loss+instant regain, miss, off-ray rejection');
 launch(f);tick(21);assert(read('slDraining.has(2)'));aim(f);up(f);assert(!inputs.has(f));hit(f);assert.equal(accepted(),2);
 choose(f);failRay=true;fire(f);stop(f);failRay=false;assert(!read('slDraining.has(2)'));assert.equal(read('slRays.size'),0);
-launch(f,2);hit(f);assert.equal(accepted(),3);
-env.slDeath(f);tick(5);assert(!op(f));assert(clock(f)||view(f).label.includes("砲撃中"));assert.equal(wallet(),10000);
+launch(f,1);hit(f);assert.equal(accepted(),3);
+env.slDeath(f);tick(5);assert(!op(f));assert(clock(f)||view(f).label.includes("砲撃中"));assert.equal(wallet(),3500);
 env.slDeploy(f);register(f);tick(5);assert(op(f));assert.equal(grants.filter(x=>x===f).length,1);
 console.log('PASS timed-out ray quarantined, late reply discarded, synchronous exception recoverable, death invalidates, fresh life rechecks kit');
 menu(o);o.vehicle=true;tick();assert(!inputs.has(o));o.vehicle=false;tick(5);
 choose(o);o.slot=false;tick();assert.equal(op(o).pick,-1);o.slot=true;tick(5);
-failMenu=true;aim(o);up(o);failMenu=false;assert(!inputs.has(o));menu(o);failUnlock=true;click(o,button(o,3));assert(inputs.has(o));failUnlock=false;tick();assert(!inputs.has(o));
+failMenu=true;aim(o);up(o);failMenu=false;assert(!inputs.has(o));menu(o);failUnlock=true;click(o,button(o,2));assert(inputs.has(o));failUnlock=false;tick();assert(!inputs.has(o));
 menu(o);tick(121);assert(!inputs.has(o));assert.equal(read('slBusy.size'),0);
 launch(o);env.squadLeave(o.id);roster=roster.filter(x=>x!==o);
 const replacement=actor(o.id,'CHARLIE');roster.push(replacement);register(replacement);env.creditSquad(replacement,5000);tick(5);launch(replacement);hit(o);assert.equal(accepted(),3);hit(replacement);assert.equal(accepted(),4);
 menu(e);env.resetSquadScores();assert(!inputs.size);assert.equal(read('slAccepted.size+slBusy.size+slRays.size+slOps.size+slDraining.size'),0);
 assert(![...ui.keys()].some(n=>n.startsWith('SR')));assert.equal(wallet(),undefined);
-console.log('PASS vehicle, switch, UI exception and timeout restore input, ID reuse, round cleanup; accepted all 3 support types in isolated mock');
-const extra=s.slice(s.indexOf('// Request-only support trial.'));
+console.log('PASS vehicle, switch, UI exception and timeout restore input, ID reuse, round cleanup; accepted paid smoke and artillery in isolated mock');
+const extra=s.slice(s.indexOf('// Released support:'));
 assert(!/mod\.(SpotTarget|SetFriendlyFire|DealDamage|ForceSwitchInventory|RemoveEquipment|EnableInputRestriction)/.test(extra));
 console.log('PASS artillery and smoke only, no individual damage or forced selection');
 

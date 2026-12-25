@@ -1,8 +1,0 @@
-PASS explicit Start with no End: reset-at-start
-PASS explicit Start with no End: start-before-reset
-PASS explicit Start with no End: first-round-reset
-PASS duplicate Start without End plus one bad sample cannot reinitialize
-PASS elapsed and remaining disagree after notification; wait for paired reset
-PASS frozen pair after Start-only stays Live with old scores until independent motion
-PASS confirmed End permits a genuinely paused next engine to initialize once
-{"total":7,"failed":0}

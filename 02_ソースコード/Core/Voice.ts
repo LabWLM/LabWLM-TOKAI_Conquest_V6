@@ -32,8 +32,8 @@ function OngoingGlobal_VO_Winning_Condition(): boolean {
     mod.And(
       mod.GetVariable(EnableVOGlobalVar),
       mod.GreaterThan(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar)),
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar))
+        tickets.scoreForSide(1),
+        tickets.scoreForSide(2)
       )
     )
   );
@@ -66,8 +66,8 @@ function OngoingGlobal_VO_Winning1_Condition(): boolean {
     mod.And(
       mod.GetVariable(EnableVOGlobalVar),
       mod.GreaterThan(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar)),
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar))
+        tickets.scoreForSide(2),
+        tickets.scoreForSide(1)
       )
     )
   );
@@ -100,7 +100,7 @@ function OngoingGlobal_VO_Low_Tickets_Condition(): boolean {
     mod.And(
       mod.GetVariable(EnableVOGlobalVar),
       mod.LessThanEqualTo(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar)),
+        tickets.scoreForSide(1),
         mod.GetVariable(LowTicketMusicGlobalVar)
       )
     )
@@ -134,7 +134,7 @@ function OngoingGlobal_VO_Low_Tickets1_Condition(): boolean {
     mod.And(
       mod.GetVariable(EnableVOGlobalVar),
       mod.LessThanEqualTo(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar)),
+        tickets.scoreForSide(2),
         mod.GetVariable(LowTicketMusicGlobalVar)
       )
     )

@@ -1,6 +1,0 @@
-PASS human leaders only, existing device kept, AIM edge, cancel, stale button, held Fire blocked, one ray, free, squad-private countdown
-PASS accepted request survives leader change and leave; separate enemy squad concurrent; no post-effect CD
-PASS selection, Fire, callback recheck leadership, no squad, role loss+instant regain, miss, off-ray rejection
-PASS timed-out ray quarantined, late reply discarded, synchronous exception recoverable, death invalidates, fresh life rechecks kit
-PASS vehicle, switch, UI exception and timeout restore input, ID reuse, round cleanup; accepted all 3 support types in isolated mock
-PASS artillery and smoke only, no individual damage or forced selection

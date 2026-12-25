@@ -2,7 +2,8 @@ function interruptInitial(player: mod.Player) {
   if (!initialSlots.size && !manualSlots.size && !lateSlots.size) return;
   const id = mod.GetObjId(player);
   const slot = lateSlots.get(id) ?? initialSlots.get(id);
-  if (slot?.phase === "requested" || slot?.phase === "ack" || slot?.phase === "sent") {
+  if (!slot || !mod.Equals(slot.player, player)) return;
+  if (slot.phase === "requested" || slot?.phase === "ack" || slot?.phase === "sent") {
     slot.veto = true;
   } else {
     teamCancel(id, "manual");
@@ -47,28 +48,41 @@ async function movedDeployment(player: mod.Player) {
     if (side === slot.target) refreshMoveHud(slot, "deploy");
   } catch {}
 }
-async function manualTeamSwitch(player: mod.Player) {
+// Record the SDK callback before the normal validation path. This is not
+// a claim that a physical E key reached the engine when no callback is emitted.
+function manualTeamInput(player: mod.Player, point: number, event: string, why?: string) {
+  let id = -1;
+  try { id = mod.GetObjId(player); } catch {}
+  moveLog(id, event, { point, ...(why ? { why } : {}) });
+}
+async function manualTeamSwitch(player: mod.Player, point = 0) {
+  let id = -1;
+  const deny = (why: string) => moveLog(id, "E_denied", { point, why });
   try {
-    if (mod.GetVariable(GameOngoingGlobalVar) !== true || initialHuman(player) !== true) return;
-    const id = mod.GetObjId(player);
-    if (
-      !Number.isInteger(id) ||
-      id < 0 ||
-      activeMove(id) ||
-      mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar)) !== true ||
-      mod.GetSoldierState(player, mod.SoldierStateBool.IsAlive) !== true
-    )
-      return;
+    id = mod.GetObjId(player);
+    if (!Number.isInteger(id) || id < 0 || !mod.IsPlayerValid(player)) return deny("invalid_player");
+    if (roundFinishing || endingStage !== "none") return deny("round_finishing");
+    if (mod.GetVariable(GameOngoingGlobalVar) !== true) return deny("not_live");
+    if (initialHuman(player) !== true) return deny("not_confirmed_human");
+    if (activeMove(id)) return deny("active_move");
+    if (mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar)) !== true)
+      return deny("not_deployed");
+    if (mod.GetSoldierState(player, mod.SoldierStateBool.IsAlive) !== true) return deny("not_alive");
     const from = initialTeam(player);
-    if (!from) return;
+    if (!from) return deny("team_unknown");
     const target = 3 - from;
-    const own = mod.GetVariable(mod.ObjectVariable(mod.GetTeam(from), TeamScoreTeamVar));
-    const other = mod.GetVariable(mod.ObjectVariable(mod.GetTeam(target), TeamScoreTeamVar));
+    // Logical round balances are authoritative even while SDK/raw mirrors retry.
+    let own: number, other: number;
+    try {
+      own = tickets.scoreForSide(from);
+      other = tickets.scoreForSide(target);
+    } catch { return deny("score_unknown"); }
     const allow = Number.isFinite(own) && Number.isFinite(other) && own > other;
-    moveLog(id, "E", { from, target, own, other, allow });
-    if (!allow) return;
+    moveLog(id, "E", { point, from, target, own, other, allow });
+    if (!allow) return deny(Number.isFinite(own) && Number.isFinite(other) ? "tickets" : "score_unknown");
     const slot: InitialSlot = { id, player, target, phase: "running", manual: true };
-    if (capacityBlock(slot, target, "manual_entry")) return;
+    const blocked = capacityBlock(slot, target, "manual_entry");
+    if (blocked) return deny(blocked);
     manualSlots.set(id, slot);
     try {
       for (let k = 0; k < 21 && !canMoveNow(id, false); k++) {
@@ -80,30 +94,33 @@ async function manualTeamSwitch(player: mod.Player) {
           mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar)) !== true ||
           mod.GetSoldierState(player, mod.SoldierStateBool.IsAlive) !== true
         )
-          return;
+          return deny("actor_changed");
       }
-      if (!canMoveNow(id, false)) {
-        moveLog(id, "joining_timeout");
-        return;
-      }
+      if (!canMoveNow(id, false)) return deny("joining_timeout");
       await assignManualTeam(slot);
     } finally {
       if (manualSlots.get(id) === slot) manualSlots.delete(id);
     }
   } catch {
-    /* No speculative move on missing player or team state. */
+    deny("validation_exception");
   }
 }
 async function assignManualTeam(slot: InitialSlot) {
   try {
     const player = slot.player;
-    if (!currentInitial(slot)) return;
+    if (roundFinishing || endingStage !== "none")
+      return moveLog(slot.id, "abort", { why: "round_finishing" });
+    if (!currentInitial(slot)) return moveLog(slot.id, "abort", { why: "actor_changed" });
     const source = initialTeam(player);
-    if (!source || source === slot.target || !canMoveNow(slot.id, false)) return;
+    if (!source || source === slot.target || !canMoveNow(slot.id, false))
+      return moveLog(slot.id, "abort", { why: "source_or_join_changed" });
     const alive = mod.GetSoldierState(player, mod.SoldierStateBool.IsAlive);
+    if (alive !== true) return moveLog(slot.id, "abort", { why: "not_alive" });
     if (alive === true) {
-      if (!currentInitial(slot) || initialTeam(player) !== source) return;
-      if (mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar)) !== true) return;
+      if (!currentInitial(slot) || initialTeam(player) !== source)
+        return moveLog(slot.id, "abort", { why: "actor_changed" });
+      if (mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar)) !== true)
+        return moveLog(slot.id, "abort", { why: "not_deployed" });
       slot.source = source;
       slot.confirmedAI = false;
       if (capacityBlock(slot, slot.target, "manual_undeploy")) return;
@@ -113,7 +130,7 @@ async function assignManualTeam(slot: InitialSlot) {
       mod.UndeployPlayer(player);
       const ackLimit = 2;
       for (let i = 0; i < 24; i++) {
-        if (!sameInitialLife(slot)) return;
+        if (!sameInitialLife(slot)) return moveLog(slot.id, "abort", { why: "life_changed" });
         if (manualSlots.get(slot.id)?.phase === "ack") break;
         if (mod.GetMatchTimeElapsed() - requestTime > ackLimit) break;
         await mod.Wait(0.1);
@@ -128,7 +145,10 @@ async function assignManualTeam(slot: InitialSlot) {
         return;
       }
       await mod.Wait(0.5);
-      if (!sameInitialLife(slot) || manualSlots.get(slot.id)?.phase !== "ack") return;
+      if (roundFinishing || endingStage !== "none")
+        return moveLog(slot.id, "abort", { why: "round_finishing" });
+      if (!sameInitialLife(slot) || manualSlots.get(slot.id)?.phase !== "ack")
+        return moveLog(slot.id, "abort", { why: "ack_lost" });
       const delta = mod.GetMatchTimeElapsed() - slot.ackTime;
       const marker = mod.GetVariable(mod.ObjectVariable(player, RuntimeSoldierAvailablePlayerVar));
       const actual = initialTeam(player);
@@ -155,7 +175,7 @@ async function assignManualTeam(slot: InitialSlot) {
       moveLog(slot.id, "set", { source, target: slot.target, delta });
       mod.SetTeam(player, target);
       for (let n = 0; n <= 4; n++) {
-        if (!sameInitialLife(slot)) return;
+        if (!sameInitialLife(slot)) return moveLog(slot.id, "abort", { why: "verification_interrupted" });
         const after = initialTeam(player);
         if (after === slot.target || n === 4) {
           moveLog(slot.id, "verify", { after, target: slot.target });

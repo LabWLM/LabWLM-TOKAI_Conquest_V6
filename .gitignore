@@ -1,0 +1,9 @@
+# Generated local inspection evidence may contain machine-specific paths.
+.building/
+03_開発資料/
+04_検査結果/*
+!04_検査結果/public-summary.json
+01_Portalアップロード用/カスタムBOT_研究用/
+node_modules/
+evidence/
+*.log

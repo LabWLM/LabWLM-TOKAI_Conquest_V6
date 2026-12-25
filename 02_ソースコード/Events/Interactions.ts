@@ -1,5 +1,7 @@
 export async function OnPlayerInteract(eventPlayer: mod.Player, eventInteractPoint: mod.InteractPoint) {
-  if ([998, 999].includes(mod.GetObjId(eventInteractPoint))) {
+  const point = mod.GetObjId(eventInteractPoint);
+  if (point === 998 || point === 999) {
+    manualTeamInput(eventPlayer, point, "E_entry");
     rememberFirstLife(eventPlayer, false);
     if (initialSlots.size || lateSlots.size) interruptInitial(eventPlayer);
   }
@@ -27,7 +29,8 @@ export function OnPlayerExitAreaTrigger(eventPlayer: mod.Player, eventAreaTrigge
 async function OnPlayerInteract_Team_Switcher_and_Repel_Logic_Action(eventInfo: any) {
   const point = mod.GetObjId(eventInfo.eventInteractPoint);
   if (point === 998 || point === 999) {
-    if (mod.GetVariable(EnableTeamSwitchingGlobalVar)) await manualTeamSwitch(eventInfo.eventPlayer);
+    if (mod.GetVariable(EnableTeamSwitchingGlobalVar)) await manualTeamSwitch(eventInfo.eventPlayer, point);
+    else manualTeamInput(eventInfo.eventPlayer, point, "E_denied", "disabled");
     return;
   }
   if (

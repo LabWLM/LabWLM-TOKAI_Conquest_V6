@@ -1,4 +1,15 @@
-let endingStage: "none" | "freezing" | "effects" | "calling" | "exception" | "returned" | "observed" = "none";
+let endingStage: "none" | "freezing" | "effects" | "calling" | "exception" | "returned" | "observed" | "unverified" = "none";
+type FinalResult = { epoch: number; left: number; right: number; winnerId: 0 | 1 | 2; attempts: number; busy: boolean; polls: number };
+let finalResult: FinalResult | undefined;
+const FINAL_SYNC_ATTEMPTS = 20;
+const FINAL_SYNC_MAX_POLLS = 1200;
+function finalResultLog(s: FinalResult, status: string, readback?: ReturnType<TeamTickets["confirmFinalScores"]>) {
+  try {
+    console.log("[P3FINAL] " + JSON.stringify({ epoch: s.epoch, status, scores: [s.left, s.right], candidateWinnerId: s.winnerId,
+      winnerId: status === "verified_dispatch_intent" ? s.winnerId : null,
+      attempts: s.attempts, internal: readback?.local, sdk: readback?.sdk }));
+  } catch {}
+}
 let endReadFailures = 0;
 function noteEndRead() {
   if (++endReadFailures === 1 || endReadFailures === 30) roundFault("end_before_call_" + initialEpoch);
@@ -6,11 +17,11 @@ function noteEndRead() {
 function OngoingGlobal_End_Game_Condition(): boolean {
   if (roundFinishing || !mod.GetVariable(GameOngoingGlobalVar)) return false;
   const remaining = boundaryRemaining();
-  if (opening.guardUntaggedEnd) return corroboratesCurrentEnd(remaining);
-  // A failed timer read must not mask independently exhausted tickets.
-  return (remaining !== undefined && remaining <= 1) || hasExhaustedTeamTickets();
+  // R1 needs the same paired clock evidence as all subsequent rounds.
+  // Exhausted authoritative tickets remain independent of the clocks.
+  return corroboratesCurrentEnd(remaining);
 }
-function closeRound(boundaryAlreadyFresh = false) {
+function closeRound(boundaryAlreadyFresh = false, deferEndExport = false) {
   if (!boundaryAlreadyFresh) {
     const now = teamTime(), remaining = boundaryRemaining(), old = opening.closedAt;
     rememberRoundElapsed(now); // a failed/transient zero read cannot erase the live watermark
@@ -40,7 +51,7 @@ function closeRound(boundaryAlreadyFresh = false) {
   ++initialEpoch;
   captureWork.clear();
   roundStep("opening_end", () => openingHudEnd());
-  if (!boundaryAlreadyFresh) roundStep("export", mixFinish);
+  if (!boundaryAlreadyFresh) roundStep("export", () => mixFinish(!deferEndExport));
   roundStep("squad_end", () => squadScores.reset());
   readyAttackClosed = true;
   // @standard roundEnd
@@ -58,53 +69,104 @@ function closeRound(boundaryAlreadyFresh = false) {
 async function OngoingGlobal_End_Game_Action() {
   if (roundFinishing || endingStage !== "none") return;
   endingStage = "freezing";
-  let left: number, right: number, winner: mod.Team;
+  let left: number, right: number;
   try {
     tickets.settlePendingDeaths();
-    tickets.retryScores();
-    const a = mod.GetTeam(1),
-      b = mod.GetTeam(2);
-    left = Math.max(0, tickets.score(a));
-    right = Math.max(0, tickets.score(b));
-    if (!Number.isFinite(left) || !Number.isFinite(right)) throw Error("scores");
-    winner = left > right ? a : right > left ? b : mod.GetTeam(0);
+    left = tickets.scoreForSide(1);
+    right = tickets.scoreForSide(2);
   } catch {
     endingStage = "none";
-    opening.deferredStart = false;
     noteEndRead();
     return;
   }
   endingStage = "effects";
-  closeRound();
+  closeRound(false, true);
   const epoch = initialEpoch;
+  finalResult = { epoch, left, right, winnerId: left > right ? 1 : right > left ? 2 : 0, attempts: 0, busy: false, polls: 0 };
   const current = () => initialEpoch === epoch && endingStage === "effects";
   try {
     roundStep("pause", () => mod.PauseGameModeTime(true));
-    if (left !== right)
-      roundStep("winning", () => mod.SetMusicParam(mod.MusicParams.Core_IsWinning, 1, winner));
     roundStep("score_end", Scoreboard);
+    // Retain the existing short boundary grace and deferred-start guard.
     await mod.Wait(1);
     if (!current() || shouldHoldEndPresentation()) return;
     roundStep("music_end", () => mod.PlayMusic(mod.MusicEvents.Core_EndOfRound_Loop));
     roundStep("ticker_end", () => mod.SetHUDTicker(mod.GameModeTicker.None));
-    await Ending_UI();
-    if (!current()) return;
-    await mod.Wait(4);
+    // BF6 renders the result after EndGameMode; do not create a second result HUD.
   } catch {
     roundFault("presentation_end");
   } finally {
     if (!current()) return;
     if (shouldHoldEndPresentation()) {
       // Let a global poll adjudicate the reset before issuing an old EndGameMode.
-      opening.dispatchReady = { epoch, winner };
+      opening.dispatchReady = { epoch };
       return;
     }
-    await requestEngineEnd(epoch, winner);
+    await requestEngineEnd(epoch);
   }
 }
-async function requestEngineEnd(epoch: number, winner: mod.Team) {
-  if (epoch !== initialEpoch || endingStage !== "effects") return;
+function abandonFinalResult(snapshot: FinalResult, readback?: ReturnType<TeamTickets["confirmFinalScores"]>) {
+  if (snapshot !== finalResult || snapshot.epoch !== initialEpoch || endingStage !== "effects" ||
+      shouldHoldEndPresentation()) return;
+  endingStage = "unverified";
+  finalResultLog(snapshot, "unverified_no_dispatch", readback);
+  // No SDK operation can safely designate an unknown winner.
+  roundStep("end_unverified_unpause", () => mod.PauseGameModeTime(false));
+  roundStep("send_end", () => mixSend(8));
+}
+function watchFinalProgress() {
+  const snapshot = finalResult;
+  if (!snapshot || snapshot.epoch !== initialEpoch || endingStage !== "effects") return;
+  // A Wait promise that never resumes must not strand a paused local round.
+  // This is a bounded global-poll fallback, not a new elapsed-clock witness.
+  if (++snapshot.polls >= FINAL_SYNC_MAX_POLLS) abandonFinalResult(snapshot);
+}
+async function requestEngineEnd(epoch: number) {
+  const snapshot = finalResult;
+  const current = () => snapshot !== undefined && snapshot === finalResult &&
+    snapshot.epoch === epoch && epoch === initialEpoch && endingStage === "effects";
+  if (!snapshot || !current() || snapshot.busy) return;
+  snapshot.busy = true;
   opening.dispatchReady = undefined;
+  let winner: mod.Team | undefined;
+  let readback: ReturnType<TeamTickets["confirmFinalScores"]> | undefined;
+  try {
+    while (snapshot.attempts < FINAL_SYNC_ATTEMPTS && current()) {
+      if (shouldHoldEndPresentation()) {
+        opening.dispatchReady = { epoch };
+        return;
+      }
+      ++snapshot.attempts;
+      readback = tickets.confirmFinalScores(snapshot.left, snapshot.right);
+      if (readback.ok) {
+        try {
+          const candidate = mod.GetTeam(snapshot.winnerId);
+          if (candidate != null && teamId(candidate) === snapshot.winnerId) {
+            winner = candidate;
+            break;
+          }
+        } catch { /* A failed lookup is not permission to invent a winner. */ }
+      }
+      if (snapshot.attempts < FINAL_SYNC_ATTEMPTS) await mod.Wait(0.25);
+    }
+  } catch {
+    roundFault("final_sync_wait_failed_" + epoch);
+  } finally {
+    snapshot.busy = false;
+  }
+  if (!current()) return;
+  if (shouldHoldEndPresentation()) {
+    opening.dispatchReady = { epoch };
+    return;
+  }
+  if (winner === undefined || !readback?.ok) {
+    abandonFinalResult(snapshot, readback);
+    return;
+  }
+  if (snapshot.winnerId !== 0)
+    roundStep("winning", () => mod.SetMusicParam(mod.MusicParams.Core_IsWinning, 1, winner!));
+  finalResultLog(snapshot, "verified_dispatch_intent", readback);
+  roundStep("send_end", () => mixSend(8));
   // EndGameMode returns void. A synchronous throw cannot prove rejection.
   endingStage = "calling";
   try {

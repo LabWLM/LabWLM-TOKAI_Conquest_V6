@@ -349,7 +349,7 @@ class SquadScores {
       const seconds = req?.art?.index
         ? req.art.index
         : remaining > 0
-          ? Math.min(req?.sm ? SM_DELAY : 20, remaining)
+          ? Math.min(req?.sm ? SM_DELAY : ART.delay, remaining)
           : 0;
       const choice =
         req && seconds
@@ -580,6 +580,7 @@ class SquadScores {
     return this.accounts.get(q)?.points ?? 0;
   }
   canPay(q: string, c: number) {
+    if (slProhibited(c)) return false;
     const cost = slPrices[c],
       balance = this.balance(q);
     return (

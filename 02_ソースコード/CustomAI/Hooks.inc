@@ -32,7 +32,7 @@
   if (mod.GetVariable(EnableCustomAIGlobalVar) === true) defLogTotals(stage);
 // @hook endStats
   if (mod.GetVariable(EnableCustomAIGlobalVar) !== true) {
-    mixSend(8);
+    if (send) mixSend(8);
     return;
   }
   const epoch = initialEpoch;
@@ -53,7 +53,7 @@
         })
     );
   } catch {}
-  if (initialEpoch === epoch) mixSend(8);
+  if (send && initialEpoch === epoch) mixSend(8);
 // @hook classStats
   if (mod.GetVariable(EnableCustomAIGlobalVar) !== true) {
     mixLastTick = Math.round(now * 10);

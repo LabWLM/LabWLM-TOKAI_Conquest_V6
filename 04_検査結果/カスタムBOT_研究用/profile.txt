@@ -1,7 +1,0 @@
-PASS Request35 opening shuffle: 8 cases
-PASS roster, device retry with/without logs, objective IDs and manual transfer
-PASS ticket write retries, duplicate releases, diagnostic isolation
-0 humans, 40 reservations
-30 humans, 34 reservations
-64 humans, 0 reservations
-PASS custom

@@ -1,5 +1,0 @@
-PASS no old elapsed fallback, observed old remaining 1800
-PASS no old elapsed fallback, observed old remaining 0
-PASS no old elapsed fallback, observed old remaining 2700
-PASS no old elapsed fallback, observed old remaining NaN
-{"total":4,"failed":0}

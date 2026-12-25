@@ -1,5 +1,0 @@
-PASS old player death and release while fresh reset is plausible must not write tickets
-PASS a transient reset sample rebounds to the old running clock and replays death exactly once
-PASS callbacks before the first global reset poll cannot write old tickets
-PASS old duplicate End at first plausible reset cannot misread reset ticket zero as old expiry
-{"total":4,"failed":0}

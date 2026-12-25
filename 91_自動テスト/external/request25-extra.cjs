@@ -62,7 +62,8 @@ async function layout(mode) {
     if(mode==='positionError') sdk.GetObjectPosition=()=>{throw Error('missing')};
   });
   for(let i=0;i<=440*4;i++) await tick(i/4);
-  check('layout/'+mode,[run('pressure.verifiedCount'),m.s1,m.s2],[5,1500,1500]);
+  // A coordinate outage no longer invents five objectives.
+  check('layout/'+mode,[run('pressure.verifiedCount'),m.s1,m.s2],[mode==='positionError'?0:5,1500,1500]);
 }
 async function death(ai,order,extra) {
   const {m,p,e,tick,equalScores}=await match();
@@ -80,8 +81,10 @@ async function death(ai,order,extra) {
   m.t=100.05;p.alive=false;
   fire(extra);
   for(const d of [.1,.25,.5,1]) await tick(100+d);
+  // Use a real coherent expiry, not a fabricated early one-second clock.
   m.time=1;
-  for(let d=2;d<32;d++) await tick(100+d);
+  await tick(2699);
+  for(let d=1;d<32;d++){m.time=Math.max(0,1-d);await tick(2699+d);}
   check(['death',ai?'bot':'human',order,extra||'once'].join('/'),[m.s1,m.s2,m.goal],[0,1,[2]]);
 }
 async function boundary(mode) {

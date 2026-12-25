@@ -94,7 +94,7 @@ function artStep(req: SLRequest, t: number) {
       return false;
     }
   }
-  if (areaCairo()) scheduleArtilleryLog(t);
+  if (areaAllowed(req)) scheduleArtilleryLog(t);
   slLog("complete", {
     q: req.q,
     n: req.serial,

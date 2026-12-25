@@ -1,3 +1,0 @@
-PASS personal points do not cross a clock boundary: rollover
-PASS personal points do not cross a clock boundary: rebound
-{"total":2,"failed":0}

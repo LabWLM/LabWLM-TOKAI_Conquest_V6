@@ -2,15 +2,14 @@ function cancelInitial(player: mod.Player) {
   if (!initialSlots.size && !manualSlots.size && !lateSlots.size) return;
   try {
     const id = mod.GetObjId(player);
+    const slot = activeMove(id);
+    if (!slot || !mod.Equals(slot.player, player)) return;
     teamCancel(id, "life_or_join_changed");
-    initialSlots.delete(id);
-    manualSlots.delete(id);
-    const q = lateSlots.get(id);
-    if (q) lateFinish(q, "life_or_join_changed");
+    if (initialSlots.get(id) === slot) initialSlots.delete(id);
+    if (manualSlots.get(id) === slot) manualSlots.delete(id);
+    if (lateSlots.get(id) === slot) lateFinish(slot, "life_or_join_changed");
   } catch {
-    initialSlots.clear();
-    manualSlots.clear();
-    for (const q of lateSlots.values()) lateFinish(q, "identity_error");
+    // An unreadable ID or stale player event must not cancel other actors.
   }
 }
 function initialDeath(player: mod.Player) {
@@ -18,7 +17,7 @@ function initialDeath(player: mod.Player) {
   let replay = false;
   try {
     const slot = activeMove(mod.GetObjId(player));
-    if (slot?.manual) moveLog(slot.id, "death", { phase: slot.phase });
+    if (slot?.manual && mod.Equals(slot.player, player)) moveLog(slot.id, "death", { phase: slot.phase });
     replay = slot?.phase === "ack" && sameInitialLife(slot) && mod.Equals(slot.player, player);
   } catch {
     /* uncertain identity: cancel only */
@@ -80,4 +79,5 @@ function resetTeamMoves(boundaryAlreadyFresh: boolean) {
   enrolledIds.clear();
   earlyLife.clear();
   startRosterKnown = false;
+  resetTeamPoints();
 }

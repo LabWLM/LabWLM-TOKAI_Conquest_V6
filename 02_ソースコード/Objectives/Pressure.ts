@@ -1,4 +1,17 @@
 const OBJECTIVE_IDS = [200, 201, 202, 203, 204, 205];
+// Static objective fingerprints from the nine published Spatial JSON layouts.
+const OBJECTIVE_LAYOUTS = [
+  {"name":"Abbasid","key":"Abbasid","count":5,"anchors":[[200,-174.942,64.81074,-26.5188],[201,-155.893,66.79315,55.2006],[202,-80.046,61.98733,-14.1408]]},
+  {"name":"Aftermath","key":"Aftermath","count":5,"anchors":[[200,-570.7238,53.9695,-143.9811],[201,-550.8291,58.7115,-31.645],[202,-601.3182,55.5127,-29.2277]]},
+  {"name":"Capstone","key":"Capstone","count":6,"anchors":[[200,-152.854,137.613,160.565],[201,-40.3335,134.444,93.8635],[202,28.5975,168.608,231.385]]},
+  {"name":"eastwood","key":"Eastwood","count":5,"anchors":[[200,-173.066,233.0919,0.473425],[201,-62.604187,234.34791,173.74081],[202,70.4836,234.3379,24.662]]},
+  {"name":"Iberian","key":"Battery","count":5,"anchors":[[200,631.53,75.3772,196.612],[201,708.55,75.0457,97.0605],[202,776.054,82.1937,156.189]]},
+  {"name":"Metro","key":"Aftermath","count":3,"anchors":[[200,-117.915423,220.74890004,-2.215008],[201,23.50988,220.7705675,5.744156],[202,149.19833,214.4634844,3.826657]]},
+  {"name":"Paradise","key":"Paradise","count":5,"anchors":[[200,-1.6281509,54.940475,290.0548],[201,-249.15775,52.80651,160.06425],[202,-111.671936,45.13394,175.76582]]},
+  {"name":"Plaza","key":"Plaza","count":5,"anchors":[[200,45.957279,64.90134724,164.902894],[201,-61.090813,68.0649367,204.319414],[202,26.97435,67.3699218,97.461731]]},
+  {"name":"Subsurface","key":"Subsurface","count":5,"anchors":[[200,-201.4094,64.1005,26.9298],[201,-81.9403,65.9698,13.7618],[202,12.9596,65.423,-8.0211]]}
+] as const;
+type ObjectiveLayout = typeof OBJECTIVE_LAYOUTS[number];
 const TEAM_1_ID = 1;
 const TEAM_2_ID = 2;
 const NEUTRAL_TEAM_ID = 0;
@@ -37,39 +50,139 @@ class ObjectivePressure {
   private possibleGrowth1 = 0;
   private possibleGrowth2 = 0;
   layoutPending = false;
-  expectedPoints(): number {
-    let fallback = 6;
-    this.layoutPending = false;
+  private layoutName?: string;
+  private reportedLayout?: string;
+  private layoutCandidate?: string;
+  private layoutSamples = 0;
+  private layoutFirst = 0;
+  private layoutLast = 0;
+  private inspectLayout(): {layout?: ObjectiveLayout; anchors: number; conflict: boolean} {
+    const families = new Set<string>();
+    for (const key of new Set(OBJECTIVE_LAYOUTS.map(layout => layout.key))) {
+      try { if (mod.IsCurrentMap(mod.Maps[key]) === true) families.add(key); } catch {}
+    }
+    if (families.size > 1) return {anchors: 0, conflict: true};
+    const family = [...families][0];
+    const candidates = OBJECTIVE_LAYOUTS.filter(layout => !family || layout.key === family);
+    // Even a unique enum may be stale across an engine map transition. Inspect
+    // the actual layout witnesses while retaining enum-only compatibility when
+    // no coordinates can be read and nothing positively contradicts the enum.
+    const samples = new Map<number, number[]>();
+    const conflicted = new Set<number>();
+    const sample = (point: mod.CapturePoint, expected?: number) => {
+      try {
+        if (point == null || !mod.IsValid(point)) return;
+        const id = this.idOf(point);
+        if (id === undefined || id < 200 || id > 202 || (expected !== undefined && id !== expected)) return;
+        const pos = mod.GetObjectPosition(point);
+        const v = [mod.XComponentOf(pos), mod.YComponentOf(pos), mod.ZComponentOf(pos)];
+        if (!v.every(Number.isFinite)) return;
+        const old = samples.get(id);
+        if (old && v.some((value, i) => Math.abs(value - old[i]) > 2)) conflicted.add(id);
+        else samples.set(id, v);
+      } catch { /* A missing handle or vector does not prove a layout. */ }
+    };
+    for (const id of [200, 201, 202]) {
+      try { sample(mod.GetCapturePoint(id), id); } catch {}
+    }
     try {
-      if (mod.IsCurrentMap(mod.Maps.Capstone)) return 6;
-      if (
-        [mod.Maps.Eastwood, mod.Maps.Abbasid, mod.Maps.Paradise, mod.Maps.Plaza, mod.Maps.Battery].some((m) =>
-          mod.IsCurrentMap(m)
-        )
-      )
-        return 5;
-      // The two Aftermath layouts share a family. Use spatial anchors, never
-      // a short enumeration, to identify the three-point Metro variant.
-      if (mod.IsCurrentMap(mod.Maps.Aftermath)) {
-        fallback = 5;
-        this.layoutPending = true;
-        const anchor = mod.GetCapturePoint(200);
-        if (anchor != null && mod.IsValid(anchor) && mod.GetObjId(anchor) === 200) {
-          const pos = mod.GetObjectPosition(anchor);
-          if (matchesMapPosition(pos, [200, -117.91542, 220.7489, -2.21501])) {
-            this.layoutPending = false;
-            return 3;
-          }
-          if (matchesMapPosition(pos, [200, -570.7238, 53.9695, -143.9811])) {
-            this.layoutPending = false;
-            return 5;
-          }
-        }
+      const points = mod.GetAllCapturePoints();
+      for (const i of portalIndices(countPortalArray(points))) {
+        try { sample(portalValue<mod.CapturePoint>(points, i)); } catch {}
       }
-    } catch { /* retry below */ }
-    // Neither an unrecognized map nor a short roster proves the Metro layout.
+    } catch {}
+    const matched = OBJECTIVE_LAYOUTS.map(layout => ({
+      layout,
+      n: layout.anchors.filter(([id,x,y,z]) => {
+        const v = samples.get(id);
+        return !conflicted.has(id) && v !== undefined &&
+          Math.abs(v[0]-x)<=2 && Math.abs(v[1]-y)<=2 && Math.abs(v[2]-z)<=2;
+      }).length
+    })).filter(row => row.n > 0);
+    if (conflicted.size || matched.length > 1 ||
+        (matched.length === 1 && !candidates.includes(matched[0].layout)))
+      return {anchors: 0, conflict: true};
+    if (family && candidates.length === 1)
+      return {layout: candidates[0], anchors: matched[0]?.n ?? 0, conflict: false};
+    if (matched.length === 1 && matched[0].n >= (family ? 1 : 2))
+      return {layout: matched[0].layout, anchors: matched[0].n, conflict: false};
+    return {anchors: 0, conflict: false};
+  }
+  private clearLayoutCandidate() {
+    this.layoutCandidate = undefined;
+    this.layoutSamples = this.layoutFirst = this.layoutLast = 0;
+  }
+  private acceptLayout(layout: ObjectiveLayout, now: number) {
+    const previous = this.layoutName;
+    const changed = previous !== undefined && previous !== layout.name;
+    const recovered = this.active && this.layoutPending;
+    this.layoutName = layout.name;
+    this.verifiedCount = layout.count;
+    this.layoutPending = false;
+    this.clearLayoutCandidate();
+    if (changed || (recovered && previous === undefined)) {
+      // Identical ObjIDs do not prove identical objectives on another layout.
+      // Forget their ownership history, but retain setup records so a refresh
+      // does not re-run CapturePointSetup and reset an existing point's owner.
+      // The next roster scan rebinds each observed handle and excludes old IDs.
+      for (const r of this.pointRecords.values()) {
+        this.clearOwner(r);
+        r.accountedAt = now;
+        r.listed = false;
+      }
+      this.clearRosterCandidate();
+      this.pendingPointHoldLosses.clear();
+      this.pointHoldLossOverflow = false;
+      this.pointHoldRosterComplete = this.pointHoldPressureComplete = false;
+      this.rosterReadable = false;
+      this.missingBound = 0;
+      this.wasPartial = false;
+      this.team1 = this.team2 = this.possibleGrowth1 = this.possibleGrowth2 = 0;
+      if (changed) roundFault("layout_recovered_" + previous + "_" + layout.name);
+    }
+    if (changed || recovered) {
+      this.pointHoldPressureAt = -1;
+      this.restartPressure(now); // No retroactive ticket loss or stale fractional carry.
+    }
+  }
+  private reconcileLayout(now: number) {
+    const {layout, anchors, conflict} = this.inspectLayout();
+    if (!this.active && this.layoutName === undefined && layout && !conflict) {
+      this.acceptLayout(layout, now);
+      return;
+    }
+    if (!conflict && layout?.name === this.layoutName && layout !== undefined) {
+      // On an already witnessed contradiction, require a positive anchor
+      // before resuming the old identity. Ordinary missing reads are not a switch.
+      if (!this.layoutPending || anchors > 0) {
+        this.acceptLayout(layout, now);
+      } else this.clearLayoutCandidate();
+      return;
+    }
+    if (!layout && !conflict && !this.layoutPending && this.layoutName !== undefined) {
+      this.clearLayoutCandidate();
+      return; // Missing observations alone cannot disprove a verified layout.
+    }
     this.layoutPending = true;
-    return fallback;
+    // A changed established identity must have two matching independent
+    // anchors. A new enum alone, one false sample or partial roster is not enough.
+    if (!layout || conflict || (this.layoutName !== undefined && anchors < 2)) {
+      this.clearLayoutCandidate();
+      return;
+    }
+    if (this.layoutCandidate !== layout.name || now < this.layoutLast) {
+      this.layoutCandidate = layout.name;
+      this.layoutSamples = 1;
+      this.layoutFirst = this.layoutLast = now;
+      return;
+    }
+    // Three independent roster samples separated by normal refresh intervals.
+    // Frequent dirty notifications and a paused clock cannot inflate the count.
+    if (now - this.layoutLast < TICKET_BLEED_MAX_INTERVAL_SECONDS) return;
+    this.layoutLast = now;
+    this.layoutSamples++;
+    if (this.layoutSamples >= 3 && now - this.layoutFirst >= 2 * TICKET_BLEED_MAX_INTERVAL_SECONDS)
+      this.acceptLayout(layout, now);
   }
   restartPressure(now: number) {
     this.pointHoldTeam1Carry = this.pointHoldTeam2Carry = 0;
@@ -83,6 +196,7 @@ class ObjectivePressure {
   }
   guaranteedDifference() {
     // Charge only the lead that survives the other side's maximum possible growth.
+    if (this.layoutPending) return undefined;
     const lead = this.team1 - this.team2;
     const raw = lead > 0
       ? Math.max(0, lead - this.possibleGrowth2)
@@ -128,7 +242,11 @@ class ObjectivePressure {
     this.pointRecords.clear();
     this.clearRosterCandidate();
     this.rosterReadable = false;
-    this.verifiedCount = this.expectedPoints();
+    this.reportedLayout = undefined;
+    this.layoutName = undefined;
+    this.layoutPending = true;
+    this.clearLayoutCandidate();
+    this.verifiedCount = 0;
     this.missingBound = 0;
     this.wasPartial = false;
     this.pendingPointHoldLosses.clear();
@@ -158,6 +276,7 @@ class ObjectivePressure {
     if (!this.active || !this.holdState.gameOngoing || !Number.isFinite(now) || now <= record.accountedAt)
       return;
     if (
+      this.layoutPending ||
       (!this.pointHoldRosterComplete && !this.missingBound) ||
       this.pendingPointHoldLosses.size ||
       this.pointHoldLossOverflow
@@ -174,9 +293,16 @@ class ObjectivePressure {
     record.accountedAt = now;
   }
   refreshRoster(now: number) {
-    if (this.layoutPending) {
-      const expected = this.expectedPoints();
-      this.verifiedCount = Math.max(expected, this.pointRecords.size);
+    this.reconcileLayout(now);
+    const layoutReport = this.layoutPending ? "unverified_no_objective_bleed" : "verified_" + this.layoutName;
+    if (layoutReport !== this.reportedLayout) {
+      this.reportedLayout = layoutReport;
+      roundFault("layout_" + layoutReport);
+    }
+    const eligible = (id: number) => OBJECTIVE_IDS.includes(id) &&
+      (this.layoutPending || id < 200 + this.verifiedCount);
+    if (!this.layoutPending) {
+      for (const id of this.pointRecords.keys()) if (!eligible(id)) this.pointRecords.delete(id);
     }
     this.pointHoldRosterReadTime = now;
     this.pointHoldRosterDirty = false;
@@ -184,6 +310,12 @@ class ObjectivePressure {
     this.pointHoldRosterComplete = false;
     this.rosterReadable = false;
     this.missingBound = 0;
+    if (this.layoutPending && this.layoutName !== undefined) {
+      // Retain the last verified records during conflicting map evidence,
+      // rather than silently substituting objects with the same old IDs.
+      this.clearRosterCandidate();
+      return;
+    }
     const found = new Map<number, mod.CapturePoint>();
     try {
       const points = mod.GetAllCapturePoints(),
@@ -199,7 +331,7 @@ class ObjectivePressure {
           this.clearRosterCandidate();
           return;
         }
-        found.set(id, p);
+        if (eligible(id)) found.set(id, p);
       }
     } catch {
       this.clearRosterCandidate();
@@ -208,7 +340,7 @@ class ObjectivePressure {
     }
     // Cross-check omissions against individually addressable objectives on the eight maps.
     for (const id of new Set([...OBJECTIVE_IDS, ...this.pointRecords.keys()])) {
-      if (found.has(id)) continue;
+      if (found.has(id) || !eligible(id)) continue;
       try {
         const p = mod.GetCapturePoint(id);
         if (p != null && mod.IsValid(p) && this.idOf(p) === id) found.set(id, p);
@@ -240,7 +372,7 @@ class ObjectivePressure {
       });
     }
     this.rosterReadable = true;
-    this.pointHoldRosterComplete = found.size >= this.verifiedCount;
+    this.pointHoldRosterComplete = !this.layoutPending && found.size === this.verifiedCount;
     for (const [id, r] of this.pointRecords) {
       r.listed = found.has(id);
       if (!r.listed) {
@@ -254,7 +386,7 @@ class ObjectivePressure {
   // Reconcile stale IDs or unidentifiable loss events only after three clean
   // enumerations spanning two normal refresh intervals. Never replay missed bleed.
   reconcileRoster(now: number) {
-    if (!this.rosterReadable) {
+    if (!this.rosterReadable || this.layoutPending) {
       this.clearRosterCandidate();
       return;
     }
@@ -334,6 +466,9 @@ class ObjectivePressure {
   noteLoss(point: mod.CapturePoint): void {
     if (!this.active || !this.holdState.gameOngoing) return;
     const id = this.idOf(point);
+    // Ignore a positively identified object outside the official layout.
+    if (id !== undefined && (!OBJECTIVE_IDS.includes(id) ||
+        (!this.layoutPending && id >= 200 + this.verifiedCount))) return;
     const record = id === undefined ? undefined : this.pointRecords.get(id);
     if (record !== undefined) {
       this.clearOwner(record);
@@ -354,6 +489,7 @@ class ObjectivePressure {
       !this.active ||
       !this.holdState.gameOngoing ||
       !Number.isFinite(now) ||
+      (this.layoutPending && this.layoutName !== undefined) ||
       this.pointHoldPressureAt === now
     )
       return;
@@ -464,6 +600,12 @@ class ObjectivePressure {
     if (scanned) {
       this.refreshRoster(now);
     }
+    if (this.layoutPending && this.layoutName !== undefined) {
+      this.holdState.ticketBleedOwnershipDirty = false;
+      this.holdState.lastTicketBleedOwnershipReadTime = now;
+      this.pointHoldPressureComplete = false;
+      return;
+    }
     for (const point of this.pendingPointHoldLosses) {
       const id = this.idOf(point);
       const record = id === undefined ? undefined : this.pointRecords.get(id);
@@ -554,10 +696,10 @@ class ObjectivePressure {
         return owner.active;
       },
       get team1Score() {
-        return mod.GetVariable(mod.ObjectVariable(team(1), TeamScoreTeamVar)) as number;
+        return tickets.scoreForSide(1);
       },
       get team2Score() {
-        return mod.GetVariable(mod.ObjectVariable(team(2), TeamScoreTeamVar)) as number;
+        return tickets.scoreForSide(2);
       },
       get team1StartingScore() {
         return mod.GetVariable(mod.ObjectVariable(team(1), StartingScoreTeamVar)) as number;

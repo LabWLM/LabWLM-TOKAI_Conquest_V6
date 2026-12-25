@@ -18,9 +18,9 @@ function areaReset() {
   areaW.clear();
   resetArtilleryLog();
 }
-function areaCairo() {
+function areaAllowed(req: SLRequest) {
   try {
-    return mod.IsCurrentMap(mod.Maps.Abbasid) === true;
+    return !slProhibited(req.choice);
   } catch {
     return false;
   }
@@ -211,7 +211,7 @@ function areaAfter(w: Watch15, t: number, phase: string) {
 }
 
 function areaCall(req: SLRequest, at: number[], t: number) {
-  if (!areaCairo()) return { area: "wrong_map" };
+  if (!areaAllowed(req)) return { area: "prohibited_or_unavailable" };
   let w: Watch15 | undefined;
   try {
     w = areaWatch(req, at, t);

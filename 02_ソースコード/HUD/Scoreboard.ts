@@ -1,4 +1,5 @@
 function Scoreboard() {
+  const left = tickets.scoreForSide(1), right = tickets.scoreForSide(2);
   mod.SetScoreboardColumnNames(
     mod.Message("Score"),
     mod.Message("K"),
@@ -10,38 +11,38 @@ function Scoreboard() {
     mod.Message(
       "{}: {}",
       mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), FactionTeamVar)),
-      mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar))
+      left
     ),
     mod.Message(
       "{}: {}",
       mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), FactionTeamVar)),
-      mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar))
+      right
     )
   );
   updateRoundTimer();
   if (
     mod.Or(
       mod.LessThan(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar)),
+        left,
         mod.GetVariable(LowTicketMusicGlobalVar)
       ),
       mod.LessThan(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar)),
+        right,
         mod.GetVariable(LowTicketMusicGlobalVar)
       )
     )
   ) {
     if (
       mod.LessThan(
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar)),
-        mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar))
+        left,
+        right
       )
     ) {
       mod.SetVariable(
         EndMusicIntensityGlobalVar,
         mod.Multiply(
           mod.Divide(
-            mod.GetVariable(mod.ObjectVariable(mod.GetTeam(1), TeamScoreTeamVar)),
+            left,
             mod.GetVariable(LowTicketMusicGlobalVar)
           ),
           4
@@ -52,7 +53,7 @@ function Scoreboard() {
         EndMusicIntensityGlobalVar,
         mod.Multiply(
           mod.Divide(
-            mod.GetVariable(mod.ObjectVariable(mod.GetTeam(2), TeamScoreTeamVar)),
+            right,
             mod.GetVariable(LowTicketMusicGlobalVar)
           ),
           4

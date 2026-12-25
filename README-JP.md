@@ -1,81 +1,45 @@
-# TOKAI Conquest V6　開発版 / Dev36
+# TOKAI Conquest 開発版 — ver261220 9マップ統合修正 r2
 
-Dev36では砲撃の着弾半径を7.5mから11.25mに拡大しました。円内に8発をランダムに配置します。各弾の効果半径は5mのままで、退避警告は中心から16.25m以内に表示します。
+**開発・検証用候補／オンライン実機未確認／正式版ではありません。**
 
-**実機検証用です。** 満員時のチーム交換は検証中です。分隊支援は試験用に無償化し、発動時間を短縮しています。正式版の運用には [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) をお使いください。
+TOKAI ConquestはBattlefield 6 Portal向けのカスタムコンクエストです。このブランチは既存の正式9マップ構成を基盤に、報告されたチーム移動・勝敗・Metro拠点減算等の問題を修正した独立候補です。Dev36や試験用Dev37とは別系統で、現行正式版は変更していません。
 
-## Portal に取り込む2ファイル
+[正式版の案内](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) · [詳しい修正・検査結果](docs/Review-JA.md) · [English](README-EN.md)
 
-**同じ出力フォルダーの `script.ts` と `strings.json` をセットで使ってください。** 01・04・11 は内容が変わらなくても毎回両方を生成し、更新日時をミリ秒単位で揃えます。04 では複数の版が同じ日時になるため、フォルダー名も確認してください。
+## 収録ファイル
 
-- 検査やテストが失敗した場合は、前回の出力を維持します。04 は全ての版が合格してから更新します。
-- `01_Portalアップロード用` の各版のフォルダーには2ファイルだけを置いてください。別のファイルがある場合は保護のため更新を中止します。
-- 日時はローカルで生成した直後のものです。GitHub からの取得やコピーで変わる場合があります。
-- 出力処理のテストは `node 92_ビルドツール/publish.test.cjs` で実行できます。
+| 目的 | ファイル |
+| --- | --- |
+| 未公開のPortal試験版で確認する | [標準BOT用 script.ts](01_Portalアップロード用/標準BOT_通常用/script.ts) と [strings.json](01_Portalアップロード用/標準BOT_通常用/strings.json) |
+| 開発・修正する | [機能別ソース](02_ソースコード/) · [ビルドツール](92_ビルドツール/) · [模擬試験](91_自動テスト/) |
+| 対応マップを用意する | [日本語マップ名と配置ファイル一覧](docs/Maps-JA.md) · [MAP PACK v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0) |
 
-## 表示文字列の確認
+Portalで試す場合は必ず別の未公開エクスペリエンスを使用し、同じ版のコード・文字列・対応マップ・サーバー設定を揃えてください。マップだけの利用は推奨しません。開発版のゲーム内公開コードはありません。
 
-**03_開発資料を自動生成.bat** を実行すると、各版の「04_表示文字列の使用箇所.md」で、表示文とキーから元のファイル・行番号を辿れます。「00_資料を検索.html」でも検索できます。
+## 今回の修正
 
-[標準BOT_通常用](03_開発資料/標準BOT_通常用/04_表示文字列の使用箇所.md) ・ [カスタムBOT_研究用](03_開発資料/カスタムBOT_研究用/04_表示文字列の使用箇所.md)
+- 開幕・途中参加・手動チーム移動：空き枠の安全な確認と失敗理由の診断を改善。満員32対32での人間の交換は未解決です。
+- 勝敗：残数を全軍で再照合してから終了要求。独自終了画面を廃止し標準画面を使用。SDK永続障害では確定した勝者を送れない場合があります。
+- Metro：実際の拠点配置を再照合し、古い6拠点判定から正しい3拠点へ復旧する処理を追加。
+- 既存分隊支援：試験時のマップ限定条件を修正（ハーゲンタール基地の禁止設定は維持）。
 
-01・02・03・04 の実行時に、対象の版ごとに結合後のコードと共通の 02_ソースコード/strings.json を照合します。
+**検証：標準BOT 435項目・64人相当45分×10戦・独立再監査10/10合格。** Custom AIは型・依存検査のみ合格。これらは模擬結果で、実機での正常動作を保証しません。
 
-- **生成を止めるエラー**　JSONの構文ミス、キーの重複、コードで参照したキーの定義漏れを修正してください。
-- **警告**　文中の {} と置換引数の数が違う場合、キーが動的に決まって特定できない場合、未使用候補がある場合も生成できます。
-- コードに直接書いた表示文は別に記載します。静的解析では追えない参照や別の版で使うキーもあるため、未使用候補は自動削除しません。
+## ビルド
 
-## 操作ファイルの選び方
+Node.js 24 LTSと公式BF6 Portal SDK 2.1.3.0を別途用意してください。同梱TypeScriptは5.9.3です。
 
-| 出力先 | Portal用script.tsファイルを生成 | ソースコードを検査 |
-|---|---|---|
-| [標準BOT_通常用](01_Portalアップロード用/標準BOT_通常用/) | **01** | **02** |
-| [カスタムBOT_研究用](01_Portalアップロード用/カスタムBOT_研究用/) | **11** | **12** |
+Windowsでは01番のBATで標準BOT用ファイルを再生成できます。コマンドで確認する場合は、SDKパスを実際の保存先に設定した上で次を実行します。
 
-01 と 11 はどちらも `script.ts` と `strings.json` を生成します。Portal には同じフォルダーの2ファイルを使ってください。02 と 12 は検査のみで、出力を更新しません。
+    $env:PORTAL_SDK = "<Portal SDK 2.1.3.0 のフォルダ>"
+    node 92_ビルドツール/build.cjs verify standard
+    node 92_ビルドツール/build.cjs check custom
 
-**03** は両BOT版の開発資料を生成します。**04** は両BOT版を配布時の原本と照合し、オフラインテストを実行します。
+未改変のr2標準ペアはverifyで照合します。開発時にsourceを編集した後はbuild standardを使用してください。Customは研究用ソースだけで、実機・全回帰未確認のため生成済みCustom配布物を収録していません。
 
-普段の開発では **01** を使います。**04** は配布時とコードが異なると停止するため、編集後の確認には **01** または **11** を使ってください。
+## 更新履歴
 
-[結合するtsファイル一覧.json](結合するtsファイル一覧.json) の順序は検査で固定しています。Dev36 では新規ファイルの自動登録を行いません。
+- 2026-12-26 r2：独立監査で再現した両軍スコアの同期競合と、Metroの古いレイアウト判定を修正。既存の統合修正と機能を維持。
+- r1：チーム処理、勝敗、標準終了画面、Metro、分隊支援マップ条件を正式9面候補に統合。
 
-## 使う版を選ぶ
-
-| 目的 | ブランチ | 内容 |
-| --- | --- | --- |
-| 通常プレイ・正式版の参照 | [最新正式版](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) | ver261220 · Portal コード `19xfn` |
-| 開発・実機検証 | [開発版/Dev36](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Dev36) | 日本語の分割開発環境。ランダム砲撃と満員時のシャッフルを検証中 |
-| 公開時の原本と比較 | [公開保存版/ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E5%85%AC%E9%96%8B%E4%BF%9D%E5%AD%98%E7%89%88/ver261220) | 公開時点のスクリプトと表示文字列 |
-| 旧リリースの比較 | [source-history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) | 過去の配布物から復元した履歴 |
-
-[正式版リリース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [Commander版の別リポジトリ](https://github.com/LabWLM/tokai-conquest-2.0-abbasid-commander)
-
-## 標準BOT版で始める
-
-1. Dev36のフォルダを開きます。Windows、Node.js 24、EA Portal SDK 2.1.3.0 を用意し、環境変数 `PORTAL_SDK` に SDK の tsconfig.json があるフォルダを指定します。
-2. [機能別の修正先](00_機能別の修正先.md) から [編集用ソース](02_ソースコード/) を開きます。開幕時の抽選は [Shuffle.ts](02_ソースコード/Players/Shuffle.ts) にあります。
-3. `01_標準BOT_通常用_Portal用script.tsファイルを生成.bat` を実行します。最後に `PASS all checks` が出たら、[標準BOT版の出力](01_Portalアップロード用/標準BOT_通常用/) の script.ts と strings.json を同じ組で使います。
-
-Portal 側で標準BOTの穴埋めを各軍32枠に設定し、試験時は「カスタムロジックでチームを割り当てる」をオンにします。[8マップの配置データと登録順](maps/README.md) を参照してください。SDK と Portal の設定は別途必要です。releases は旧版の参考資料です。
-
-## 開発資料と検査
-
-- [操作説明](00_はじめに.md) · [変数台帳](03_開発資料/標準BOT_通常用/01_変数台帳.md) · [引数仕様書](03_開発資料/標準BOT_通常用/02_引数仕様書.md) · [依存関係図](03_開発資料/標準BOT_通常用/03_依存関係図.md)
-- 展開後に `03_開発資料` 内の各版の `00_資料を検索.html` をブラウザーで開くと、オフラインで検索できます。
-- 変更前の照合には `04_全バージョンのscript.tsを生成・テスト.bat` を使います。[検査ログ](04_検査結果/) は実行時に更新されます。
-- [カスタムBOT版](01_Portalアップロード用/カスタムBOT_研究用/) は研究用です。標準補充をオフにし、AIスポナー901・902が必要です。
-
-## English summary
-
-Dev36 is a development build for testing randomized artillery and team shuffling. Use the standard BOT profile for online tests. The custom BOT profile is experimental. For normal play, use [the stable release](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220).
-
-## クレジット
-
-- TOKAI Conquest V6 — LabWLM
-- Conquest Template V16.1 — ViperStudiosAndy / andy6170
-- Andy氏のビジュアルスクリプトをTypeScriptに移植した[Custom Conquest Template](https://github.com/link1345/bf6-custom-conquest-sample) — PlumRice（[MIT License, Copyright (c) 2025 PlumRice](LICENSE)）
-
-既存のMITライセンスと著作権表示を保持しています。第三者の著作物にはそれぞれの利用条件が適用されます。
-
-同梱の TypeScript 5.9.3 には [ライセンス](93_同梱ライブラリ/typescript/LICENSE.txt) と [第三者の権利表示](93_同梱ライブラリ/typescript/ThirdPartyNoticeText.txt) が適用されます。
+[MITライセンス](LICENSE) · [ファイルのSHA-256](SHA256.txt)

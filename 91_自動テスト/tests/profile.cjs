@@ -1,25 +1,28 @@
 const assert = require('node:assert/strict');
 const setupSource = require('node:fs').readFileSync('external/request25-extra.cjs','utf8').split('async function flags(')[0];
 async function profileTest(){
-  // Request35: same draw for a free seat, an engine refusal and a reciprocal swap.
+  // Opening policy: true visible vacancy only. Never treat blocked or rejected
+  // transfers as successful shuffling; test the real generated entry.
   for (const mode of ['vacancy','delayed','twoFree','refused','paired','exception','unknown','allHuman']) {
     const {m,c,sdk,run}=setup(code);
-    const sizes=mode==='twoFree'?[30,30]:['vacancy','delayed'].includes(mode)?[31,32]:[32,32];
+    const sizes=mode==='twoFree'?[30,30]:['vacancy','delayed','refused','exception'].includes(mode)?[31,32]:[32,32];
     m.players=sizes.flatMap((n,k)=>Array.from({length:n},(_,i)=>({
       id:100+k*100+i, side:k+1, alive:false, ai:i>=8 && mode!=='allHuman'
     })));
     if(mode==='unknown') m.players.at(-1).side=0;
-    const sent=[],events=[],deferred=[];
-    c.console.log=line=>{if(line.startsWith('[P3TEAM] ')) events.push(JSON.parse(line.slice(9)))};
+    const sent=[],events=[],deferred=[],summary=[];
+    c.console.log=line=>{
+      if(line.startsWith('[P3TEAM] ')) events.push(JSON.parse(line.slice(9)));
+      if(line.startsWith('[R35-SHUFFLE] ')) summary.push(JSON.parse(line.slice(14)));
+    };
     sdk.Wait=async t=>{m.t+=t;for(const apply of deferred.splice(0))apply()};
     sdk.SetTeam=(p,to)=>{
+      assert(to===1||to===2,mode);
+      assert(m.players.filter(x=>x.side===to).length<32,mode+' known-full submission');
       sent.push(p);
-      if(mode==='exception')throw Error('team full');
-      if(mode==='paired'){
-        if(sent.length%2===0){const q=sent.at(-2);q.side=p.side;p.side=to}
-      }else if(m.players.filter(x=>x.side===to).length<32){
-        if(mode==='delayed')deferred.push(()=>{p.side=to});else p.side=to;
-      }
+      if(mode==='exception')throw Error('simulated refusal');
+      if(mode==='refused'||mode==='paired')return;
+      if(mode==='delayed')deferred.push(()=>{p.side=to});else p.side=to;
     };
     m.t=0;
     run('let seed=45;Math.random=()=>((seed=seed*16807%2147483647)/2147483647);takeInitialRoster()');
@@ -30,15 +33,26 @@ async function profileTest(){
     assert.equal(sent.length,new Set(sent).size,mode);
     assert(sent.every(p=>!p.ai),mode);
     assert(m.t<=19,mode);
+    assert.equal(summary.length,1,mode);
+    assert.equal(summary[0].sent,sent.length,mode);
+    assert.equal(summary[0].confirmed,count('confirmed'),mode);
+    if(['vacancy','twoFree'].includes(mode))assert.equal(count('confirmed'),8,mode);
     if(mode==='delayed')assert(sent.length>=4 && count('confirmed')===sent.length,mode);
-    else assert.equal(sent.length,mode==='unknown'?0:mode==='allHuman'?32:8,mode);
-    if(['vacancy','twoFree','paired'].includes(mode))assert.equal(count('confirmed'),8,mode);
-    if(['refused','allHuman'].includes(mode))assert.equal(count('unconfirmed'),sent.length,mode);
-    if(mode==='exception')assert.equal(count('exception'),8,mode);
-    assert.deepEqual([1,2].map(side=>m.players.filter(p=>p.side===side).length),
-      mode==='unknown'?[32,31]:mode==='delayed'?[32,31]:sizes,mode);
+    if(mode==='refused'||mode==='exception'){
+      assert.equal(sent.length,1,mode);
+      assert.equal(count(mode==='exception'?'exception':'unconfirmed'),1,mode);
+      assert.equal(summary[0].failed,1,mode);
+    }
+    if(['paired','unknown','allHuman'].includes(mode)){
+      assert.equal(sent.length,0,mode);
+      assert.equal(count('confirmed'),0,mode);
+      assert(summary[0].blocked>0,mode);
+    }
+    const occupants=[1,2].map(side=>m.players.filter(p=>p.side===side).length);
+    assert(occupants.every(n=>n<=32),mode);
+    assert.equal(occupants.reduce((a,b)=>a+b,0),mode==='unknown'?63:sizes[0]+sizes[1],mode);
   }
-  console.log('PASS Request35 opening shuffle: 8 cases');
+  console.log('PASS opening shuffle: 8 capacity and refusal cases');
   // Real handlers with the local SDK. Check both the normal path and silent log sinks.
   for(const quiet of [false,true]){
     const {sdk,run,c,p,u,m}=await match();

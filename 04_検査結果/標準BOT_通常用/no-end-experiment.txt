@@ -1,2 +1,0 @@
-PASS plausible reset during finishing without End callback never dispatches old End into next round
-{"total":1,"failed":0}

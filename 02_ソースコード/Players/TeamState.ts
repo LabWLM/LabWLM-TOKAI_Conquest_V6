@@ -5,6 +5,7 @@ type InitialSlot = {
   retry?: number;
   gated?: boolean;
   sample?: string;
+  tieTarget?: number;
   origin?: string;
   done?: boolean;
   reason?: string;
@@ -76,7 +77,7 @@ function currentInitial(slot: InitialSlot): boolean {
   );
 }
 // All occupants including bots, plus pending arrivals not yet visible on target.
-function capacityBlock(slot: InitialSlot, target: number, stage: string): string {
+function capacityBlock(slot: InitialSlot, target: number, stage: string, quiet = false): string {
   const occupants = new Set<number>(),
     pending = new Set<number>();
   let unknown = 0,
@@ -84,18 +85,20 @@ function capacityBlock(slot: InitialSlot, target: number, stage: string): string
   try {
     const roster = mod.AllPlayers(),
       n = mod.CountOf(roster);
-    if (!Number.isInteger(n) || n < 1) throw Error("roster");
+    if (!Number.isInteger(n) || n < 1 || n > 64 || (target !== 1 && target !== 2)) throw Error("roster");
     let self = false;
+    const seen = new Set<number>();
     for (const index of portalIndices(n)) {
       const p = portalValue<mod.Player>(roster, index);
 
-      if (!mod.IsPlayerValid(p)) continue;
+      if (!mod.IsPlayerValid(p)) { unknown++; continue; }
       const id = mod.GetObjId(p),
         side = initialTeam(p);
-      if (!Number.isInteger(id) || id < 0 || !side) {
+      if (!Number.isInteger(id) || id < 0 || !side || seen.has(id)) {
         unknown++;
         continue;
       }
+      seen.add(id);
       if (id === slot.id && mod.Equals(p, slot.player)) self = true;
       if (side === target) occupants.add(id);
     }
@@ -111,7 +114,7 @@ function capacityBlock(slot: InitialSlot, target: number, stage: string): string
   } catch {
     why = "capacity_unknown";
   }
-  if (why && (stage !== "late_entry" || why === "team_full")) {
+  if (why && !quiet) {
     moveLog(slot.id, why, { stage, target, actual: occupants.size, reserved: pending.size, unknown });
     if (slot.manual)
       try {
@@ -124,4 +127,34 @@ function capacityBlock(slot: InitialSlot, target: number, stage: string): string
       }
   }
   return why;
+}
+
+// Only the existing two team-switch points are enabled; no new world objects.
+// SDK has no general E-key callback; OnPlayerInteract is the observable input.
+let teamPointAttempts = 0, teamPointsAt = 0;
+const teamPointsReady = new Set<number>();
+function resetTeamPoints() {
+  teamPointAttempts = 0;
+  teamPointsAt = 0;
+  teamPointsReady.clear();
+}
+function watchTeamPoints(now: number) {
+  if (teamPointAttempts >= 3 || teamPointsReady.size === 2 || !Number.isFinite(now) || now < teamPointsAt) return;
+  if (mod.GetVariable(GameOngoingGlobalVar) !== true ||
+      mod.GetVariable(EnableTeamSwitchingGlobalVar) !== true) return;
+  teamPointAttempts++;
+  teamPointsAt = now + 2;
+  for (const id of [998, 999]) {
+    if (teamPointsReady.has(id)) continue;
+    let result = "lookup_failed";
+    try {
+      const p = mod.GetInteractPoint(id);
+      if (p != null && mod.IsValid(p) && mod.GetObjId(p) === id) {
+        mod.EnableInteractPoint(p, true);
+        teamPointsReady.add(id);
+        result = "enable_requested";
+      }
+    } catch {}
+    moveLog(-1, "point_setup", { point: id, attempt: teamPointAttempts, result });
+  }
 }

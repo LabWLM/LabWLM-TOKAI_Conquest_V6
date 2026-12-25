@@ -48,6 +48,7 @@ function lateUnlock(slot: InitialSlot, reason: string) {
   }
 }
 function lateWatch() {
+  if (preOpen) { try { watchTeamPoints(teamTime()); } catch {} }
   if (!lateSlots.size && !lateUnlocks.size) return;
   const t = teamTime();
   for (const slot of lateSlots.values()) {
@@ -148,7 +149,7 @@ function lateTarget(slot: InitialSlot, source: number): number {
     if (id === slot.id) {
       if (!mod.Equals(p, slot.player) || initialTeam(p) !== source) return 0;
       self = true;
-      counts[source]++;
+      // Count everyone except the joining player, including proven pending arrivals.
       continue;
     }
     const move = activeMove(id);
@@ -192,9 +193,13 @@ function lateTarget(slot: InitialSlot, source: number): number {
   const gap = counts[source] - counts[opposite];
   const minGap = gap - possible[opposite],
     maxGap = gap + possible[source];
-  if (minGap >= 1) return opposite;
-  if (maxGap <= 0) return source;
-  return 0;
+  if (minGap > 0) return opposite;
+  if (maxGap < 0) return source;
+  if (minGap === 0 && maxGap === 0) {
+    if (slot.tieTarget === undefined) slot.tieTarget = Math.random() < 0.5 ? 1 : 2;
+    return slot.tieTarget;
+  }
+  return 0; // uncertain human classification can change the balance decision
 }
 function lateCurrent(slot: InitialSlot) {
   return (
@@ -221,6 +226,7 @@ function lateEligible(slot: InitialSlot) {
 }
 async function decideLate(slot: InitialSlot) {
   let reason = "timeout",
+    waitBlock = "",
     stable = 0,
     last = 0,
     lastTarget = 0,
@@ -233,7 +239,10 @@ async function decideLate(slot: InitialSlot) {
         return;
       }
       const t = teamTime();
-      if (!Number.isFinite(t) || slot.until === undefined || t >= slot.until) return;
+      if (!Number.isFinite(t) || slot.until === undefined || t >= slot.until) {
+        if (waitBlock) reason = waitBlock;
+        return;
+      }
       const human = initialHuman(slot.player);
       if (human === false) {
         reason = "bot";
@@ -252,14 +261,6 @@ async function decideLate(slot: InitialSlot) {
       ) {
         stable = 0;
         continue;
-      }
-      const side = initialTeam(slot.player);
-      if (side && capacityBlock(slot, 3 - side, "late_entry") === "team_full") {
-        slot.source = side;
-        slot.target = side;
-        reason = "team_full";
-        deploymentAudit.set(slot.id, slot);
-        return;
       }
       if (Array.from(lateSlots.values()).some((r) => r !== slot && r.phase === "sent")) {
         stable = 0;
@@ -285,7 +286,7 @@ async function decideLate(slot: InitialSlot) {
         continue;
       }
       if (source !== target && slot.until - t < 4.25) {
-        reason = "deadline";
+        reason = waitBlock || "deadline";
         return;
       }
       slot.source = source;
@@ -301,12 +302,18 @@ async function decideLate(slot: InitialSlot) {
         reason = "changed_before_assignment";
         return;
       }
-      const blocked = capacityBlock(slot, target, "late_set");
+      const blocked = capacityBlock(slot, target, "late_set", true);
       if (blocked) {
-        slot.target = source;
-        reason = blocked;
-        return;
+        if (waitBlock !== blocked) lateLog(slot, "waiting_capacity", blocked);
+        waitBlock = blocked;
+        slot.reason = blocked;
+        // Do not advertise a reservation until the SDK call is sent.
+        slot.confirmedAI = undefined;
+        deploymentAudit.delete(slot.id);
+        continue;
       }
+      waitBlock = "";
+      slot.reason = undefined;
       slot.phase = "sent";
       teamRecord(slot, "set", "balance_predeploy", source);
       mod.SetTeam(slot.player, team);
@@ -337,6 +344,7 @@ async function decideLate(slot: InitialSlot) {
   } catch {
     reason = "exception";
   } finally {
+    if (reason === "timeout" && waitBlock) reason = waitBlock;
     lateFinish(slot, reason);
   }
 }

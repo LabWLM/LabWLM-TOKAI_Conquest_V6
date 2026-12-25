@@ -12,7 +12,7 @@ function ConquestAssaultWinCheck() {
       if (mod.GetVariable(mod.ObjectVariable(p, RuntimeSoldierAvailablePlayerVar)) === false) continue;
       if (mod.GetSoldierState(p, mod.SoldierStateBool.IsAlive) !== false) return;
     }
-    if (mod.GetVariable(mod.ObjectVariable(defenders, TeamScoreTeamVar)) > 0) tickets.setScore(defenders, 0);
+    if (tickets.scoreForSide(2) > 0) tickets.setScore(defenders, 0);
   } catch {
     // An unreadable soldier is not evidence of elimination. Re-evaluate next even tick.
     if (!assaultReadFault) roundFault("assault_deferred");

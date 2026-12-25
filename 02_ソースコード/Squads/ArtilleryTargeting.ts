@@ -1,6 +1,5 @@
-const ART_TRIAL = true;
 const ART = {
-  delay: ART_TRIAL ? 3 : 10,
+  delay: 12,
   spacing: 1,
   ring: 11.25,
   range: 5,
