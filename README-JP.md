@@ -23,10 +23,10 @@ Battlefield 6 の Portal でエクスペリエンスコード `19xfn` を検索�
 
 - [script.ts](src/script.ts) — ゲームルール
 - [strings.json](src/strings.json) — 同じ版の表示文字列
-- [8マップの配置データと登録順](maps/README.md) — Portal 用 .spatial.json
-- [スクリプト・文字列・8マップをまとめてダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/archive/refs/heads/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88.zip)
+- [最新9マップの配置データと登録順](maps/README.md) — Portal 用 .spatial.json
+- [ブランチZIP（従来のソースと最新9マップ配置）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/archive/refs/heads/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88.zip)
 
-上記のファイルは公式エクスポートに含まれる原本です。公開時のリリースZIPはソースのみです。サーバー設定は別途必要です。
+src のスクリプト・表示文字列は従来の公開時原本のままです。maps は2026年12月24日の正式9マップ版の公式エクスポートと一致する最新配置へ更新しました。今回の変更はマップパッケージのみで、ゲームロジックは更新していません。9マップ版の運用には、それに対応した script.ts / strings.json を別途用意してください。公開時のリリースZIPはソースのみです。サーバー設定は別途必要です。
 
 ## 主な仕様
 
@@ -54,7 +54,7 @@ Battlefield 6 の Portal でエクスペリエンスコード `19xfn` を検索�
 
 ## English summary
 
-**ver261220** is the current stable release. Search for `19xfn` in Battlefield 6 Portal to play. The download contains the original TypeScript rules and matching strings. The [eight map layouts](maps/README.md) are available on the default branch (最新正式版). The original release ZIP omits maps. Configure server settings separately.
+**ver261220** is the current stable release. Search for `19xfn` in Battlefield 6 Portal to play. The download contains the original TypeScript rules and matching strings. The [nine updated map layouts](maps/README.md) match the official nine-map export saved on December 24, 2026. This map-only update leaves the previously published TypeScript and strings unchanged; use a matching nine-map core pair separately. The original release ZIP omits maps. Configure server settings separately.
 
 Squad leaders can spend 1,500 points on smoke (8 seconds) or 5,000 on artillery (12 seconds to first impact). Artillery can hit friendlies. Full teams can prevent shuffling and manual transfers. Late joiners may change teams on first deployment.
 
