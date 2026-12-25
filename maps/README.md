@@ -1,20 +1,20 @@
 # TOKAI Conquest ver261220 の最新9マップ配置データ
 
-[配置ファイル一覧](layouts/) · [SHA-256](layouts/SHA256.txt)
+[配置ファイル一覧](layouts/) · [SHA-256](layouts/SHA256.txt) · [日本語名・内部ID一覧（TSV）](layouts/LAYOUTS.tsv)
 
-Dev36の配置を基に6面を更新し、9面目にハーゲンタール基地を追加しました。下表は2026年12月24日に保存された正式9マップ版（ver261220）の公式エクスポートと照合した実際の登録順です。全9点の配置ファイルのバイト列が一致しています。Portal で対応するマップを選び、各行の .spatial.json を読み込んでください。個別に保存する場合は GitHub の「Download raw file」を使用します。
+Dev36の配置を基に6面を更新し、9面目にハーゲンタール基地を追加しました。下表は2026年12月24日に保存された正式9マップ版（ver261220）の公式エクスポートと照合した実際の登録順です。全9点の配置ファイルのバイト列が一致しています。日本語名は2026年12月25日に日本語Portalのマップローテーション画面で直接確認し、SDK 2.1.3の内部IDと照合しました。Portal で対応するマップを選び、各行の .spatial.json を読み込んでください。個別に保存する場合は GitHub の「Download raw file」を使用します。
 
-| 順番 | マップID | Portal投入用 |
-| ---: | --- | --- |
-| 1 | MP_Capstone | [Lab_MP_Capstone_1.6.spatial.json](layouts/Lab_MP_Capstone_1.6.spatial.json) |
-| 2 | MP_Paradise | [Lab_MP_Paradise_1.3.spatial.json](layouts/Lab_MP_Paradise_1.3.spatial.json) |
-| 3 | MP_Plaza | [Lab_MP_Plaza_1.1.spatial.json](layouts/Lab_MP_Plaza_1.1.spatial.json) |
-| 4 | MP_Aftermath | [Lab_MP_Aftermath_1.3.spatial.json](layouts/Lab_MP_Aftermath_1.3.spatial.json) |
-| 5 | MP_Abbasid | [Lab_MP_Abbasid_2.2.4.spatial.json](layouts/Lab_MP_Abbasid_2.2.4.spatial.json) |
-| 6 | MP_Eastwood | [Lab_mp_eastwood_1.3.spatial.json](layouts/Lab_mp_eastwood_1.3.spatial.json) |
-| 7 | MP_Battery | [Lab_MP_Iberian_1.3.spatial.json](layouts/Lab_MP_Iberian_1.3.spatial.json) |
-| 8 | MP_Aftermath_Portal | [Lab_MP_Metro_1.0.spatial.json](layouts/Lab_MP_Metro_1.0.spatial.json) |
-| 9 | MP_Subsurface | [Lab_MP_Subsurface_1.0.spatial.json](layouts/Lab_MP_Subsurface_1.0.spatial.json) |
+| 順番 | 日本語マップ名（Portal表示） | 内部マップID | Portal投入用 |
+| ---: | --- | --- | --- |
+| 1 | リベレーションピーク | MP_Capstone | [Lab_MP_Capstone_1.6.spatial.json](layouts/Lab_MP_Capstone_1.6.spatial.json) |
+| 2 | ベガス・ストリップ | MP_Paradise | [Lab_MP_Paradise_1.3.spatial.json](layouts/Lab_MP_Paradise_1.3.spatial.json) |
+| 3 | カイロ・バザール | MP_Plaza | [Lab_MP_Plaza_1.1.spatial.json](layouts/Lab_MP_Plaza_1.1.spatial.json) |
+| 4 | エンパイア・ステート | MP_Aftermath | [Lab_MP_Aftermath_1.3.spatial.json](layouts/Lab_MP_Aftermath_1.3.spatial.json) |
+| 5 | カイロ包囲戦 | MP_Abbasid | [Lab_MP_Abbasid_2.2.4.spatial.json](layouts/Lab_MP_Abbasid_2.2.4.spatial.json) |
+| 6 | イーストウッド | MP_Eastwood | [Lab_mp_eastwood_1.3.spatial.json](layouts/Lab_mp_eastwood_1.3.spatial.json) |
+| 7 | イベリア攻勢 | MP_Battery | [Lab_MP_Iberian_1.3.spatial.json](layouts/Lab_MP_Iberian_1.3.spatial.json) |
+| 8 | BELLUM1988のオペレーション・メトロ | MP_Aftermath_Portal | [Lab_MP_Metro_1.0.spatial.json](layouts/Lab_MP_Metro_1.0.spatial.json) |
+| 9 | ハーゲンタール基地 | MP_Subsurface | [Lab_MP_Subsurface_1.0.spatial.json](layouts/Lab_MP_Subsurface_1.0.spatial.json) |
 
 ## ハーゲンタール基地 v1.0
 
