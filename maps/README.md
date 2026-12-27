@@ -1,26 +1,26 @@
-# TOKAI Conquest ver261220 の最新9マップ配置データ
+# TOKAI Conquest ver261228 の最新9マップ配置データ
 
 [MAP PACK v1.2.0（9マップ・Godot編集データ）をダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) · [リリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0)
 
 [配置ファイル一覧](layouts/) · [SHA-256](layouts/SHA256.txt) · [日本語名・内部ID一覧（TSV）](layouts/LAYOUTS.tsv)
 
-Dev36の配置を基に6面を更新し、9面目にハーゲンタール基地を追加しました。下表は2026年12月24日に保存された正式9マップ版（ver261220）の公式エクスポートと照合した実際の登録順です。全9点の配置ファイルのバイト列が一致しています。日本語名は2026年12月25日に日本語Portalのマップローテーション画面で直接確認し、SDK 2.1.3の内部IDと照合しました。Portal で対応するマップを選び、各行の .spatial.json を読み込んでください。個別に保存する場合は GitHub の「Download raw file」を使用します。
+2026年12月28日のPortal保存データと照合した登録順です。ハーゲンタール基地を9番目から3番目に移しました。旧9マップ版の各配置はそのまま使えます。新規導入には[ver261228の9マップ導入パック](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/TOKAI-Conquest-ver261228-9maps-Complete-Pack.zip)を使用してください。
 
 | 順番 | 日本語マップ名（Portal表示） | 内部マップID | Portal投入用 |
 | ---: | --- | --- | --- |
 | 1 | リベレーションピーク | MP_Capstone | [Lab_MP_Capstone_1.6.spatial.json](layouts/Lab_MP_Capstone_1.6.spatial.json) |
 | 2 | ベガス・ストリップ | MP_Paradise | [Lab_MP_Paradise_1.3.spatial.json](layouts/Lab_MP_Paradise_1.3.spatial.json) |
-| 3 | カイロ・バザール | MP_Plaza | [Lab_MP_Plaza_1.1.spatial.json](layouts/Lab_MP_Plaza_1.1.spatial.json) |
-| 4 | エンパイア・ステート | MP_Aftermath | [Lab_MP_Aftermath_1.3.spatial.json](layouts/Lab_MP_Aftermath_1.3.spatial.json) |
-| 5 | カイロ包囲戦 | MP_Abbasid | [Lab_MP_Abbasid_2.2.4.spatial.json](layouts/Lab_MP_Abbasid_2.2.4.spatial.json) |
-| 6 | イーストウッド | MP_Eastwood | [Lab_mp_eastwood_1.3.spatial.json](layouts/Lab_mp_eastwood_1.3.spatial.json) |
-| 7 | イベリア攻勢 | MP_Battery | [Lab_MP_Iberian_1.3.spatial.json](layouts/Lab_MP_Iberian_1.3.spatial.json) |
-| 8 | BELLUM1988のオペレーション・メトロ | MP_Aftermath_Portal | [Lab_MP_Metro_1.0.spatial.json](layouts/Lab_MP_Metro_1.0.spatial.json) |
-| 9 | ハーゲンタール基地 | MP_Subsurface | [Lab_MP_Subsurface_1.0.spatial.json](layouts/Lab_MP_Subsurface_1.0.spatial.json) |
+| 3 | ハーゲンタール基地 | MP_Subsurface | [Lab_MP_Subsurface_1.0.spatial.json](layouts/Lab_MP_Subsurface_1.0.spatial.json) |
+| 4 | カイロ・バザール | MP_Plaza | [Lab_MP_Plaza_1.1.spatial.json](layouts/Lab_MP_Plaza_1.1.spatial.json) |
+| 5 | エンパイア・ステート | MP_Aftermath | [Lab_MP_Aftermath_1.3.spatial.json](layouts/Lab_MP_Aftermath_1.3.spatial.json) |
+| 6 | カイロ包囲戦 | MP_Abbasid | [Lab_MP_Abbasid_2.2.4.spatial.json](layouts/Lab_MP_Abbasid_2.2.4.spatial.json) |
+| 7 | イーストウッド | MP_Eastwood | [Lab_mp_eastwood_1.3.spatial.json](layouts/Lab_mp_eastwood_1.3.spatial.json) |
+| 8 | イベリア攻勢 | MP_Battery | [Lab_MP_Iberian_1.3.spatial.json](layouts/Lab_MP_Iberian_1.3.spatial.json) |
+| 9 | BELLUM1988のオペレーション・メトロ | MP_Aftermath_Portal | [Lab_MP_Metro_1.0.spatial.json](layouts/Lab_MP_Metro_1.0.spatial.json) |
 
 ## ハーゲンタール基地 v1.0
 
-[C拠点の入口と補給位置](Hagental-C.png) · [迂回路と追加遮蔽](Hagental-Bypass-1.0.png) · Andy V16.1 の5拠点版を使用。ハーゲンタール基地を含む正式9マップ版に対応した script.ts と strings.json を併用してください。今回のマップ更新ではブランチの src/script.ts と src/strings.json を変更していません。従来の8面向け公開ソースと新しい9面の配置を未確認のまま混在させないでください。
+[C拠点の入口と補給位置](Hagental-C.png) · [迂回路と追加遮蔽](Hagental-Bypass-1.0.png) · Andy V16.1 の5拠点版を使用。ハーゲンタール基地を含む正式9マップ版に対応した script.ts と strings.json を併用してください。従来の8面向け公開ソースと新しい9面の配置を未確認のまま混在させないでください。
 
 A・B・D・E は旗から水平約1.5〜1.6mに各1箱。Cは中央の瓦礫を避け、旗から水平約8.6mの両側で防壁の内側に各1箱。Cの外周はコンクリート壁とヘスコ防壁で囲み、通常入口4か所（主通路2、側道2、各幅約3m）と土嚢の副入口2か所（高さ約1.2m）を設けました。図の黄色は通常進入、橙色は乗り越え想定です。占領範囲は変更していないため、外壁の外にも判定が残る部分があります。側道の入口付近には約0.65mの下り段差があります。Cの要塞部分は180度回転対称です。北・南の迂回路には地形に合わせ、各3組（各6基、計12基）のヘスコ防壁を追加しました。迂回路図の線は推定経路です。標準BOTの通行は実機未確認です。煙幕と砲撃は使用禁止です。実機で補給操作、通行、射線、赤字表示を確認してください。
 
@@ -67,7 +67,7 @@ On each map page, the baseline is the Andy editing TSCN included with SDK 1.4.1.
 | Metro | `MP_Aftermath_Portal` | 1.0 | A～C（3拠点） | [詳細](metro.md) |
 | Plaza（カイロ・バザール） | `MP_Plaza` | 1.0 | A～E（5拠点） | [詳細](plaza.md) |
 
-## 共通の導入方法
+## 旧7マップ版の導入方法
 
 1. 使用するマップの `.spatial.json` を対応するPortal MAPへアップロードします。
 2. Script Managerで、使用する版の基幹 `.ts` をインポートします。
@@ -78,7 +78,7 @@ On each map page, the baseline is the Andy editing TSCN included with SDK 1.4.1.
 
 2.4.0は静的検証に合格していますが、公開時に新規の実機試験セッションは実施していません。2.5.0の実機試験では、Capstoneの拠点A～FとIberianが合格しています。残る5マップは、前のマップの戦闘エリア、境界、HQが次のマップへ残るサーバー側のマップローテーション事象により、`TEST ENVIRONMENT BLOCKED / SUSPENDED`です。これは各マップまたは2.5.0の機能不合格とは判定していません。静的検証の合格は、実機試験の合格を意味しません。
 
-## English summary
+## Historical releases (English)
 
 The v2.4.0 and v2.5.0 manual Release ZIPs contain the same seven MAP pairs. Upload one matching `.spatial.json` to the Portal MAP, then import the same-version TypeScript and Strings JSON files. `.tscn` files are for Godot editing only. Do not mix versions, MAP pairs, or the historical Seven Map Pack with this set.
 
