@@ -11,7 +11,7 @@
 | 煙幕 | 1,500 | 8秒 |
 | 砲撃 | 5,000 | 初弾まで12秒 |
 
-砲撃は8発。散布半径11.25m、各着弾の範囲半径5m、ダメージ設定値100です。味方も着弾地点から退避してください。ハーゲンタール基地は両支援を使えません。[検証結果と制限](Known-Issues-JA.md)
+砲撃は8発。散布半径11.25m、各着弾の範囲半径5m、ダメージ設定値100です。味方も着弾地点から退避してください。ハーゲンタール基地は両支援を使えません。[既知の問題と検証結果](Known-Issues-JA.md)
 
 ## 導入方法
 
@@ -25,9 +25,21 @@
 2. [Portal](https://portal.battlefield.com/bf6/ja-jp/experiences)でカスタムモードを作成し、`MAP/README.md` の順に9面を登録して、各面に対応するSpatial JSONを取り込みます。
 3. スクリプトマネージャーで `RULES/script.ts` と `RULES/strings.json` を取り込みます。
 4. `SETTINGS/Portal-settings-ja.md` に従い、両軍32人、標準BOT穴埋め、カスタムチーム割り当てONを確認します。`experience-settings.reference.json` は設定の参照用です。
-5. 保存後にエラーがないことを確認し、非公開の試合で出撃、移動、拠点、チケット、次のマップへの移行を確認します。
+5. [装備制限](#装備制限)を設定します。
+6. 保存後にエラーがないことを確認し、非公開の試合で出撃、移動、拠点、チケット、次のマップへの移行を確認します。
 
-旧9面版を導入済みなら[ルール更新用ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/tokai-conquest-ver261228-source.zip)の2点を取り込み、ハーゲンタール基地を3番目に移します。チーム設定も確認してください。
+旧9面版を導入済みなら[ルール更新用ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/tokai-conquest-ver261228-source.zip)の2点を取り込み、ハーゲンタール基地を3番目に移します。チーム設定と以下の装備制限も確認してください。
+
+#### 装備制限
+
+12月28日のZIP配布後にPortalで追加した設定です。ZIP内の設定案内と参照用JSONにはこの変更が含まれないため、次の2項目を手動で設定します。ゲームルールやマップの再取り込みは不要です。
+
+| Portalの項目 | 設定 | 公式出力での確認箇所 |
+| --- | --- | --- |
+| 兵科専用武器 | ON | `mutators.EnableClassLockedWeaponLoadouts = true` |
+| 突撃兵のM320A1 HE | 両軍で使用禁止 | `assetRestrictions.U_M320HE = false` |
+
+両軍を選択して、榴弾型だけを禁止します。煙幕・焼夷など、ほかのランチャー8種は許可のままにします。兵科専用武器とカスタムチーム割り当ては別の設定です。
 
 ### 3. MAP PACK：対応ソースとの併用・Godotでの改変用
 

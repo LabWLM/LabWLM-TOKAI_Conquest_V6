@@ -20,9 +20,13 @@
 
 **既存の9マップ版から更新する場合**　同じ版の `script.ts` と `strings.json` を一緒に取り込み、ハーゲンタール基地を3番目に移してください。チーム設定で「カスタムロジックでチームを割り当てる」をONにします。8マップ版からは9マップ導入パックを使ってください。
 
+### 同日のPortal設定変更
+
+配布後に「兵科専用武器」をONにし、両軍で突撃兵のM320A1 HEを禁止しました。他のランチャー8種は引き続き許可しています。ZIPの設定資料には未収録です。[追加設定の手順](docs/Portal-Guide-JA.md#装備制限)
+
 ## 以前のリリース
 
 - 2026年12月26日　[ver261220 9マップ導入パック](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220-9maps-complete) でハーゲンタール基地を含む9面の配布を開始。[Map Pack v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0) に編集用TSCNを収録。
 - 2026年12月22日　[ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) のルールと表示文字列を正式公開。当時の構成は8面。
 
-[配布一覧](releases/README.md) · [導入手順](docs/Portal-Guide-JA.md) · [検証結果と制限](docs/Known-Issues-JA.md)
+[配布一覧](releases/README.md) · [導入手順](docs/Portal-Guide-JA.md) · [既知の問題と検証結果](docs/Known-Issues-JA.md)

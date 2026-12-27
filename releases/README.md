@@ -2,6 +2,8 @@
 
 Portalへ導入する場合は、各ReleaseのAssets欄にある手動アップロードZIPだけを使用してください。GitHub自動生成のSource code zip／tar.gzは導入用ではありません。
 
+**ver261228を導入する方へ**　ZIP配布後に兵科専用武器をON、両軍のM320A1 HEを使用禁止にしました。[装備制限の設定](../docs/Portal-Guide-JA.md#装備制限)と[既知の問題](../docs/Known-Issues-JA.md)をご確認ください。
+
 | Release | Status | Manual ZIP | Notes |
 | --- | --- | --- | --- |
 | [ver261228](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261228) | 最新正式版 | [9マップ導入パック](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/TOKAI-Conquest-ver261228-9maps-Complete-Pack.zip) · [ルール更新用](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/tokai-conquest-ver261228-source.zip) | [変更履歴](../CHANGELOG.md) · [導入手順](../docs/Portal-Guide-JA.md) |

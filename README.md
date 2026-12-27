@@ -1,31 +1,61 @@
-# TOKAI Conquest V6 · ver261228
+# TOKAI Conquest V6
 
 日本語 | [English](README.md#english)
 
-**遊ぶには、Battlefield 6 のPortalで `19xfn` を検索してください。** ダウンロードは不要です。参加時にエクスペリエンス名の末尾でバージョンを確認できます。
+## TOKAI Conquestとは？
 
-TOKAI Conquestは、拠点を長く守るほど有利になる32対32のコンクエストです。各軍1,500チケット、制限時間45分。空席には標準BOTが入り、分隊長は分隊ポイントを使って煙幕や砲撃を要請できます。
+Battlefield 6 Portalで遊べるカスタム・コンクエストです。拠点を占領し、長く守るほど、相手のチケットを減らす効果が大きくなります。
 
-## ver261228 の変更点
+**遊ぶだけなら、ゲーム内のPortalで `19xfn` を検索してください。ダウンロードは不要です。**
 
-- **チーム分け**　試合開始前から開幕15秒にかけて、空席を使って人間プレイヤーを順次振り分けます。最初から32対32が続く場合は入れ替わりません。
-- **途中参加と手動移動**　空席待ちや所属確認中の案内を追加しました。HQのチーム変更地点では4m以内でチケット差による移動可否が分かります。
-- **分隊長の砲撃**　範囲ダメージ処理をカイロ包囲戦から使用可能な全8面に拡大しました。ハーゲンタール基地では砲撃と煙幕を使えません。
-- **試合進行**　マップ切替時の拠点判定と終了時のチケット照合を見直し、BF6標準の結果画面に統一しました。
-- **マップ順**　リベレーションピーク → ベガス・ストリップ → **ハーゲンタール基地** の順で始まります。
+GitHubの最新正式版は [ver261228](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261228) です。Portalの審査中はゲーム内に旧版が表示されることがあります。
 
-[変更履歴](CHANGELOG.md) · [9マップ一覧と配置図](maps/README.md) · [検証結果と制限](docs/Known-Issues-JA.md)
+[現在の課題](#現在の課題) · [更新履歴](#更新履歴) · [詳しい仕様と導入手順](docs/Portal-Guide-JA.md)
 
-## 自分のPortalに導入する
+## 主な特徴
 
-| 利用状況 | ダウンロード | 作業 |
-| --- | --- | --- |
-| 新規導入・旧8マップ版から更新 | [9マップ導入パック](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/TOKAI-Conquest-ver261228-9maps-Complete-Pack.zip) | ルール、9面の配置、設定ガイド、編集用Godotシーンを収録 |
-| ver261220の9マップ版を導入済み | [ルール更新用ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/tokai-conquest-ver261228-source.zip) | ルール2点を同時に更新し、ハーゲンタール基地を3番目に移動。配置の再取込は不要 |
+- **32対32のコンクエスト**　各軍1,500チケット、制限時間45分。標準BOTが空席を補います。
+- **拠点の防衛**　拠点の価値は保持時間とともに上がり、180秒で最大になります。
+- **分隊長支援**　分隊で獲得したポイントを使い、煙幕や砲撃を要請できます。地下のハーゲンタール基地ではどちらも使用できません。
+- **9マップ**　リベレーションピーク、ベガス・ストリップ、ハーゲンタール基地の順に始まります。[全マップの順番と配置図](maps/README.md)
 
-[Portalエディター](https://portal.battlefield.com/bf6/ja-jp/experiences)のスクリプトマネージャーで `script.ts` と `strings.json` を取り込みます。2陣営各32人、標準BOTの穴埋め、**「カスタムロジックでチームを割り当てる」ON** を確認してください。
+## ダウンロード
 
-[導入・編集の手順](docs/Portal-Guide-JA.md) · [正式リリースと照合用ハッシュ](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261228) · [過去の配布物](releases/README.md)
+| 目的 | 必要なもの |
+| --- | --- |
+| TOKAIで遊ぶ | ゲーム内検索コード `19xfn` |
+| 自分のPortalに導入する・旧8マップ版から更新する | [9マップ導入パック（ZIP）](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/TOKAI-Conquest-ver261228-9maps-Complete-Pack.zip)。ゲームルール、表示文字列、9面の配置、設定案内、編集用シーンを収録 |
+| ver261220の9マップ版から更新する | [ルール更新用ZIP](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/tokai-conquest-ver261228-source.zip)。9面の配置はそのまま使えます |
+| マップを編集する | [MAP PACK v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) · [開発者向けガイド](docs/Portal-Guide-JA.md) |
+
+## 自分のPortalで遊ぶには
+
+1. 上のZIPを展開し、[Battlefield Portal](https://portal.battlefield.com/bf6/ja-jp/experiences)でカスタムモードを開きます。新規導入時と旧8マップ版からの更新時は9面の配置を取り込みます。どの場合もハーゲンタール基地を3番目にします。
+2. スクリプトマネージャーで同じ版の `script.ts` と `strings.json` を一緒に取り込みます。
+3. 各軍32人、標準BOTの穴埋め、「カスタムロジックでチームを割り当てる」ONを確認します。
+4. 下記の装備制限を設定して保存し、非公開の試合で動作を確認します。
+
+> **配布後に追加した設定**　「兵科専用武器」をONにし、両軍で突撃兵の榴弾ランチャー「M320A1 HE」のみ使用禁止にします。この2項目はZIPの設定資料に含まれません。[設定の詳細](docs/Portal-Guide-JA.md#装備制限)
+
+## 現在の課題
+
+| 項目 | ver261228での状況 |
+| --- | --- |
+| 開幕シャッフル・途中参加 | 空席を使って順次移動します。両軍とも満員のままでは移動できません。大人数での初出撃後の所属は要確認です。 |
+| HQでの手動チーム変更 | 自軍のチケットが相手より多く、移動先に空席がある場合に申請できます。案内と所属確認を改善しました。実機での操作結果は未確認です。 |
+| 砲撃のダメージ | 8面でダメージ処理を模擬確認しました。各面で実際に体力が減るかは未確認です。 |
+| 勝敗判定・終了表示 | 最終チケットを照合し、BF6標準画面に統一しました。実戦での勝者表示と次戦への移行は要確認です。 |
+| メトロのチケット減少 | 3拠点の識別を改善しました。減算係数は従来どおりで、試合が長引く症状の解消は未確認です。 |
+
+[既知の問題の詳細・旧版の症状・検証結果](docs/Known-Issues-JA.md)
+
+## 更新履歴
+
+- **2026年12月28日**　[ver261228](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261228) を正式リリース。開幕シャッフル、途中参加、手動移動、砲撃、拠点判定と終了処理を更新。ハーゲンタール基地を3番目に変更。同日、Portalの装備制限を追加申請。
+- **2026年12月26日**　[旧9マップ導入パック](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220-9maps-complete) と [MAP PACK v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0) を公開。
+- **2026年12月22日**　[ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) を正式リリース。当時は8マップ構成。
+
+[詳しい変更履歴](CHANGELOG.md) · [過去のリリース一覧](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases)
 
 ## クレジット・ライセンス
 
@@ -41,19 +71,45 @@ TOKAI Conquestは、拠点を長く守るほど有利になる32対32のコン�
 
 [日本語](README-JP.md)
 
-Search for **`19xfn`** in Battlefield 6 Portal to play. Check the version in the experience name. Each side starts with 1,500 tickets in a 45-minute, 32v32 round. Holding objectives increases their value. Squad leaders can request smoke and artillery.
+### What is TOKAI Conquest?
 
-### What's new in ver261228
+TOKAI Conquest is a custom Conquest mode for Battlefield 6 Portal. Capture objectives and defend them to increase their value.
 
-- Players can move into open slots before the start and during the opening 15 seconds. Two full teams cannot swap players. Late joiners and players at HQ get clearer team transfer messages.
-- Artillery now requests area damage on all eight eligible maps. Smoke and artillery remain disabled on Hagental Base, which moves from ninth to third in the rotation.
-- Objective detection and final ticket checks have been revised. The game uses the standard BF6 results screen.
+**Search Portal for `19xfn` to play. No download is needed.** The [latest GitHub release](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261228) is ver261228. Portal may show the previous version during review.
+
+### Features
+
+- Two teams of 32, standard bot backfill, 1,500 tickets per side and a 45-minute time limit.
+- Objective value increases over the first 180 seconds of control.
+- Squad leaders can spend points on smoke and artillery, except on Hagental Base.
+- [Nine maps](maps/README.md), with Hagental Base third in the rotation.
 
 ### Downloads
 
-For a new installation or an upgrade from eight maps, use the [nine-map setup pack](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/TOKAI-Conquest-ver261228-9maps-Complete-Pack.zip). If you already run the nine-map ver261220 pack, download the [rules update](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/tokai-conquest-ver261228-source.zip), import both files and move Hagental Base to third place. Enable custom team assignment and standard bot backfill for two teams of 32.
+| Your goal | What you need |
+| --- | --- |
+| Play TOKAI | Search Portal for `19xfn` |
+| Install or upgrade from eight maps | [Nine-map setup pack](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/TOKAI-Conquest-ver261228-9maps-Complete-Pack.zip) |
+| Upgrade from the nine-map ver261220 pack | [Rules update](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/tokai-conquest-ver261228-source.zip) |
+| Edit maps | [Map Pack v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) · [Developer guide](docs/Portal-Guide-EN.md) |
 
-[Installation guide](docs/Portal-Guide-EN.md) · [Test coverage and limitations](docs/Known-Issues-EN.md) · [Release notes](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261228)
+### How to start your own game
+
+1. Follow the [installation guide](docs/Portal-Guide-EN.md). Import the matching rules and strings, and move Hagental Base to third.
+2. Set two teams of 32, standard bot backfill and custom team assignment ON.
+3. Enable class-locked weapons and disable only the M320A1 HE launcher for both teams. These settings were added after the ZIPs were published. Save and host a private test.
+
+### Known issues
+
+Full teams cannot exchange players. Check first deployment after a late join, HQ transfers, artillery damage, final scores and ticket loss on Operation Metro in online matches. [Symptoms, changes and outstanding checks](docs/Known-Issues-EN.md)
+
+### Updates
+
+- **December 28, 2026** — [ver261228](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261228) updates team transfers, artillery, objective detection, round endings and map order. The Portal equipment settings were submitted separately.
+- **December 26** — [Nine-map setup pack](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220-9maps-complete) and [Map Pack v1.2.0](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0).
+- **December 22** — [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) for the original eight-map setup.
+
+[All releases](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases)
 
 ### Credits and license
 
