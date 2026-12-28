@@ -19,6 +19,12 @@ GitHubの最新正式版は [ver261228](https://github.com/LabWLM/LabWLM-TOKAI_C
 - **分隊長支援**　分隊で獲得したポイントを使い、煙幕や砲撃を要請できます。地下のハーゲンタール基地ではどちらも使用できません。
 - **9マップ**　リベレーションピーク、ベガス・ストリップ、ハーゲンタール基地の順に始まります。[全マップの順番と配置図](maps/README.md)
 
+## プレイガイド（ver261228）
+
+[![TOKAI CONQUEST 19xfn プレイガイド｜基本ルール・チーム移動・補給・分隊支援](docs/images/tokai-conquest-19xfn-ver261228-1440.png)](docs/images/tokai-conquest-19xfn-ver261228.png)
+
+[高解像度版を開く（4,320 × 3,240 px）](docs/images/tokai-conquest-19xfn-ver261228.png)
+
 ## ダウンロード
 
 | 目的 | 必要なもの |
