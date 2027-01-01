@@ -1,0 +1,7 @@
+{"mode":"badId","target":0}
+{"mode":"duplicate","target":2}
+{"mode":"conflict","target":0}
+{"mode":"stable","released":1,"claims":0,"nextCapacity":""}
+{"mode":"rollback","released":0,"claims":1,"nextCapacity":"capacity_unknown"}
+{"mode":"newEpoch","released":0,"claims":1,"nextCapacity":"capacity_unknown"}
+{"tests":6,"failures":0}

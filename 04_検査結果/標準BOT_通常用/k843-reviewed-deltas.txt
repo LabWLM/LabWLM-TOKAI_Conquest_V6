@@ -1,0 +1,3 @@
+{"mode":"rollover","sent":1,"rolled":true,"claims":0}
+{"mode":"noAck","sent":0,"rolled":false,"claims":0}
+{"tests":5,"failures":0}

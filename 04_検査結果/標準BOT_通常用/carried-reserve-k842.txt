@@ -1,0 +1,3 @@
+{"rollback":false,"send":105,"reason":"confirmed","claims":0,"side":2}
+{"rollback":true,"send":105,"reason":"overwritten_or_unstable","claims":1,"side":1}
+{"tests":7,"failures":0}

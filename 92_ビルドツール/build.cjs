@@ -29,14 +29,14 @@ const json = file => JSON.parse(read(file));
 
 function assemble(dir,{profile,logs,log}) {
   const order = json('結合するtsファイル一覧.json');
-  assert.equal(hash(JSON.stringify(order)),'87d40cfc9d5dfa3a3d7395f9f3d8611223b5162d186602dfcc7725774a6b2540','Review initialization order before changing 結合するtsファイル一覧.json');
+  assert.equal(hash(JSON.stringify(order)),'f7c549a74c79734d005ac8e70ee731f8cbd0fe2162f8d7728b4a6f52992de971','Review initialization order before changing 結合するtsファイル一覧.json');
   const {script,locations,origins,slots} = require('./profile.cjs')(order,profile);
   fs.writeFileSync(logs+'/lines.csv','first,last,file\n'+locations.map(row=>row.join(',')).join('\n')+'\n');
-  const bytes = {'script.ts':Buffer.from(script),'strings.json':fs.readFileSync('02_ソースコード/strings.json')};
+  const bytes = {'script.ts':Buffer.from(script),'strings.json':fs.readFileSync(profile === 'standard' ? '02_ソースコード/Standard/strings.json' : '02_ソースコード/strings.json')};
   const strings=require('./strings.cjs').parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes['strings.json']));
-  log('Dev36 '+profile+' / '+locations.length+' parts / '+slots+' hooks');
+  log('Dev40 '+profile+' / '+locations.length+' parts / '+slots+' hooks');
   const release = {
-    standard:'3f8d774a0f671b51499a6ecd7f3a39f476e22ac2800815dd6d12e41f7ca5c10d',
+    standard:'c7642b3c1f2eee3ee05c87099f3d708891fc6473f64d05afcef572fadbc7172b',
     custom:'edf32fd67372e07fb63fa45db73bc52fe79ecb39a7ae45882c53c9354e5389a5'
   };
   for(const [file,data] of Object.entries(bytes)){
@@ -44,8 +44,8 @@ function assemble(dir,{profile,logs,log}) {
     const digest = hash(data);
     log(file+' '+data.length+' bytes SHA256 '+digest);
     if(mode==='verify'){
-      const expected = file==='script.ts' ? release[profile] : baseline[file];
-      assert.equal(digest,expected,'Dev36 mismatch: '+file);
+      const expected = file==='script.ts' ? release[profile] : (profile==='standard' ? '51a797b5f79ad929229a681a8ff665709c05a6e51d84f53488bcfe2a33f1ba65' : baseline[file]);
+      assert.equal(digest,expected,'Dev40 mismatch: '+file);
     }
     fs.writeFileSync(path.join(dir,file),data);
   }
@@ -70,7 +70,9 @@ function typecheck(dir, locations, origins, strings, {profile,logs,log}){
     .filter(n=>n.modifiers?.some(m=>m.kind===ts.SyntaxKind.ExportKeyword))
     .map(n=>n.getText().split('{')[0].replace(/\s+/g,' ').trim()).sort();
   const exports = api(read(path.join(dir,'script.ts')));
-  assert.deepEqual(exports,api(read('90_比較用原本/script.ts')),'Portal event signatures changed');
+  const expected = api(read('90_比較用原本/script.ts'));
+  if (profile==='standard') expected.push('export function OnPlayerSwitchTeam(eventPlayer: mod.Player, eventTeam: mod.Team)');
+  assert.deepEqual(exports,expected.sort(),'Portal event signatures changed');
   require('./dependencies.cjs')(ts,program,path.join(dir,'script.ts'),locations,log,profile,origins,strings);
   log('PASS TypeScript '+ts.version+' strict, '+exports.length+' exports; SDK '+path.basename(sdk));
 }
@@ -83,7 +85,10 @@ function build(dir,ctx){
   typecheck(dir,locations,origins,strings,ctx);
   if (mode==='check' || mode==='docs') return log('PASS checks only. No 01_Portalアップロード用 update.');
   fs.cpSync('91_自動テスト',dir,{recursive:true});
-  require('./regression.cjs')(dir,log,hash(bytes['script.ts']),profile);
+  if (profile === 'standard') {
+    fs.cpSync(path.join('91_自動テスト','standard'),dir,{recursive:true});
+    require('./standard-regression.cjs')(dir,log,hash(bytes['script.ts']),profile);
+  } else require('./regression.cjs')(dir,log,hash(bytes['script.ts']),profile);
   for(const [file,data] of Object.entries(bytes)){
     assert(data.equals(fs.readFileSync(path.join(dir,file))),'Test input changed: '+file);
   }

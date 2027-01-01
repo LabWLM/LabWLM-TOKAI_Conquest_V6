@@ -1,0 +1,7 @@
+PASS T1_zero_T2 native result, no custom result
+PASS T2_zero_T1 native result, no custom result
+PASS both_zero_draw native result, no custom result
+PASS time_T1 native result, no custom result
+PASS time_T2 native result, no custom result
+PASS time_draw native result, no custom result
+{"tests":6,"failures":0}

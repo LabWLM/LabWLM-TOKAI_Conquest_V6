@@ -47,7 +47,7 @@ module.exports = function reports(ts,checker,source,ranges,profile,byPair,cycles
   const summary='JSON '+values.size+'件、未定義 '+missing.length+'件、引数不一致 '+mismatch.length+
     '件、未使用候補 '+unused.length+'件、動的・要確認 '+dynamic.length+'件、直接記述 '+inline.length+'件';
   save('04_表示文字列の使用箇所','表示文字列の使用箇所',
-    '[strings.json](../../02_ソースコード/strings.json) · '+summary+'\n\n'+
+    '[strings.json](../../02_ソースコード/'+(profile==='standard'?'Standard/':'')+'strings.json) · '+summary+'\n\n'+
     '使用箇所は分割元の行です。共通関数を経由する場合は呼び出し元とキーの参照行を併記します。'+
     '置換数は {} の数、引数数の ? は静的に確定できない箇所です。直接記述は mod.Message に渡した文字列です。'+
     '未使用候補には実行時に参照するキーが含まれる場合があります。削除前に確認してください。\n\n'+

@@ -1,293 +1,349 @@
-Core/Assault.ts ConquestAssaultWinCheck(): void
-Core/Effects.ts FX_Reset(eventInfo: any): Promise<void>
-Core/Environment.ts ColourGrading(Saturation: number, Colour: any, Temperature: number): void
-Core/Environment.ts CustomNVG(): void
-Core/Environment.ts FNB_Addon(): void
-Core/Environment.ts FogSetup(Start: number, End: number, Visibility: number, Strength: number): void
-Core/Environment.ts startEnvironment(openingEpoch: number): Promise<void>
-Core/Environment.ts weatherDraw(chance: number): boolean
-Core/Initialize.ts OngoingGlobal_Initialise(conditionState: any): void
-Core/Initialize.ts OngoingGlobal_Initialise_Action(): void
-Core/Initialize.ts newOpening(): { phase: "globals" | "scores" | "shuffle" | "environment" | "activate" | "live" | "blocked" | "closed"; globals: number; scores: number; retries: number; pending: boolean; busy: boolean; wake: number; stage: string; closedAt: number | undefined; closedRemaining: number | undefined; liveClockSampleAt: number | undefined; liveClockFault: boolean; resetFirst: number | undefined; resetFirstRemaining: number | undefined; resetLast: number | undefined; resetConfirmed: boolean; resetCountdownPolls: number; boundaryWaits: number; deferredStart: boolean; startGraceAt: number | undefined; startGraceTicks: number; guardUntaggedEnd: boolean; pendingEngineEnd: boolean; liveStartSeen: boolean; deferredLifecycle: (() => void)[]; lifecycleOverflow: boolean; dispatchReady: { epoch: number; winner: mod.Team; } | undefined; requested: boolean; }
-Core/Initialize.ts roundFault(stage: string): void
-Core/Initialize.ts roundStep(stage: string, action: () => void): void
-Core/Portal.ts AppendToArray(Value: string): void
-Core/Portal.ts countPortalArray(array: mod.Array): number
-Core/Portal.ts initialHuman(player: mod.Player): boolean | undefined
-Core/Portal.ts initialTeam(player: mod.Player): number
-Core/Portal.ts isRuntimeSoldierAvailable(player: any): boolean
-Core/Portal.ts matchesMapPosition(p: mod.Vector, expected: number[]): boolean
-Core/Portal.ts portalIndices(count: number): ArrayIterator<number>
-Core/Portal.ts portalValue<T>(items: mod.Array, index: number): T
-Core/Portal.ts team(id: number): mod.Team
-Core/Portal.ts teamId(teamValue: mod.Team): number
-Core/Portal.ts teamTime(): number
-Core/Portal.ts valueInArrayIfPresent(values: any, index: number): any
-Core/Presentation.ts NearEndMusic(): void
-Core/Presentation.ts finishPresentation(openingEpoch: number): Promise<void>
-Core/Presentation.ts startPresentation(): void
-Core/RoundClock.ts boundaryRemaining(): number | undefined
-Core/RoundClock.ts clearResetWitness(): void
-Core/RoundClock.ts coherentRoundClocks(elapsed: number, remaining: number | undefined): boolean
-Core/RoundClock.ts corroboratesCurrentEnd(remaining?: number | undefined, observedElapsed?: number): boolean
-Core/RoundClock.ts deferBoundaryLifecycle(run: () => void): boolean
-Core/RoundClock.ts hasExhaustedTeamTickets(): boolean
-Core/RoundClock.ts looksLikeElapsedReset(now: number, old: number | undefined): boolean
-Core/RoundClock.ts recoverUnattributedEngineEnd(): boolean
-Core/RoundClock.ts rememberLiveClock(now: number): void
-Core/RoundClock.ts rememberRoundElapsed(t: number): void
-Core/RoundClock.ts replayBoundaryLifecycle(): void
-Core/RoundClock.ts resumeDeferredStart(): Promise<void> | undefined
-Core/RoundClock.ts shouldHoldEndPresentation(): boolean
-Core/RoundClock.ts suspectLiveRollover(now: number, remaining: number | undefined): boolean
-Core/RoundEnd.ts OngoingGlobal_End_Game_Action(): Promise<void>
-Core/RoundEnd.ts OngoingGlobal_End_Game_Condition(): boolean
-Core/RoundEnd.ts closeRound(boundaryAlreadyFresh?: boolean): void
-Core/RoundEnd.ts noteEndRead(): void
-Core/RoundEnd.ts requestEngineEnd(epoch: number, winner: mod.Team): Promise<void>
-Core/RoundStart.ts OnGameModeStarted_Mode_Setup_Action(): Promise<void>
-Core/RoundTick.ts OngoingGlobal_Update_Score_and_Time(conditionState: any): Promise<void>
-Core/RoundTick.ts OngoingGlobal_Update_Score_and_Time1(conditionState: any): Promise<void>
-Core/Tickets.ts tickets.add(owner: mod.Team, delta: number): void
-Core/Tickets.ts tickets.aliveState(player: mod.Player): boolean | undefined
-Core/Tickets.ts tickets.b20Begin(): void
-Core/Tickets.ts tickets.b20Leave(id: number): void
-Core/Tickets.ts tickets.b20Release(p: mod.Player, id: number): void
-Core/Tickets.ts tickets.b20Sample(k: string): void
-Core/Tickets.ts tickets.b20Stage(t: number): 1 | 2 | 3 | 4 | 5 | 6 | 7
-Core/Tickets.ts tickets.beginTicketLife(id: number): void
-Core/Tickets.ts tickets.checkDelayedDeath(life: ScoreLife, side: number): Promise<void>
-Core/Tickets.ts tickets.configure(): void
-Core/Tickets.ts tickets.noteDeath(player: mod.Player): void
-Core/Tickets.ts tickets.noteRelease(kind: "live" | "pending" | "missing" | "initial"): void
-Core/Tickets.ts tickets.noteRevive(): void
-Core/Tickets.ts tickets.recentPair(time: number): boolean
-Core/Tickets.ts tickets.requestedSettlementRelease(player: mod.Player, id: number): boolean
-Core/Tickets.ts tickets.retryScores(): void
-Core/Tickets.ts tickets.samplePair(life: ScoreLife): boolean
-Core/Tickets.ts tickets.score(team: mod.Team): number
-Core/Tickets.ts tickets.setScore(team: mod.Team, score: number, reason?: number, patient?: mod.Player): void
-Core/Tickets.ts tickets.settle(_conditionState: unknown, eventInfo: DeathSettlement): void
-Core/Tickets.ts tickets.settlePendingDeaths(id?: number, actor?: mod.Player, finishing?: boolean, teamOnly?: boolean): void
-Core/Voice.ts FlagCalls(): void
-Core/Voice.ts OngoingGlobal_VO_Low_Tickets(conditionState: any): void
-Core/Voice.ts OngoingGlobal_VO_Low_Tickets1(conditionState: any): void
-Core/Voice.ts OngoingGlobal_VO_Low_Time(conditionState: any): void
-Core/Voice.ts OngoingGlobal_VO_Winning(conditionState: any): void
-Core/Voice.ts OngoingGlobal_VO_Winning1(conditionState: any): void
-Core/Voice.ts getCaptureVoiceFlag(capturePoint: any): any
-Diagnostics/Bots.ts mixFinish(): void
-Diagnostics/Bots.ts mixPoll(now: number, final?: boolean): void
-Diagnostics/Bots.ts mixSend(stage: number): void
-Diagnostics/Bots.ts resetArtilleryLog(): void
-Diagnostics/Bots.ts resetBotExport(): void
-Diagnostics/Bots.ts resetBotSamples(): void
-Diagnostics/Bots.ts scheduleArtilleryLog(t: number): void
-Diagnostics/Bots.ts sendArtilleryLog(t: number, limit: number): void
-Diagnostics/Inventory.ts invLogAllowed(e: string, input: boolean): boolean
-Diagnostics/Inventory.ts invLogReset(): void
-Diagnostics/Inventory.ts invRecord(o: SLState, v: SLInv, t: number, e: string, was: string, ms: number, ok: number): void
-Diagnostics/Smoke.ts smAccepted(req: SLRequest, ray: SLRay): void
-Diagnostics/Smoke.ts smActor(p: mod.Player, id: number, life: ScoreLife, center?: number[]): { state: string; pos?: undefined; d?: undefined; } | { state: string; pos: number[]; d: number | undefined; }
-Diagnostics/Smoke.ts smBefore(ray: SLRay, eye: mod.Vector): void
-Diagnostics/Smoke.ts smDistance(a: number[], b: number[]): number
-Diagnostics/Smoke.ts smReadPos(o: mod.Player | mod.VFX): number[] | undefined
-Diagnostics/Smoke.ts smRound(x: number): number
-Diagnostics/Smoke.ts smTrack(group: SMGroup, t: number): void
-Events/Players.ts finishScoreUndeploy(eventPlayer: mod.Player, marker: ReturnType<typeof mod.ObjectVariable>, life: ScoreLife | undefined, releaseSide?: number): void
-Events/Round.ts acceptEngineEnd(boundaryAlreadyFresh?: boolean): void
-Events/Round.ts startNextRound(): Promise<void>
-HUD/ArtilleryWarning.ts artAlertEnd(req: SLRequest): void
-HUD/ArtilleryWarning.ts artAlertReset(): void
-HUD/ArtilleryWarning.ts artAlertStart(req: SLRequest): void
-HUD/ArtilleryWarning.ts artAlertTick(t: number): void
-HUD/ArtilleryWarning.ts artHide(id: number): void
-HUD/Countdown.ts openingHudBegin(epoch: number): void
-HUD/Countdown.ts openingHudEnd(epoch?: number): void
-HUD/Countdown.ts openingHudStep(epoch: number, step: number): void
-HUD/Countdown.ts openingHudTick(): void
-HUD/Countdown.ts openingHuman(p: mod.Player): void
-HUD/Notices.ts miniClear(id: number): void
-HUD/Notices.ts miniNote(p: mod.Player, k: string, seconds?: number, arg?: number): void
-HUD/Player.ts PlayerOOBToggleIUI(Enable: boolean, eventInfo: any): void
-HUD/Player.ts Version(): void
-HUD/Player.ts dropOobUi(id: number): void
-HUD/Player.ts ensureOobUi(p: mod.Player): void
-HUD/Player.ts hasOobUi(p: mod.Player): boolean
-HUD/PointGauge.ts ObjectiveLetters(): void
-HUD/PointGauge.ts OnPlayerEnterCapturePoint_CapturePoint_UI(conditionState: any, eventInfo: any): void
-HUD/PointGauge.ts OnPlayerExitCapturePoint_Remove_CapturePoint_UI(conditionState: any, eventInfo: any): void
-HUD/PointGauge.ts createPointGaugeHud(receiver: mod.Team, parent: mod.UIWidget, parentName: string): void
-HUD/PointGauge.ts updatePointGaugeHud(): void
-HUD/Results.ts Ending_UI(): Promise<void>
-HUD/RoundHeader.ts MainUI_ScoreandTime(): void
-HUD/RoundHeader.ts retireRoundGauges(): void
-HUD/RoundHeader.ts showRoundGauges(): void
-HUD/RoundHeader.ts updateRoundGauges(now: number): void
-HUD/RoundHeader.ts updateRoundTimer(): void
-HUD/Scoreboard.ts Scoreboard(): void
-HUD/Widgets.ts BLACK(): mod.Vector
-HUD/Widgets.ts addText(name: string, position: mod.Vector, size: mod.Vector, parent: mod.UIWidget, msg: mod.Message, textSize: number, textColor: mod.Vector, bgColor: mod.Vector, bgAlpha: number, bgFill: mod.UIBgFill, receiver?: mod.Player | mod.Team): void
-HUD/Widgets.ts find(name: string, root?: mod.UIWidget): mod.UIWidget
-HUD/Widgets.ts message(value: string | number, arg0?: string | number | mod.Player, arg1?: string | number | mod.Player, arg2?: string | number | mod.Player): mod.Message
-HUD/Widgets.ts scoreRootName(teamValue: mod.Team): string
-Objectives/Capture.ts OnCapturePointCaptured_On_Capture(conditionState: any, eventInfo: any): Promise<void>
-Objectives/Capture.ts OnCapturePointLost_Neutralised_Capturepoint(conditionState: any, eventInfo: any): Promise<void>
-Objectives/Pressure.ts pressure.guaranteedDifference(): number | undefined
-Objectives/Pressure.ts pressure.hasUncertainGrowth(): boolean
-Objectives/Pressure.ts pressure.ownershipChanged(point: mod.CapturePoint, captured: boolean): void
-Objectives/Pressure.ts pressure.prepare(): void
-Objectives/Pressure.ts pressure.receivingTeam(): number | undefined
-Objectives/Pressure.ts pressure.start(): void
-Objectives/Pressure.ts pressure.stop(): void
-Objectives/Pressure.ts pressure.tick(now: number): void
-Objectives/Setup.ts CapturePointSetup(Objective: any): void
-Objectives/Setup.ts ObjectiveVehicleSpawn(eventInfo: any): void
-Players/Ammo.ts enableAmmoResupplyVFX(): void
-Players/Ammo.ts resupplyPlayerAmmo(player: mod.Player): Promise<void>
-Players/AreaTriggers.ts OnPlayerEnterAreaTrigger_Area_Trigger(conditionState: any, eventInfo: any): Promise<void>
-Players/AreaTriggers.ts OnPlayerEnterAreaTrigger_EnterArea(conditionState: any, eventInfo: any): Promise<void>
-Players/AreaTriggers.ts OnPlayerExitAreaTrigger_Exit_Area_Action(eventInfo: any): void
-Players/AreaTriggers.ts RepelLogic(Time: number, eventInfo: any): void
-Players/BotRoster.ts mixObserve(p: mod.Player, ai: boolean, slot?: number): boolean
-Players/BotRoster.ts mixReset(): void
-Players/BotRoster.ts observeStandardDeploy(player: mod.Player): void
-Players/Bounds.ts DisableOutOfBounds(eventInfo: any): void
-Players/Bounds.ts OnPlayerDeployed_Undeploy_Is_OOB_Action(eventInfo: any): Promise<void>
-Players/Bounds.ts OutOfBounds(eventInfo: any): Promise<void>
-Players/Combat.ts OnPlayerDied_CustomAI_Score_Tracking_Action(eventInfo: any): Promise<void>
-Players/Combat.ts OnPlayerEarnedKillAssist_Kill_assist(conditionState: any, eventInfo: any): void
-Players/Combat.ts OnPlayerEarnedKill_Earn_Kill(conditionState: any, eventInfo: any): void
-Players/Equipment.ts OnPlayerDeployed_Add_Equipment_Action(eventInfo: any): Promise<void>
-Players/Equipment.ts WeaponPackage(): void
-Players/JoinSetup.ts OnPlayerJoinGame_Sets_Scoreboard_Action(eventInfo: any): Promise<void>
-Players/LateJoin.ts admitLate(player: mod.Player): void
-Players/LateJoin.ts allowOpening(): boolean
-Players/LateJoin.ts lateEnd(): void
-Players/LateJoin.ts lateFinish(slot: InitialSlot, reason: string): void
-Players/LateJoin.ts lateWatch(): void
-Players/LateJoin.ts rememberFirstLife(p: mod.Player, deploy: boolean): void
-Players/Membership.ts deferPendingRosterEvent(player: mod.Player, run: () => void): boolean
-Players/Membership.ts pollPlayerLeaves(): void
-Players/Membership.ts rememberRosterOwner(id: number, player: mod.Player, run: () => void): boolean
-Players/Roster.ts corroboratedRosterOwner(id: number, roster: Map<number, mod.Player> | undefined): mod.Player | undefined
-Players/Roster.ts lookupRosterOwner(id: number): mod.Player | undefined
-Players/Roster.ts obsoleteRosterActor(player: mod.Player): boolean
-Players/Roster.ts readLeaveRoster(): Map<number, mod.Player> | undefined
-Players/Roster.ts resetRoster(): void
-Players/Roster.ts sameRosterPlayer(a: mod.Player, b: mod.Player): boolean | undefined
-Players/Scores.ts playerScores.awardAssist(eventInfo: { eventPlayer: mod.Player; }): void
-Players/Scores.ts playerScores.awardKill(eventInfo: { eventPlayer: mod.Player; eventDeathType: mod.DeathType; }): void
-Players/Scores.ts playerScores.awardRevive(eventInfo: { eventPlayer: mod.Player; eventOtherPlayer: mod.Player; }): void
-Players/Scores.ts playerScores.beginLife(id: number, life: ScoreLife): void
-Players/Scores.ts playerScores.endLife(id: number): void
-Players/Scores.ts playerScores.hasLife(id: number): boolean
-Players/Scores.ts playerScores.initializeCounters(player: mod.Player): void
-Players/Scores.ts playerScores.life(player: mod.Player): ScoreLife | undefined
-Players/Scores.ts playerScores.lifeById(id: number): ScoreLife | undefined
-Players/Scores.ts playerScores.lifeEntries(): MapIterator<[number, ScoreLife]>
-Players/Scores.ts playerScores.resetLives(): void
-Players/Scores.ts playerScores.scoreObjective(point: mod.CapturePoint, captured: boolean): void
-Players/Scores.ts playerScores.updateScoreboard(Player: mod.Player): void
-Players/Scores.ts playerScores.validPair(info: { eventPlayer: mod.Player; eventOtherPlayer: mod.Player; }): boolean
-Players/Shuffle.ts closeOpening(): void
-Players/Shuffle.ts openAfterShuffle(epoch: number): Promise<void>
-Players/Shuffle.ts openingMember(p: mod.Player, origin: string, deployed?: boolean): void
-Players/Shuffle.ts takeInitialRoster(): void
-Players/TeamLifecycle.ts cancelInitial(player: mod.Player): void
-Players/TeamLifecycle.ts initialDeath(player: mod.Player): void
-Players/TeamLifecycle.ts initialDeployment(player: mod.Player): void
-Players/TeamLifecycle.ts initialUndeployed(player: mod.Player): boolean
-Players/TeamLifecycle.ts resetTeamMoves(boundaryAlreadyFresh: boolean): void
-Players/TeamState.ts activeMove(id: number): InitialSlot | undefined
-Players/TeamState.ts capacityBlock(slot: InitialSlot, target: number, stage: string): string
-Players/TeamState.ts currentInitial(slot: InitialSlot): boolean
-Players/TeamState.ts moveLog(id: number, event: string, detail?: object): void
-Players/TeamState.ts sameInitialLife(slot: InitialSlot): boolean
-Players/TeamState.ts teamCancel(id: number, why: string): void
-Players/TeamState.ts teamRecord(slot: InitialSlot, event: string, why: string, actual?: number): void
-Players/TeamTiming.ts canMoveNow(id: number, opening: boolean): boolean
-Players/TeamTiming.ts firstTeamRead(p: mod.Player): void
-Players/TeamTransfer.ts interruptInitial(player: mod.Player): void
-Players/TeamTransfer.ts manualTeamSwitch(player: mod.Player): Promise<void>
-Players/TeamTransfer.ts movedDeployment(player: mod.Player): Promise<void>
-Squads/AreaDamage.ts areaCairo(): boolean
-Squads/AreaDamage.ts areaCall(req: SLRequest, at: number[], t: number): { area: string; }
-Squads/AreaDamage.ts areaHit(p: mod.Player, other: mod.Player, d?: mod.DamageType, k?: mod.DeathType, dead?: boolean): void
-Squads/AreaDamage.ts areaReset(): void
-Squads/AreaDamage.ts areaTick(t: number): void
-Squads/AreaDamage.ts areaVehicleEvent(v: mod.Vehicle, kind: string): void
-Squads/Artillery.ts artStep(req: SLRequest, t: number): boolean
-Squads/ArtilleryTargeting.ts artBegin(xyz: number[], t: number): ArtPlan
-Squads/ArtilleryTargeting.ts artDistance(a: number[], b: number[]): number
-Squads/ArtilleryTargeting.ts artProbe(req: SLRequest, t: number): void
-Squads/ArtilleryTargeting.ts artRay(req: SLRequest, t: number, from: number[], to: number[], reply: ArtRay["reply"]): boolean
-Squads/ArtilleryTargeting.ts artRayEnd(r: ArtRay, state: string, point?: mod.Vector): void
-Squads/ArtilleryTargeting.ts artReply(p: mod.Player, point?: mod.Vector): boolean
-Squads/ArtilleryTargeting.ts artTick(t: number): void
-Squads/ArtilleryTargeting.ts slBlocked(id: number, t: number): boolean
-Squads/Device.ts invFast(t: number): void
-Squads/Device.ts invInput(p: mod.Player, e: string): void
-Squads/Device.ts invPoll(o: SLState, kit: SLKit, t: number): void
-Squads/Device.ts invReady(o: SLState, t: number): boolean
-Squads/Device.ts invReset(): void
-Squads/Device.ts slAbandon(ray: SLRay, why: string): void
-Squads/Device.ts slAuth(o: SLState, p: mod.Player, held?: boolean): boolean
-Squads/Device.ts slDeath(p: mod.Player): void
-Squads/Device.ts slDeploy(p: mod.Player): void
-Squads/Device.ts slEndOp(id: number, reason: string): void
-Squads/Device.ts slGrant(o: SLState): void
-Squads/Device.ts slHolding(p: mod.Player): boolean
-Squads/Device.ts slInput(p: mod.Player): SLState | undefined
-Squads/Device.ts slInterrupt(p: mod.Player, why: string): void
-Squads/Device.ts slPermitted(p: mod.Player, id: number): { life: ScoreLife; q: string; side: number; } | undefined
-Squads/Device.ts slReleaseRay(ray: SLRay): void
-Squads/Device.ts slRevived(p: mod.Player, life: ScoreLife): void
-Squads/Effects.ts smClean(group: SMGroup, t: number, reason: string): void
-Squads/Effects.ts smReset(): void
-Squads/Effects.ts smTick(t: number): void
-Squads/Menu.ts slCancel(o: SLState): void
-Squads/Menu.ts slClear(name: string): void
-Squads/Menu.ts slDot(o: SLState, t: number): void
-Squads/Menu.ts slFree(id: number, p: mod.Player): void
-Squads/Menu.ts slMenu(o: SLState): void
-Squads/Menu.ts slRefreshMenu(o: SLState): void
-Squads/Menu.ts slRefreshScore(q: string): void
-Squads/Points.ts squadScores.balance(q: string): number
-Squads/Points.ts squadScores.canPay(q: string, c: number): boolean
-Squads/Points.ts squadScores.credit(player: mod.Player, delta: number): void
-Squads/Points.ts squadScores.debit(account: SquadAccount, ledger: SQBucket, cost: number): void
-Squads/Points.ts squadScores.displaySquadScore(player: mod.Player, id: number, h: SQHuman): void
-Squads/Points.ts squadScores.join(player: mod.Player, id: number): void
-Squads/Points.ts squadScores.leave(id: number): void
-Squads/Points.ts squadScores.readKey(player: mod.Player, probe: SQProbe): string | null | undefined
-Squads/Points.ts squadScores.recordUiError(): void
-Squads/Points.ts squadScores.refund(account: SquadAccount, ledger: SQBucket, cost: number, previous?: number): void
-Squads/Points.ts squadScores.reset(): void
-Squads/Points.ts squadScores.setRoundActive(value: boolean): void
-Squads/Points.ts squadScores.sqBucket(q: string): SQBucket
-Squads/Points.ts squadScores.sqEmit(r: number, n: number, k: string): void
-Squads/Points.ts squadScores.sqWho(p: mod.Player, id: number): 0 | 1 | 2
-Squads/Points.ts squadScores.tick(now: number): void
-Squads/Points.ts squadScores.wallet(key: string, allowEmpty?: boolean): SquadAccount | undefined
-Squads/Request.ts slAimStart(p: mod.Player): void
-Squads/Request.ts slButton(p: mod.Player, b: mod.UIWidget, e: mod.UIButtonEvent): void
-Squads/Request.ts slFireStart(p: mod.Player): void
-Squads/Request.ts slRayReply(p: mod.Player, point?: mod.Vector): boolean
-Squads/Request.ts slStop(p: mod.Player, aim: boolean): void
-Squads/Smoke.ts smBegin(o: SLState, wallet: SquadAccount, center: number[], acceptedAt: number): SMPlan
-Squads/Smoke.ts smDispatch(req: SLRequest, t: number): void
-Squads/Smoke.ts smReleasePlayer(id: number): void
-Squads/SupportRules.ts slSmoke(c: number): c is 1
-Squads/SupportState.ts resetSupportLogs(): void
-Squads/SupportState.ts slLog(event: string, data: object): void
-Squads/SupportState.ts slNotice(p: mod.Player, k: string): void
-Squads/SupportState.ts slNow(): number
-Squads/SupportState.ts slSame(a: mod.Player, b: mod.Player): boolean
-Squads/SupportState.ts slVec(x: number, y: number, z?: number): mod.Vector
-Squads/SupportState.ts slXYZ(p: mod.Vector): number[]
-Squads/SupportState.ts smStageDue(req: SLRequest, t: number): boolean
-Squads/Terminal.ts slLeave(id: number): void
-Squads/Terminal.ts slReset(): void
-Squads/Terminal.ts slTick(t: number): void
-Squads/Terminal.ts slVacant(occupied: Set<string>): void
+Standard/Core/Assault.ts ConquestAssaultWinCheck(): void
+Standard/Core/Effects.ts FX_Reset(eventInfo: any, currentJoin?: () => boolean): Promise<void>
+Standard/Core/Environment.ts ColourGrading(Saturation: number, Colour: any, Temperature: number): void
+Standard/Core/Environment.ts CustomNVG(): void
+Standard/Core/Environment.ts FNB_Addon(): void
+Standard/Core/Environment.ts FogSetup(Start: number, End: number, Visibility: number, Strength: number): void
+Standard/Core/Environment.ts startEnvironment(openingEpoch: number): Promise<void>
+Standard/Core/Environment.ts weatherDraw(chance: number): boolean
+Standard/Core/Initialize.ts OngoingGlobal_Initialise(conditionState: any): void
+Standard/Core/Initialize.ts OngoingGlobal_Initialise_Action(): void
+Standard/Core/Initialize.ts newOpening(): { phase: "globals" | "scores" | "shuffle" | "environment" | "activate" | "live" | "blocked" | "closed"; globals: number; scores: number; retries: number; pending: boolean; busy: boolean; wake: number; stage: string; closedAt: number | undefined; closedRemaining: number | undefined; liveClockSampleAt: number | undefined; liveClockFault: boolean; resetFirst: number | undefined; resetFirstRemaining: number | undefined; resetLast: number | undefined; resetConfirmed: boolean; resetCountdownPolls: number; boundaryWaits: number; deferredStart: boolean; startGraceAt: number | undefined; startGraceTicks: number; guardUntaggedEnd: boolean; pendingEngineEnd: boolean; liveStartSeen: boolean; deferredLifecycle: (() => void)[]; lifecycleOverflow: boolean; dispatchReady: { epoch: number; } | undefined; requested: boolean; }
+Standard/Core/Initialize.ts roundFault(stage: string): void
+Standard/Core/Initialize.ts roundStep(stage: string, action: () => void): void
+Standard/Core/Portal.ts AppendToArray(Value: string): void
+Standard/Core/Portal.ts countPortalArray(array: mod.Array): number
+Standard/Core/Portal.ts initialHuman(player: mod.Player): boolean | undefined
+Standard/Core/Portal.ts initialTeam(player: mod.Player): number
+Standard/Core/Portal.ts isRuntimeSoldierAvailable(player: any): boolean
+Standard/Core/Portal.ts portalIndices(count: number): ArrayIterator<number>
+Standard/Core/Portal.ts portalValue<T>(items: mod.Array, index: number): T
+Standard/Core/Portal.ts team(id: number): mod.Team
+Standard/Core/Portal.ts teamId(teamValue: mod.Team): number
+Standard/Core/Portal.ts teamTime(): number
+Standard/Core/Portal.ts valueInArrayIfPresent(values: any, index: number): any
+Standard/Core/Presentation.ts NearEndMusic(): void
+Standard/Core/Presentation.ts finishPresentation(openingEpoch: number): Promise<void>
+Standard/Core/Presentation.ts refreshScoreboardFactions(): void
+Standard/Core/Presentation.ts startPresentation(): void
+Standard/Core/RoundClock.ts boundaryRemaining(): number | undefined
+Standard/Core/RoundClock.ts clearResetWitness(): void
+Standard/Core/RoundClock.ts coherentRoundClocks(elapsed: number, remaining: number | undefined): boolean
+Standard/Core/RoundClock.ts corroboratesCurrentEnd(remaining?: number | undefined, observedElapsed?: number): boolean
+Standard/Core/RoundClock.ts deferBoundaryLifecycle(run: () => void): boolean
+Standard/Core/RoundClock.ts looksLikeElapsedReset(now: number, old: number | undefined): boolean
+Standard/Core/RoundClock.ts recoverUnattributedEngineEnd(): boolean
+Standard/Core/RoundClock.ts rememberLiveClock(now: number): void
+Standard/Core/RoundClock.ts rememberRoundElapsed(t: number): void
+Standard/Core/RoundClock.ts replayBoundaryLifecycle(): void
+Standard/Core/RoundClock.ts resumeDeferredStart(): Promise<void> | undefined
+Standard/Core/RoundClock.ts shouldHoldEndPresentation(): boolean
+Standard/Core/RoundClock.ts suspectLiveRollover(now: number, remaining: number | undefined): boolean
+Standard/Core/RoundEnd.ts OngoingGlobal_End_Game_Action(): Promise<void>
+Standard/Core/RoundEnd.ts OngoingGlobal_End_Game_Condition(): boolean
+Standard/Core/RoundEnd.ts closeRound(boundaryAlreadyFresh?: boolean, deferEndExport?: boolean): void
+Standard/Core/RoundEnd.ts noteEndRead(): void
+Standard/Core/RoundEnd.ts requestEngineEnd(epoch: number): Promise<void>
+Standard/Core/RoundEnd.ts resultScreenAudit(phase: string, freshBoundary?: boolean, includeRoster?: boolean): void
+Standard/Core/RoundEnd.ts watchFinalProgress(): void
+Standard/Core/RoundStart.ts OnGameModeStarted_Mode_Setup_Action(): Promise<void>
+Standard/Core/RoundTick.ts OngoingGlobal_Update_Score_and_Time(conditionState: any): Promise<void>
+Standard/Core/RoundTick.ts OngoingGlobal_Update_Score_and_Time1(conditionState: any): Promise<void>
+Standard/Core/Tickets.ts tickets.add(owner: mod.Team, delta: number): void
+Standard/Core/Tickets.ts tickets.alignResultBasis(left: number, right: number): void
+Standard/Core/Tickets.ts tickets.aliveState(player: mod.Player): boolean | undefined
+Standard/Core/Tickets.ts tickets.b20Begin(): void
+Standard/Core/Tickets.ts tickets.b20Leave(id: number): void
+Standard/Core/Tickets.ts tickets.b20Release(p: mod.Player, id: number): void
+Standard/Core/Tickets.ts tickets.b20Sample(k: string): void
+Standard/Core/Tickets.ts tickets.b20Stage(t: number): 1 | 2 | 3 | 4 | 5 | 6 | 7
+Standard/Core/Tickets.ts tickets.beginTicketLife(id: number): void
+Standard/Core/Tickets.ts tickets.checkDelayedDeath(life: ScoreLife, side: number): Promise<void>
+Standard/Core/Tickets.ts tickets.configure(): void
+Standard/Core/Tickets.ts tickets.confirmFinalScores(left: number, right: number): { local: (number | null)[]; sdk: (number | null)[]; ok: boolean; }
+Standard/Core/Tickets.ts tickets.noteDeath(player: mod.Player): void
+Standard/Core/Tickets.ts tickets.noteRelease(kind: "live" | "pending" | "missing" | "initial"): void
+Standard/Core/Tickets.ts tickets.noteRevive(): void
+Standard/Core/Tickets.ts tickets.recentPair(time: number): boolean
+Standard/Core/Tickets.ts tickets.requestedSettlementRelease(player: mod.Player, id: number): boolean
+Standard/Core/Tickets.ts tickets.retryScores(): void
+Standard/Core/Tickets.ts tickets.samplePair(life: ScoreLife): boolean
+Standard/Core/Tickets.ts tickets.scoreForSide(side: number): number
+Standard/Core/Tickets.ts tickets.setScore(team: mod.Team, score: number, reason?: number, patient?: mod.Player): void
+Standard/Core/Tickets.ts tickets.settle(_conditionState: unknown, eventInfo: DeathSettlement): void
+Standard/Core/Tickets.ts tickets.settlePendingDeaths(id?: number, actor?: mod.Player, finishing?: boolean, teamOnly?: boolean): void
+Standard/Core/Voice.ts FlagCalls(): void
+Standard/Core/Voice.ts OngoingGlobal_VO_Low_Tickets(conditionState: any): void
+Standard/Core/Voice.ts OngoingGlobal_VO_Low_Tickets1(conditionState: any): void
+Standard/Core/Voice.ts OngoingGlobal_VO_Low_Time(conditionState: any): void
+Standard/Core/Voice.ts OngoingGlobal_VO_Winning(conditionState: any): void
+Standard/Core/Voice.ts OngoingGlobal_VO_Winning1(conditionState: any): void
+Standard/Core/Voice.ts getCaptureVoiceFlag(capturePoint: any): any
+Standard/Diagnostics/Bots.ts cAuditTick(t: number, end?: boolean): void
+Standard/Diagnostics/Bots.ts contributionAudit.award(p: mod.Player, points: number, category: number, flag?: number): void
+Standard/Diagnostics/Bots.ts contributionAudit.begin(r: number): void
+Standard/Diagnostics/Bots.ts contributionAudit.end(t: number | undefined, n: number, boundary: boolean): void
+Standard/Diagnostics/Bots.ts contributionAudit.hold(id: number, side: number, dt: number): void
+Standard/Diagnostics/Bots.ts contributionAudit.invalidate(id: number): void
+Standard/Diagnostics/Bots.ts contributionAudit.retire(id: number): void
+Standard/Diagnostics/Bots.ts contributionAudit.sample(t: number, input: CAInput[], complete: boolean, n: number, kind: string, duplicates?: CARepeat[]): void
+Standard/Diagnostics/Bots.ts contributionPointId(point: mod.CapturePoint): number
+Standard/Diagnostics/Bots.ts mixFinish(send?: boolean): void
+Standard/Diagnostics/Bots.ts mixPoll(now: number, final?: boolean): void
+Standard/Diagnostics/Bots.ts mixSend(stage: number): void
+Standard/Diagnostics/Bots.ts resetArtilleryLog(): void
+Standard/Diagnostics/Bots.ts resetBotExport(): void
+Standard/Diagnostics/Bots.ts resetBotSamples(): void
+Standard/Diagnostics/Bots.ts scheduleArtilleryLog(t: number): void
+Standard/Diagnostics/Bots.ts sendArtilleryLog(t: number, limit: number): void
+Standard/Diagnostics/Inventory.ts invLogAllowed(e: string, input: boolean): boolean
+Standard/Diagnostics/Inventory.ts invLogReset(): void
+Standard/Diagnostics/Inventory.ts invRecord(o: SLState, v: SLInv, t: number, e: string, was: string, ms: number, ok: number): void
+Standard/Diagnostics/Shuffle.ts shuffleAudit.deployReport(force?: boolean): void
+Standard/Diagnostics/Shuffle.ts shuffleAudit.final(slot: InitialSlot, side: number): void
+Standard/Diagnostics/Shuffle.ts shuffleAudit.finish(humans: number[], unidentified: number, blocked: number): void
+Standard/Diagnostics/Shuffle.ts shuffleAudit.firstDeploy(slot: InitialSlot, side: number): void
+Standard/Diagnostics/Shuffle.ts shuffleAudit.reset(): void
+Standard/Diagnostics/Shuffle.ts shuffleAudit.sample(stage: string, size: number, pop: number[][], ready: number, errors: number): void
+Standard/Diagnostics/Shuffle.ts shuffleAudit.seen(slot: InitialSlot, from: number): void
+Standard/Diagnostics/Shuffle.ts shuffleAudit.send(slot: InitialSlot, early: boolean, balance: boolean, free: number): void
+Standard/Diagnostics/Smoke.ts smAccepted(req: SLRequest, ray: SLRay): void
+Standard/Diagnostics/Smoke.ts smActor(p: mod.Player, id: number, life: ScoreLife, center?: number[]): { state: string; pos?: undefined; d?: undefined; } | { state: string; pos: number[]; d: number | undefined; }
+Standard/Diagnostics/Smoke.ts smBefore(ray: SLRay, eye: mod.Vector): void
+Standard/Diagnostics/Smoke.ts smDistance(a: number[], b: number[]): number
+Standard/Diagnostics/Smoke.ts smReadPos(o: mod.Player | mod.VFX): number[] | undefined
+Standard/Diagnostics/Smoke.ts smRound(x: number): number
+Standard/Diagnostics/Smoke.ts smTrack(group: SMGroup, t: number): void
+Standard/Events/Players.ts finishScoreUndeploy(eventPlayer: mod.Player, marker: ReturnType<typeof mod.ObjectVariable>, life: ScoreLife | undefined, releaseSide?: number): void
+Standard/Events/Round.ts acceptEngineEnd(boundaryAlreadyFresh?: boolean): void
+Standard/Events/Round.ts startNextRound(): Promise<void>
+Standard/HUD/ArtilleryWarning.ts artAlertEnd(req: SLRequest): void
+Standard/HUD/ArtilleryWarning.ts artAlertReset(): void
+Standard/HUD/ArtilleryWarning.ts artAlertStart(req: SLRequest): void
+Standard/HUD/ArtilleryWarning.ts artAlertTick(t: number): void
+Standard/HUD/ArtilleryWarning.ts artDispose(obj: mod.Object): void
+Standard/HUD/ArtilleryWarning.ts artHide(id: number): void
+Standard/HUD/Countdown.ts lateHint(slot: InitialSlot, next?: InitialSlot["hint"]): void
+Standard/HUD/Countdown.ts openingHudBegin(epoch: number): void
+Standard/HUD/Countdown.ts openingHudEnd(epoch?: number): void
+Standard/HUD/Countdown.ts openingHudStep(epoch: number, step: number): void
+Standard/HUD/Countdown.ts openingHudTick(): void
+Standard/HUD/Countdown.ts openingHuman(p: mod.Player): void
+Standard/HUD/Countdown.ts teamHint(name: string, p: mod.Player, label?: mod.Message, hq?: boolean): void
+Standard/HUD/Notices.ts miniClear(id: number): void
+Standard/HUD/Notices.ts miniNote(p: mod.Player, k: string, seconds?: number, arg?: number): void
+Standard/HUD/Player.ts PlayerOOBToggleIUI(Enable: boolean, eventInfo: any): void
+Standard/HUD/Player.ts Version(): void
+Standard/HUD/Player.ts dropOobUi(id: number): void
+Standard/HUD/Player.ts ensureOobUi(p: mod.Player): void
+Standard/HUD/Player.ts hasOobUi(p: mod.Player): boolean
+Standard/HUD/PointGauge.ts ObjectiveLetters(): void
+Standard/HUD/PointGauge.ts OnPlayerEnterCapturePoint_CapturePoint_UI(conditionState: any, eventInfo: any): void
+Standard/HUD/PointGauge.ts OnPlayerExitCapturePoint_Remove_CapturePoint_UI(conditionState: any, eventInfo: any): void
+Standard/HUD/PointGauge.ts createPointGaugeHud(receiver: mod.Team, parent: mod.UIWidget, parentName: string): void
+Standard/HUD/PointGauge.ts updatePointGaugeHud(): void
+Standard/HUD/RoundHeader.ts MainUI_ScoreandTime(): void
+Standard/HUD/RoundHeader.ts retireRoundGauges(): void
+Standard/HUD/RoundHeader.ts showRoundGauges(): void
+Standard/HUD/RoundHeader.ts updateRoundGauges(now: number): void
+Standard/HUD/RoundHeader.ts updateRoundTimer(): void
+Standard/HUD/Scoreboard.ts Scoreboard(): void
+Standard/HUD/Widgets.ts BLACK(): mod.Vector
+Standard/HUD/Widgets.ts addText(name: string, position: mod.Vector, size: mod.Vector, parent: mod.UIWidget, msg: mod.Message, textSize: number, textColor: mod.Vector, bgColor: mod.Vector, bgAlpha: number, bgFill: mod.UIBgFill, receiver?: mod.Player | mod.Team): void
+Standard/HUD/Widgets.ts find(name: string, root?: mod.UIWidget): mod.UIWidget
+Standard/HUD/Widgets.ts message(value: string | number, arg0?: string | number | mod.Player, arg1?: string | number | mod.Player, arg2?: string | number | mod.Player): mod.Message
+Standard/HUD/Widgets.ts scoreRootName(teamValue: mod.Team): string
+Standard/Objectives/Capture.ts OnCapturePointCaptured_On_Capture(conditionState: any, eventInfo: any): Promise<void>
+Standard/Objectives/Capture.ts OnCapturePointLost_Neutralised_Capturepoint(conditionState: any, eventInfo: any): Promise<void>
+Standard/Objectives/Pressure.ts pressure.guaranteedDifference(): number | undefined
+Standard/Objectives/Pressure.ts pressure.hasUncertainGrowth(): boolean
+Standard/Objectives/Pressure.ts pressure.ownershipChanged(point: mod.CapturePoint, captured: boolean): void
+Standard/Objectives/Pressure.ts pressure.prepare(): void
+Standard/Objectives/Pressure.ts pressure.receivingTeam(): number | undefined
+Standard/Objectives/Pressure.ts pressure.start(): void
+Standard/Objectives/Pressure.ts pressure.stop(): void
+Standard/Objectives/Pressure.ts pressure.tick(now: number): void
+Standard/Objectives/Setup.ts CapturePointSetup(Objective: any): void
+Standard/Objectives/Setup.ts ObjectiveVehicleSpawn(eventInfo: any): void
+Standard/Players/Ammo.ts enableAmmoResupplyVFX(): void
+Standard/Players/Ammo.ts resupplyPlayerAmmo(player: mod.Player): Promise<void>
+Standard/Players/AreaTriggers.ts OnPlayerEnterAreaTrigger_Area_Trigger(conditionState: any, eventInfo: any): Promise<void>
+Standard/Players/AreaTriggers.ts OnPlayerEnterAreaTrigger_EnterArea(conditionState: any, eventInfo: any): Promise<void>
+Standard/Players/AreaTriggers.ts OnPlayerExitAreaTrigger_Exit_Area_Action(eventInfo: any): void
+Standard/Players/AreaTriggers.ts RepelLogic(Time: number, eventInfo: any): void
+Standard/Players/BotRoster.ts mixObserve(p: mod.Player, ai: boolean, slot?: number): boolean
+Standard/Players/BotRoster.ts mixReset(): void
+Standard/Players/BotRoster.ts observeStandardDeploy(player: mod.Player): void
+Standard/Players/Bounds.ts DisableOutOfBounds(eventInfo: any): void
+Standard/Players/Bounds.ts OnPlayerDeployed_Undeploy_Is_OOB_Action(eventInfo: any): Promise<void>
+Standard/Players/Bounds.ts OutOfBounds(eventInfo: any): Promise<void>
+Standard/Players/Combat.ts OnPlayerDied_CustomAI_Score_Tracking_Action(eventInfo: any): Promise<void>
+Standard/Players/Combat.ts OnPlayerEarnedKillAssist_Kill_assist(conditionState: any, eventInfo: any): void
+Standard/Players/Combat.ts OnPlayerEarnedKill_Earn_Kill(conditionState: any, eventInfo: any): void
+Standard/Players/Equipment.ts OnPlayerDeployed_Add_Equipment_Action(eventInfo: any): Promise<void>
+Standard/Players/Equipment.ts WeaponPackage(): void
+Standard/Players/JoinSetup.ts OnPlayerJoinGame_Sets_Scoreboard_Action(eventInfo: any): Promise<void>
+Standard/Players/LateJoin.ts admitLate(player: mod.Player): void
+Standard/Players/LateJoin.ts allowOpening(): boolean
+Standard/Players/LateJoin.ts lateEnd(): void
+Standard/Players/LateJoin.ts lateFinish(slot: InitialSlot, reason: string): void
+Standard/Players/LateJoin.ts lateGate(slot: InitialSlot, reason?: string): void
+Standard/Players/LateJoin.ts lateWatch(): void
+Standard/Players/LateJoin.ts releaseTeamGate(slot: InitialSlot, reason: string): void
+Standard/Players/LateJoin.ts rememberFirstLife(p: mod.Player, deploy: boolean): void
+Standard/Players/Membership.ts deferPendingRosterEvent(player: mod.Player, run: () => void): boolean
+Standard/Players/Membership.ts pollPlayerLeaves(): void
+Standard/Players/Membership.ts rememberRosterOwner(id: number, player: mod.Player, run: () => void): boolean
+Standard/Players/Roster.ts corroboratedRosterOwner(id: number, roster: Map<number, mod.Player> | undefined): mod.Player | undefined
+Standard/Players/Roster.ts lookupRosterOwner(id: number): mod.Player | undefined
+Standard/Players/Roster.ts obsoleteRosterActor(player: mod.Player, departed?: ReadonlySet<number>): boolean
+Standard/Players/Roster.ts readLeaveRoster(): Map<number, mod.Player> | undefined
+Standard/Players/Roster.ts resetRoster(): void
+Standard/Players/Roster.ts sameRosterPlayer(a: mod.Player, b: mod.Player): boolean | undefined
+Standard/Players/Scores.ts playerScores.addCounter(player: mod.Player, variable: number, delta: number): void
+Standard/Players/Scores.ts playerScores.awardAssist(eventInfo: { eventPlayer: mod.Player; }): void
+Standard/Players/Scores.ts playerScores.awardKill(eventInfo: { eventPlayer: mod.Player; eventDeathType: mod.DeathType; }): void
+Standard/Players/Scores.ts playerScores.awardRevive(eventInfo: { eventPlayer: mod.Player; eventOtherPlayer: mod.Player; }): void
+Standard/Players/Scores.ts playerScores.beginLife(id: number, life: ScoreLife): void
+Standard/Players/Scores.ts playerScores.commitAwards(change: object, id: number, owner: RosterOwner): void
+Standard/Players/Scores.ts playerScores.endLife(id: number): void
+Standard/Players/Scores.ts playerScores.hasLife(id: number): boolean
+Standard/Players/Scores.ts playerScores.initializeCounters(player: mod.Player): void
+Standard/Players/Scores.ts playerScores.life(player: mod.Player): ScoreLife | undefined
+Standard/Players/Scores.ts playerScores.lifeById(id: number): ScoreLife | undefined
+Standard/Players/Scores.ts playerScores.lifeEntries(): MapIterator<[number, ScoreLife]>
+Standard/Players/Scores.ts playerScores.resetLives(): void
+Standard/Players/Scores.ts playerScores.scoreObjective(point: mod.CapturePoint, captured: boolean, caEpoch?: number): void
+Standard/Players/Scores.ts playerScores.updateScoreboard(Player: mod.Player): void
+Standard/Players/Scores.ts playerScores.validPair(info: { eventPlayer: mod.Player; eventOtherPlayer: mod.Player; }): boolean
+Standard/Players/Shuffle.ts closeOpening(): void
+Standard/Players/Shuffle.ts openAfterShuffle(epoch: number): Promise<void>
+Standard/Players/Shuffle.ts openingMember(p: mod.Player, origin: string, deployed?: boolean, human?: boolean | undefined): void
+Standard/Players/Shuffle.ts takeInitialRoster(): void
+Standard/Players/Shuffle.ts watchAdmission(): void
+Standard/Players/TeamLifecycle.ts cancelInitial(player: mod.Player): void
+Standard/Players/TeamLifecycle.ts initialDeath(player: mod.Player): void
+Standard/Players/TeamLifecycle.ts initialDeployment(player: mod.Player): void
+Standard/Players/TeamLifecycle.ts initialUndeployed(player: mod.Player): boolean
+Standard/Players/TeamLifecycle.ts resetTeamMoves(boundaryAlreadyFresh: boolean): void
+Standard/Players/TeamState.ts activeMove(id: number): InitialSlot | undefined
+Standard/Players/TeamState.ts capacityBlock(slot: InitialSlot, target: number, stage: string, quiet?: boolean, seat?: { free: number; }): string
+Standard/Players/TeamState.ts currentInitial(slot: InitialSlot): boolean
+Standard/Players/TeamState.ts forgetTeamClaim(id: number, actor: mod.Player): void
+Standard/Players/TeamState.ts moveLog(id: number, event: string, detail?: object): void
+Standard/Players/TeamState.ts resetTeamPoints(): void
+Standard/Players/TeamState.ts retainTeamClaim(slot: InitialSlot, why: string): void
+Standard/Players/TeamState.ts sameInitialLife(slot: InitialSlot): boolean
+Standard/Players/TeamState.ts teamCancel(id: number, why: string): void
+Standard/Players/TeamState.ts teamRecord(slot: InitialSlot, event: string, why: string, actual?: number): void
+Standard/Players/TeamState.ts watchTeamPoints(now: number): void
+Standard/Players/TeamTiming.ts canMoveNow(id: number, opening: boolean): boolean
+Standard/Players/TeamTiming.ts firstTeamRead(p: mod.Player): void
+Standard/Players/TeamTransfer.ts confirmManualClaimOnDeploy(player: mod.Player): Promise<void>
+Standard/Players/TeamTransfer.ts hqReleaseEvidence(slot: InitialSlot, phase: string): void
+Standard/Players/TeamTransfer.ts interruptInitial(player: mod.Player): void
+Standard/Players/TeamTransfer.ts manualDown(player: mod.Player): boolean
+Standard/Players/TeamTransfer.ts manualReleased(slot: InitialSlot): boolean
+Standard/Players/TeamTransfer.ts manualTeamInput(player: mod.Player, point: number, event: string, why?: string): void
+Standard/Players/TeamTransfer.ts manualTeamSwitch(player: mod.Player, point?: number): Promise<void>
+Standard/Players/TeamTransfer.ts movedDeployment(player: mod.Player): Promise<void>
+Standard/Squads/AreaDamage.ts areaAllowed(req: SLRequest): boolean
+Standard/Squads/AreaDamage.ts areaCall(req: SLRequest, at: number[], t: number): { area: string; }
+Standard/Squads/AreaDamage.ts areaHit(p: mod.Player, other: mod.Player, d?: mod.DamageType, k?: mod.DeathType, dead?: boolean): void
+Standard/Squads/AreaDamage.ts areaId(p: mod.Player | mod.Vehicle): number | null
+Standard/Squads/AreaDamage.ts areaReset(): void
+Standard/Squads/AreaDamage.ts areaTick(t: number): void
+Standard/Squads/AreaDamage.ts areaVehicleEvent(v: mod.Vehicle, kind: string): void
+Standard/Squads/AreaDamage.ts k81Attach(req: SLRequest, o: SLState): boolean
+Standard/Squads/AreaDamage.ts k81Observe(kind: string, victim: mod.Player, attacker: mod.Player): void
+Standard/Squads/Artillery.ts artStep(req: SLRequest, t: number): boolean
+Standard/Squads/ArtilleryTargeting.ts artBegin(xyz: number[], t: number): ArtPlan
+Standard/Squads/ArtilleryTargeting.ts artDistance(a: number[], b: number[]): number
+Standard/Squads/ArtilleryTargeting.ts artProbe(req: SLRequest, t: number): void
+Standard/Squads/ArtilleryTargeting.ts artRay(req: SLRequest, t: number, from: number[], to: number[], reply: ArtRay["reply"]): boolean
+Standard/Squads/ArtilleryTargeting.ts artRayEnd(r: ArtRay, state: string, point?: mod.Vector): void
+Standard/Squads/ArtilleryTargeting.ts artReply(p: mod.Player, point?: mod.Vector): boolean
+Standard/Squads/ArtilleryTargeting.ts artTick(t: number): void
+Standard/Squads/ArtilleryTargeting.ts slBlocked(id: number, t: number): boolean
+Standard/Squads/Device.ts invFast(t: number): void
+Standard/Squads/Device.ts invInput(p: mod.Player, e: string): void
+Standard/Squads/Device.ts invPoll(o: SLState, kit: SLKit, t: number): void
+Standard/Squads/Device.ts invReady(o: SLState, t: number): boolean
+Standard/Squads/Device.ts invReset(): void
+Standard/Squads/Device.ts slAbandon(ray: SLRay, why: string): void
+Standard/Squads/Device.ts slAuth(o: SLState, p: mod.Player, held?: boolean): boolean
+Standard/Squads/Device.ts slDeath(p: mod.Player): void
+Standard/Squads/Device.ts slDeploy(p: mod.Player): void
+Standard/Squads/Device.ts slEndOp(id: number, reason: string): void
+Standard/Squads/Device.ts slGrant(o: SLState): void
+Standard/Squads/Device.ts slHolding(p: mod.Player): boolean
+Standard/Squads/Device.ts slInput(p: mod.Player): SLState | undefined
+Standard/Squads/Device.ts slInterrupt(p: mod.Player, why: string): void
+Standard/Squads/Device.ts slPermitted(p: mod.Player, id: number): { life: ScoreLife; q: string; side: number; } | undefined
+Standard/Squads/Device.ts slReleaseRay(ray: SLRay): void
+Standard/Squads/Device.ts slRevived(p: mod.Player, life: ScoreLife): void
+Standard/Squads/Effects.ts smClean(group: SMGroup, t: number, reason: string): void
+Standard/Squads/Effects.ts smReset(): void
+Standard/Squads/Effects.ts smTick(t: number): void
+Standard/Squads/Menu.ts slCancel(o: SLState): void
+Standard/Squads/Menu.ts slClear(name: string): void
+Standard/Squads/Menu.ts slDot(o: SLState, t: number): void
+Standard/Squads/Menu.ts slFree(id: number, p: mod.Player): void
+Standard/Squads/Menu.ts slMenu(o: SLState): void
+Standard/Squads/Menu.ts slRefreshMember(id: number, q: string): void
+Standard/Squads/Menu.ts slRefreshMenu(o: SLState): void
+Standard/Squads/Menu.ts slRefreshScore(q: string): void
+Standard/Squads/Points.ts squadScores.balance(q: string): number
+Standard/Squads/Points.ts squadScores.canPay(q: string, c: number): boolean
+Standard/Squads/Points.ts squadScores.credit(player: mod.Player, delta: number): void
+Standard/Squads/Points.ts squadScores.debit(account: SquadAccount, ledger: SQBucket, cost: number): void
+Standard/Squads/Points.ts squadScores.displaySquadScore(player: mod.Player, id: number, h: SQHuman): void
+Standard/Squads/Points.ts squadScores.join(player: mod.Player, id: number): void
+Standard/Squads/Points.ts squadScores.leave(id: number): void
+Standard/Squads/Points.ts squadScores.readKey(player: mod.Player, probe: SQProbe): string | null | undefined
+Standard/Squads/Points.ts squadScores.recordUiError(): void
+Standard/Squads/Points.ts squadScores.refund(account: SquadAccount, ledger: SQBucket, cost: number, previous?: number): void
+Standard/Squads/Points.ts squadScores.reset(): void
+Standard/Squads/Points.ts squadScores.setRoundActive(value: boolean): void
+Standard/Squads/Points.ts squadScores.sqBucket(q: string): SQBucket
+Standard/Squads/Points.ts squadScores.sqEmit(r: number, n: number, k: string): void
+Standard/Squads/Points.ts squadScores.sqWho(p: mod.Player, id: number): 0 | 1 | 2
+Standard/Squads/Points.ts squadScores.tick(now: number): void
+Standard/Squads/Points.ts squadScores.wallet(key: string, allowEmpty?: boolean): SquadAccount | undefined
+Standard/Squads/Request.ts slAimStart(p: mod.Player): void
+Standard/Squads/Request.ts slButton(p: mod.Player, b: mod.UIWidget, e: mod.UIButtonEvent): void
+Standard/Squads/Request.ts slFireStart(p: mod.Player): void
+Standard/Squads/Request.ts slRayReply(p: mod.Player, point?: mod.Vector): boolean
+Standard/Squads/Request.ts slStop(p: mod.Player, aim: boolean): void
+Standard/Squads/Smoke.ts smBegin(o: SLState, wallet: SquadAccount, center: number[], acceptedAt: number): SMPlan
+Standard/Squads/Smoke.ts smDispatch(req: SLRequest, t: number): void
+Standard/Squads/Smoke.ts smReleasePlayer(id: number): void
+Standard/Squads/SupportDrops.ts apcCount(side: number): number
+Standard/Squads/SupportDrops.ts apcDestroyed(v: mod.Vehicle): void
+Standard/Squads/SupportDrops.ts dropAccepted(req: SLRequest): void
+Standard/Squads/SupportDrops.ts dropArrive(req: SLRequest, t: number): void
+Standard/Squads/SupportDrops.ts dropBegin(o: SLState, ray: SLRay, xyz: number[], t: number): DropPlan
+Standard/Squads/SupportDrops.ts dropClean(req: SLRequest): void
+Standard/Squads/SupportDrops.ts dropFly(t: number): void
+Standard/Squads/SupportDrops.ts dropProbe(req: SLRequest, t: number): void
+Standard/Squads/SupportDrops.ts dropReset(): void
+Standard/Squads/SupportDrops.ts dropTick(t: number): void
+Standard/Squads/SupportDrops.ts refillPlayerAmmo(player: mod.Player, current?: () => boolean): number
+Standard/Squads/SupportRules.ts slDelay(c: number): number
+Standard/Squads/SupportRules.ts slProhibited(c: number): boolean
+Standard/Squads/SupportRules.ts slSmoke(c: number): c is 1
+Standard/Squads/SupportState.ts g81NoteComplete(req: SLRequest, t: number): void
+Standard/Squads/SupportState.ts g81PersonalLabel(p: mod.Player, id: number, q: string | null, req: SLRequest | undefined, remaining: number, now: number): G81Label | undefined
+Standard/Squads/SupportState.ts g81RecordEvent(kind: string, t: number, facts: G81Evidence[]): void
+Standard/Squads/SupportState.ts resetSupportLogs(): void
+Standard/Squads/SupportState.ts slLog(event: string, data: object): void
+Standard/Squads/SupportState.ts slNotice(p: mod.Player, k: string): void
+Standard/Squads/SupportState.ts slNow(): number
+Standard/Squads/SupportState.ts slSame(a: mod.Player, b: mod.Player): boolean
+Standard/Squads/SupportState.ts slVec(x: number, y: number, z?: number): mod.Vector
+Standard/Squads/SupportState.ts slXYZ(p: mod.Vector): number[]
+Standard/Squads/SupportState.ts smStageDue(req: SLRequest, t: number): boolean
+Standard/Squads/Terminal.ts slLeave(id: number): void
+Standard/Squads/Terminal.ts slReset(): void
+Standard/Squads/Terminal.ts slTick(t: number): void
+Standard/Squads/Terminal.ts slVacant(occupied: Set<string>): void

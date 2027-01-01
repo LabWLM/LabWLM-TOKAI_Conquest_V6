@@ -1,77 +1,50 @@
-# TOKAI Conquest V6　開発版 / Dev36
+# TOKAI Conquest V6 開発版 Dev40
 
-Dev36では砲撃の着弾半径を7.5mから11.25mに拡大しました。円内に8発をランダムに配置します。各弾の効果半径は5mのままで、退避警告は中心から16.25m以内に表示します。
+[正式版 ver270102](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver270102) · [標準BOTの出力](01_Portalアップロード用/標準BOT_通常用/) · [9面の配置](maps/README.md) · [修正先](00_機能別の修正先.md) · [検査結果](04_検査結果/標準BOT_通常用/latest.txt)
 
-**実機検証用です。** 満員時のチーム交換は検証中です。分隊支援は試験用に無償化し、発動時間を短縮しています。正式版の運用には [ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) をお使いください。
+このブランチには、標準BOT用の分割ソースと自動テストを収録しています。開発中のチーム管理やマップ配置も含むため、公開版を導入する場合は上記の正式版をお使いください。7面は同名でも正式版と配置データが異なります。カスタムBOT用のソースと出力は従来の研究版を維持しています。
 
-## Portal に取り込む2ファイル
+## 分隊長支援と勝敗表示
 
-**同じ出力フォルダーの `script.ts` と `strings.json` をセットで使ってください。** 01・04・11 は内容が変わらなくても毎回両方を生成し、更新日時をミリ秒単位で揃えます。04 では複数の版が同じ日時になるため、フォルダー名も確認してください。
+分隊長がガジェット2を構え、左クリックでメニューを開きます。カーソルで支援を選び、地点に白い点が出たら左クリックで確定します。メニューでは「キャンセル」、地点を選んでいる間は右クリックで通常の視点に戻れます。
 
-- 検査やテストが失敗した場合は、前回の出力を維持します。04 は全ての版が合格してから更新します。
-- `01_Portalアップロード用` の各版のフォルダーには2ファイルだけを置いてください。別のファイルがある場合は保護のため更新を中止します。
-- 日時はローカルで生成した直後のものです。GitHub からの取得やコピーで変わる場合があります。
-- 出力処理のテストは `node 92_ビルドツール/publish.test.cjs` で実行できます。
+| 分隊長支援 | 消費ポイント | 発動まで | 効果 |
+| --- | ---: | ---: | --- |
+| 補給箱投下 | 1,000 | 6秒 | 90秒間、周囲6mの味方を補給。同じプレイヤーは20秒間隔 |
+| 煙幕支援 | 1,500 | 8秒 | 炸裂後に煙幕が広がります |
+| 装甲輸送車投下 | 3,500 | 8秒 | 各軍同時に2台まで |
+| 砲撃 | 5,000 | 初弾まで12秒 | 敵歩兵を対象に8発。終了時に要請者へ戦果を表示 |
+| JB-2 | 10,000 | 10秒 | 敵歩兵と敵車両が対象 |
 
-## 表示文字列の確認
+ハーゲンタール基地では補給箱だけを要請できます。
 
-**03_開発資料を自動生成.bat** を実行すると、各版の「04_表示文字列の使用箇所.md」で、表示文とキーから元のファイル・行番号を辿れます。「00_資料を検索.html」でも検索できます。
+勝敗が決まった試合で、終了直前のチーム得点を最終チケットに基づく勝敗に合わせます。引き分け時は補正しません。砲撃によるキルを要請者に紐付け、砲撃終了時に本人の分隊スコア欄に「砲撃支援完了｜1 KILL」のように表示します。
 
-[標準BOT_通常用](03_開発資料/標準BOT_通常用/04_表示文字列の使用箇所.md) ・ [カスタムBOT_研究用](03_開発資料/カスタムBOT_研究用/04_表示文字列の使用箇所.md)
+JB-2の演出は小さいままです。大人数での途中参加やHQ移動、補給のタイミング、出撃マップ表示は実戦での確認が必要です。満員のチーム間でBOTとの交換はできません。
 
-01・02・03・04 の実行時に、対象の版ごとに結合後のコードと共通の 02_ソースコード/strings.json を照合します。
+## 標準BOT版の編集・検査
 
-- **生成を止めるエラー**　JSONの構文ミス、キーの重複、コードで参照したキーの定義漏れを修正してください。
-- **警告**　文中の {} と置換引数の数が違う場合、キーが動的に決まって特定できない場合、未使用候補がある場合も生成できます。
-- コードに直接書いた表示文は別に記載します。静的解析では追えない参照や別の版で使うキーもあるため、未使用候補は自動削除しません。
+1. WindowsでNode.js 24とPortal SDK 2.1.3.0を用意し、環境変数 `PORTAL_SDK` にSDKの `tsconfig.json` があるフォルダーを指定します。
+2. [Standard](02_ソースコード/Standard/) 内の68個のTypeScriptファイルと [strings.json](02_ソースコード/Standard/strings.json) を編集します。組み立ては [結合順](結合するtsファイル一覧.json) に従います。
+3. 以下のコマンドをリポジトリの先頭フォルダーで実行します。
 
-## 操作ファイルの選び方
+| コマンド | 動作 |
+| --- | --- |
+| `node 92_ビルドツール/build.cjs check standard` | 型、依存関係、文字列を検査して開発資料を生成 |
+| `node 92_ビルドツール/build.cjs build standard` | 編集後の回帰試験を行い、合格後に2ファイルを出力 |
+| `node 92_ビルドツール/build.cjs verify standard` | 配布時のハッシュと一致することも検査。未編集の状態で使用 |
 
-| 出力先 | Portal用script.tsファイルを生成 | ソースコードを検査 |
-|---|---|---|
-| [標準BOT_通常用](01_Portalアップロード用/標準BOT_通常用/) | **01** | **02** |
-| [カスタムBOT_研究用](01_Portalアップロード用/カスタムBOT_研究用/) | **11** | **12** |
+実行後は [最新ログ](04_検査結果/標準BOT_通常用/latest.txt) の最終行を確認します。回帰試験に通常価格の支援48件、砲撃7件、勝敗やチーム管理の検査、64人・45分相当の模擬試合10戦を含みます。実機での描画やオンライン動作の確認は別途必要です。
 
-01 と 11 はどちらも `script.ts` と `strings.json` を生成します。Portal には同じフォルダーの2ファイルを使ってください。02 と 12 は検査のみで、出力を更新しません。
+Portalには、同じ出力フォルダー内の `script.ts` と `strings.json` をセットで取り込みます。標準BOT穴埋めは各軍32枠、カスタムチーム割り当てはONです。[操作手順と資料](00_はじめに.md) · [標準BOTの自動生成資料](03_開発資料/標準BOT_通常用/00_資料を検索.html) · [ファイル照合](SHA256.txt)
 
-**03** は両BOT版の開発資料を生成します。**04** は両BOT版を配布時の原本と照合し、オフラインテストを実行します。
+## English
 
-普段の開発では **01** を使います。**04** は配布時とコードが異なると停止するため、編集後の確認には **01** または **11** を使ってください。
-
-[結合するtsファイル一覧.json](結合するtsファイル一覧.json) の順序は検査で固定しています。Dev36 では新規ファイルの自動登録を行いません。
-
-## 使う版を選ぶ
-
-| 目的 | ブランチ | 内容 |
-| --- | --- | --- |
-| 通常プレイ・正式版の参照 | [最新正式版](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88) | ver261220 · Portal コード `19xfn` |
-| 開発・実機検証 | [開発版/Dev36](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E9%96%8B%E7%99%BA%E7%89%88/Dev36) | 日本語の分割開発環境。ランダム砲撃と満員時のシャッフルを検証中 |
-| 公開時の原本と比較 | [公開保存版/ver261220](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/tree/%E5%85%AC%E9%96%8B%E4%BF%9D%E5%AD%98%E7%89%88/ver261220) | 公開時点のスクリプトと表示文字列 |
-| 旧リリースの比較 | [source-history](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/source-history/VERSIONS.md) | 過去の配布物から復元した履歴 |
-
-[正式版リリース](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220) · [Commander版の別リポジトリ](https://github.com/LabWLM/tokai-conquest-2.0-abbasid-commander)
-
-## 標準BOT版で始める
-
-1. Dev36のフォルダを開きます。Windows、Node.js 24、EA Portal SDK 2.1.3.0 を用意し、環境変数 `PORTAL_SDK` に SDK の tsconfig.json があるフォルダを指定します。
-2. [機能別の修正先](00_機能別の修正先.md) から [編集用ソース](02_ソースコード/) を開きます。開幕時の抽選は [Shuffle.ts](02_ソースコード/Players/Shuffle.ts) にあります。
-3. `01_標準BOT_通常用_Portal用script.tsファイルを生成.bat` を実行します。最後に `PASS all checks` が出たら、[標準BOT版の出力](01_Portalアップロード用/標準BOT_通常用/) の script.ts と strings.json を同じ組で使います。
-
-Portal 側で標準BOTの穴埋めを各軍32枠に設定し、試験時は「カスタムロジックでチームを割り当てる」をオンにします。[8マップの配置データと登録順](maps/README.md) を参照してください。SDK と Portal の設定は別途必要です。releases は旧版の参考資料です。
-
-## 開発資料と検査
-
-- [操作説明](00_はじめに.md) · [変数台帳](03_開発資料/標準BOT_通常用/01_変数台帳.md) · [引数仕様書](03_開発資料/標準BOT_通常用/02_引数仕様書.md) · [依存関係図](03_開発資料/標準BOT_通常用/03_依存関係図.md)
-- 展開後に `03_開発資料` 内の各版の `00_資料を検索.html` をブラウザーで開くと、オフラインで検索できます。
-- 変更前の照合には `04_全バージョンのscript.tsを生成・テスト.bat` を使います。[検査ログ](04_検査結果/) は実行時に更新されます。
-- [カスタムBOT版](01_Portalアップロード用/カスタムBOT_研究用/) は研究用です。標準補充をオフにし、AIスポナー901・902が必要です。
-
-## English summary
-
-Dev36 is a development build for testing randomized artillery and team shuffling. Use the standard BOT profile for online tests. The custom BOT profile is experimental. For normal play, use [the stable release](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver261220).
+Dev40 is the development branch. Use the [official release](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver270102) to deploy the published rules. Seven layouts differ even though their file names match. For the standard bot profile, edit `02_ソースコード/Standard`, run `node 92_ビルドツール/build.cjs build standard` with Node.js 24 and the Portal SDK, and keep both generated files together. Regular squad costs apply. The custom bot research profile is unchanged.
 
 ## クレジット
 
+- [petra（marituki）](https://github.com/marituki/-modified-by-petra-LabWLM-TOKAI_Conquest_V6/commit/e458bc6c475abcfcd15b11aecbd29625edba6136) — 勝敗表示の補正、補給箱投下、装甲輸送車投下、JB-2の実装をもとにLabWLMが統合。
 - TOKAI Conquest V6 — LabWLM
 - Conquest Template V16.1 — ViperStudiosAndy / andy6170
 - Andy氏のビジュアルスクリプトをTypeScriptに移植した[Custom Conquest Template](https://github.com/link1345/bf6-custom-conquest-sample) — PlumRice（[MIT License, Copyright (c) 2025 PlumRice](LICENSE)）

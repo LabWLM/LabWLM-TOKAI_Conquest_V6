@@ -11,7 +11,7 @@ const read = name => {
 module.exports = function compose(order, profile) {
   assert(['standard','custom'].includes(profile),'Unknown profile');
   const custom = profile==='custom';
-  const included = f=>custom || !f.startsWith('CustomAI/');
+  const included = f => f.startsWith('Standard/') === !custom;
   const files = fs.readdirSync('02_ソースコード',{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>f.endsWith('.ts') && included(f));
   const parts = order.filter(included);
   assert.deepEqual([...parts].sort(),files.sort(),'Check 結合するtsファイル一覧.json and src');

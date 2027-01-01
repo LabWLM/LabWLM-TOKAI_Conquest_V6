@@ -1,23 +1,24 @@
-# Request35 のマップ配置データ
+# Dev40 標準BOT用の9マップ
 
-[配置ファイル一覧](layouts/) · [SHA-256](layouts/SHA256.txt)
+[登録順とSHA-256](layouts/LAYOUTS.tsv) · [開発版9面の照合用ファイル](layouts/SHA256.txt) · [正式版ver270102](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/ver270102)
 
-Portal の公式エクスポートから取り出した8面の配置データです。下表は Request35 の登録順です。Portal で対応するマップを選び、各行の .spatial.json を読み込んでください。個別に保存する場合は GitHub の「Download raw file」を使用します。
+次の9面が開発版の対象です。比較しやすいように正式版と同じ順で掲載しています。**同じファイル名でも7面の内容が正式版と異なります。** 開発版の配置は開発版のスクリプトと組み合わせてください。正式版とデータが同じなのはベガス・ストリップとメトロです。
 
-| 順番 | マップID | Portal投入用 |
-| ---: | --- | --- |
-| 1 | MP_Abbasid | [Lab_MP_Abbasid_2.2.3.spatial.json](layouts/Lab_MP_Abbasid_2.2.3.spatial.json) |
-| 2 | MP_Capstone | [Lab_MP_Capstone_1.5.spatial.json](layouts/Lab_MP_Capstone_1.5.spatial.json) |
-| 3 | MP_Paradise | [Lab_MP_Paradise_1.2.spatial.json](layouts/Lab_MP_Paradise_1.2.spatial.json) |
-| 4 | MP_Plaza | [Lab_MP_Plaza_1.0.spatial.json](layouts/Lab_MP_Plaza_1.0.spatial.json) |
-| 5 | MP_Aftermath | [Lab_MP_Aftermath_1.3.spatial.json](layouts/Lab_MP_Aftermath_1.3.spatial.json) |
-| 6 | MP_Eastwood | [Lab_mp_eastwood_1.2.spatial.json](layouts/Lab_mp_eastwood_1.2.spatial.json) |
-| 7 | MP_Battery | [Lab_MP_Iberian_1.2.spatial.json](layouts/Lab_MP_Iberian_1.2.spatial.json) |
-| 8 | MP_Aftermath_Portal | [Lab_MP_Metro_1.0.spatial.json](layouts/Lab_MP_Metro_1.0.spatial.json) |
+| 順番 | マップ | 内部ID | Dev40配置ファイル |
+| ---: | --- | --- | --- |
+| 1 | リベレーションピーク | MP_Capstone | [Lab_MP_Capstone_1.6.spatial.json](layouts/Lab_MP_Capstone_1.6.spatial.json) |
+| 2 | ベガス・ストリップ | MP_Paradise | [Lab_MP_Paradise_1.3.spatial.json](layouts/Lab_MP_Paradise_1.3.spatial.json) |
+| 3 | ハーゲンタール基地 | MP_Subsurface | [Lab_MP_Subsurface_1.0.spatial.json](layouts/Lab_MP_Subsurface_1.0.spatial.json) |
+| 4 | カイロ・バザール | MP_Plaza | [Lab_MP_Plaza_1.1.spatial.json](layouts/Lab_MP_Plaza_1.1.spatial.json) |
+| 5 | エンパイア・ステート | MP_Aftermath | [Lab_MP_Aftermath_1.3.spatial.json](layouts/Lab_MP_Aftermath_1.3.spatial.json) |
+| 6 | カイロ包囲戦 | MP_Abbasid | [Lab_MP_Abbasid_2.2.4.spatial.json](layouts/Lab_MP_Abbasid_2.2.4.spatial.json) |
+| 7 | イーストウッド | MP_Eastwood | [Lab_mp_eastwood_1.3.spatial.json](layouts/Lab_mp_eastwood_1.3.spatial.json) |
+| 8 | イベリア攻勢 | MP_Battery | [Lab_MP_Iberian_1.3.spatial.json](layouts/Lab_MP_Iberian_1.3.spatial.json) |
+| 9 | BELLUM1988のオペレーション・メトロ | MP_Aftermath_Portal | [Lab_MP_Metro_1.0.spatial.json](layouts/Lab_MP_Metro_1.0.spatial.json) |
 
-ver261220 と Request35 は同じ8ファイルを使用し、登録順が異なります。Godot 編集用の .tscn、ゲーム本体の地形や建物、サーバー設定は含みません。
+## 以前の配置資料
 
-## 旧版の資料
+下記は旧8面版の資料です。過去のファイルは比較用です。現在の導入には上表の9面を使います。
 
 TOKAI Conquest 2.4.0と2.5.0の手動Release ZIPには、同一内容の7組のMAPファイルが収録されています。各組は、Portalアップロード用の `.spatial.json` とGodot編集用の `.tscn` です。
 

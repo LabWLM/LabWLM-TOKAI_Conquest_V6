@@ -1,0 +1,26 @@
+{"name":"19:15 to 32:32 before 15s, 24 people","ok":true,"result":{"first":2,"last":2.5,"h":[12,12],"summary":{"eligible":24,"pairs":0,"waits":0,"sent":10,"confirmed":10,"kept":14,"failed":0,"blocked":0,"notSent":0,"fullOrUnknown":false}}}
+{"name":"full at 0s","ok":true,"result":{"eligible":24,"pairs":0,"waits":4,"sent":0,"confirmed":0,"kept":14,"failed":0,"blocked":10,"notSent":10,"fullOrUnknown":true}}
+{"name":"64 humans","ok":true}
+{"name":"full before qualification","ok":true}
+{"name":"vacancy after full","ok":true,"result":{"eligible":16,"pairs":0,"waits":0,"sent":8,"confirmed":8,"kept":8,"failed":0,"blocked":0,"notSent":0,"fullOrUnknown":false}}
+{"name":"single vacancy, delayed acknowledgement","ok":true}
+{"name":"refusal void","ok":true}
+{"name":"refusal throw","ok":true}
+{"name":"ID, team and classification unknown; no fabricated AI","ok":true}
+{"name":"read failure and recovery","ok":true}
+{"name":"new cohort at 7s and 14.75s","ok":true,"result":{"h":[7,7],"gate":[[0,false],[17.75,true]]}}
+{"name":"late classification, no AI transfer","ok":true,"result":4.5}
+{"name":"solo and bots only","ok":true}
+{"name":"30Hz timing","ok":true,"result":{"first":0,"last":15}}
+{"name":"30Hz with staircase match seconds","ok":true,"result":{"lastMs":15000}}
+{"name":"missing clock","ok":true}
+{"name":"deployment during roster collection","ok":true}
+{"name":"round ends before or during dispatch","ok":true}
+{"name":"log sink failure cannot affect assignment","ok":true}
+{"name":"overwritten assignment distinguished from success","ok":true}
+{"name":"multiple arrivals, different seeds","ok":true}
+{"name":"two humans leave one side before final vacancy check","ok":true,"result":{"h":[7,7],"summary":{"eligible":14,"pairs":0,"waits":0,"sent":9,"confirmed":9,"kept":5,"failed":0,"blocked":0,"notSent":0,"fullOrUnknown":false}}}
+{"name":"confirmed departure, ID reused by a BOT","ok":true}
+{"name":"mixed delayed acknowledgement before 30Hz backfill","ok":true}
+{"name":"readable humans but a temporarily unavailable soldier state","ok":true}
+{"total":25,"failed":0}

@@ -1,0 +1,45 @@
+PASS final score internalWrite / recover=true
+PASS final score internalWrite / recover=false
+PASS final score internalRead / recover=true
+PASS final score internalRead / recover=false
+PASS final score sdkWrite / recover=true
+PASS final score sdkWrite / recover=false
+PASS final score sdkRead / recover=true
+PASS final score sdkRead / recover=false
+PASS neutral team transient recovery produces draw
+PASS neutral team permanent failure does not invent winner
+PASS wrong team reference cannot turn draw into win
+PASS death with persistent variable read failure selects authoritative ledger and debits once
+PASS R1 clock/score anomaly does not end: zero
+PASS R1 clock/score anomaly does not end: bothZero
+PASS R1 clock/score anomaly does not end: badElapsed
+PASS R1 clock/score anomaly does not end: badRemaining
+PASS R1 clock/score anomaly does not end: readThrow
+PASS R1 clock/score anomaly does not end: negative
+PASS R1 clock/score anomaly does not end: rawFalseZero
+PASS short ticket-driven match ends despite both invalid clocks
+PASS coherent R1 timeout uses greater balance
+PASS engine/manual end during pending finalization cannot trigger a second result
+PASS unverified close does not carry old scores into next round
+PASS hung pre-dispatch Wait has bounded global poll fallback
+PASS unresolved objective identity does not suppress death ticket debit
+PASS official Abbasid enum and inferred identical ticket behavior
+PASS official Aftermath enum and inferred identical ticket behavior
+PASS official Capstone enum and inferred identical ticket behavior
+PASS official eastwood enum and inferred identical ticket behavior
+PASS official Iberian enum and inferred identical ticket behavior
+PASS official Metro enum and inferred identical ticket behavior
+PASS official Paradise enum and inferred identical ticket behavior
+PASS official Plaza enum and inferred identical ticket behavior
+PASS official Subsurface enum and inferred identical ticket behavior
+PASS Metro A position unavailable, alternate B/C match
+PASS Metro direct A handle unavailable, roster fallback
+PASS known Aftermath family with only reliable Metro A retains normal rate
+PASS unknown enum with only one anchor does not guess count
+PASS all Metro position readings fail, no invented missing objectives
+PASS conflicting independent layout anchors fail closed
+PASS late Metro identity recovery resumes without retroactive deduction
+PASS confirmed Metro with incomplete actual roster preserves missing-point bounds
+PASS non-layout objective handles cannot inflate Metro count or alter deductions
+PASS Metro unchanged coefficient and three-objective game balance
+{"total":44,"failed":0}

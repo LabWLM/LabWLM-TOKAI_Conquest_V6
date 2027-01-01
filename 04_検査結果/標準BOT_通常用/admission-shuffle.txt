@@ -1,0 +1,35 @@
+{"name":"a mixed team before the first clock tick","ok":true,"result":{"tag":"P3MIX40","key":0,"ms":24000,"stage":"gate","outcome":"mixed","n":16,"missing":0,"matrix":[[4,4],[4,4]],"before":[8,8],"after":[8,8],"sent":8,"early":8,"requestedHere":8,"confirmed":8,"unexpected":0,"changedAfterGate":0,"moved":8,"movedPct":50,"pairs":56,"split":32,"splitPct":57.1,"humans":[8,8],"unidentified":0,"blocked":0}}
+{"name":"fill finishes before OnGameModeStarted","ok":true}
+{"name":"same players at start, no second draw","ok":true}
+{"name":"initially all unassigned","ok":true}
+{"name":"never transfer the only human","ok":true}
+{"name":"full before arrival","ok":true}
+{"name":"one vacancy opens while loading","ok":true}
+{"name":"delayed readback with one free seat","ok":true}
+{"name":"first refusal is not a successful switch","ok":true}
+{"name":"recover after a refused first attempt without retrying the same person","ok":true,"result":{"tag":"P3MIX40","key":0,"ms":24000,"stage":"gate","outcome":"mixed","n":16,"missing":0,"matrix":[[4,4],[4,4]],"before":[8,8],"after":[8,8],"sent":9,"early":1,"requestedHere":9,"confirmed":8,"unexpected":0,"changedAfterGate":0,"moved":8,"movedPct":50,"pairs":56,"split":32,"splitPct":57.1,"humans":[8,8],"unidentified":0,"blocked":0}}
+{"name":"a refused transfer with only one vacancy leaves that seat reserved","ok":true}
+{"name":"at parity avoid an unreturnable exchange shortly before backfill","ok":true}
+{"name":"refused second leg cannot snowball","ok":true,"result":{"tag":"P3MIX40","key":0,"ms":24000,"stage":"gate","outcome":"mixed","n":16,"missing":0,"matrix":[[4,4],[4,4]],"before":[8,8],"after":[8,8],"sent":9,"early":9,"requestedHere":9,"confirmed":8,"unexpected":0,"changedAfterGate":0,"moved":8,"movedPct":50,"pairs":56,"split":32,"splitPct":57.1,"humans":[8,8],"unidentified":0,"blocked":0}}
+{"name":"initial unknown type is not converted to a human","ok":true}
+{"name":"a first life before join cannot be moved","ok":true}
+{"name":"overwritten before release","ok":true}
+{"name":"overwritten at deploy","ok":true}
+{"name":"no amplification if only sides flip","ok":true}
+{"name":"log sink throws, decisions unchanged","ok":true}
+{"name":"asymmetric arrival with room","ok":true}
+{"name":"2 real players 1 per team cannot mix","ok":true}
+{"name":"three people can split former teammates while keeping a one-person gap","ok":true}
+{"name":"one-sided groups use randomized identities, not registration order","ok":true,"result":{"distinct":8}}
+{"name":"no lone human is moved into a larger full-opponent group","ok":true}
+{"name":"a spare seat is used despite an unresolved occupant when the human gap is certain","ok":true}
+{"name":"uncertain two-person advantage does not qualify for a unilateral move","ok":true}
+{"name":"balance respects an unassigned human even when all known players are on one side","ok":true}
+{"name":"unknown occupants are not authorizations to use the last seat","ok":true}
+{"name":"first move is never sent to the larger side with one person difference","ok":true}
+{"name":"preserve both original groups through the final four arrivals on one side","ok":true,"result":[[1,0,[10,10],[10,10],6,"mixed"],[1,80,[10,10],[10,10],6,"mixed"],[2,0,[10,10],[10,10],6,"mixed"],[2,80,[10,10],[10,10],6,"mixed"]]}
+{"name":"last vacancy is not a license to change team after first spawn","ok":true,"result":[[1,250,17000],[1,1800,18250],[1,3100,19000],[2,250,17000],[2,1800,18250],[2,3100,19000]]}
+{"name":"a refused last move releases everyone at a bounded time","ok":true,"result":{"release":19000}}
+{"name":"Start after bounded pre observer","ok":true}
+{"name":"teardown before Start cancels observer","ok":true}
+{"total":34,"failed":0}

@@ -1,0 +1,26 @@
+{"name":"direct ref stable time","pass":true}
+{"name":"fresh wrappers SDK true bounded single compare per row","pass":true}
+{"name":"same snapshot positive owner proof skips redundant compare","pass":true}
+{"name":"stale owner proof does not override direct false","pass":true}
+{"name":"unrelated bare witness cannot override false","pass":true}
+{"name":"SDK comparison throw and unknown reject","pass":true}
+{"name":"invalid observed or owner wrapper rejects even supplied proof","pass":true}
+{"name":"leave pending clears attribution at sample and award","pass":true}
+{"name":"change pending blocks both fast and fresh award/observation","pass":true}
+{"name":"award before first sample stays global unknown","pass":true}
+{"name":"fresh award exactly one candidate and flag accounting, no persistent refs","pass":true}
+{"name":"cached distinct wrapper award revalidates one positive compare, no scan","pass":true}
+{"name":"cached wrapper later false or throw cannot inherit snapshot proof","pass":true}
+{"name":"invalid cached wrapper or invalid owner does not credit","pass":true}
+{"name":"ID reuse rejects old cache without fallback and preserves previous alias","pass":true}
+{"name":"same ref double observation counts one interval","pass":true}
+{"name":"SDK positive distinct wrappers repeated identical evidence counts one","pass":true}
+{"name":"distinct person same ID quarantines first and later, prior row dirty","pass":true}
+{"name":"same ref conflicting side/kind rejects both","pass":true}
+{"name":"actual B20 duplicate conflict keeps population legacy first row but CA excludes first","pass":true}
+{"name":"actual B20 same-owner witness reused only for that sampled generation","pass":true}
+{"name":"actual B20 mix witness distinct from owner is no identity proof","pass":true}
+{"name":"incomplete/missing/team boundary gap and no stale award; fresh stable next state","pass":true}
+{"name":"retirement and round reset protect different life and old references","pass":true}
+{"name":"all eligible award points preserved across good, false, throw, dirty and unknown flags","pass":true}
+{"tests":25,"failures":0}

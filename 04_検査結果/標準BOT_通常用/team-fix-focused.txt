@@ -1,0 +1,144 @@
+{"script":"script.ts","sha256":"c7642b3c1f2eee3ee05c87099f3d708891fc6473f64d05afcef572fadbc7172b","exports":36}
+{"name":"opening/full","pass":true,"detail":{"summary":{"tag":"R35-SHUFFLE","eligible":24,"pairs":0,"waits":4,"sent":0,"confirmed":0,"kept":14,"failed":0,"blocked":10,"notSent":10,"fullOrUnknown":true},"roster":64,"elapsed":16.5}}
+{"name":"opening/free","pass":true,"detail":{"summary":{"tag":"R35-SHUFFLE","eligible":24,"pairs":0,"waits":0,"sent":10,"confirmed":10,"kept":14,"failed":0,"blocked":0,"notSent":0,"fullOrUnknown":false},"roster":63,"elapsed":16.5}}
+{"name":"opening/appears","pass":true,"detail":{"summary":{"tag":"R35-SHUFFLE","eligible":24,"pairs":0,"waits":1,"sent":10,"confirmed":10,"kept":14,"failed":0,"blocked":0,"notSent":0,"fullOrUnknown":false},"roster":63,"elapsed":16.75}}
+{"name":"opening/unknown","pass":true,"detail":{"summary":{"tag":"R35-SHUFFLE","eligible":24,"pairs":0,"waits":4,"sent":0,"confirmed":0,"kept":14,"failed":0,"blocked":10,"notSent":10,"fullOrUnknown":true},"roster":64,"elapsed":16.5}}
+{"name":"opening/invalid","pass":true,"detail":{"summary":{"tag":"R35-SHUFFLE","eligible":24,"pairs":0,"waits":0,"sent":0,"confirmed":0,"kept":14,"failed":0,"blocked":10,"notSent":10,"fullOrUnknown":true},"roster":64,"elapsed":15.5}}
+{"name":"opening/duplicate","pass":true,"detail":{"summary":{"tag":"R35-SHUFFLE","eligible":24,"pairs":0,"waits":0,"sent":0,"confirmed":0,"kept":14,"failed":0,"blocked":10,"notSent":10,"fullOrUnknown":true},"roster":64,"elapsed":15.5}}
+{"name":"late/full","pass":true,"detail":{"mode":"full","sent":[],"result":{"tag":"P3TEAM","t":111,"id":100,"kind":"late","origin":"predeploy","event":"result","why":"team_full","from":1,"to":2,"gate":1,"actual":1},"locks":0}}
+{"name":"late/appears","pass":true,"detail":{"mode":"appears","sent":[{"id":100,"from":1,"to":2,"t":108}],"result":{"tag":"P3TEAM","t":110,"id":100,"kind":"late","origin":"predeploy","event":"result","why":"confirmed","from":1,"to":2,"gate":2,"actual":2},"locks":0}}
+{"name":"late/keep","pass":true,"detail":{"mode":"keep","sent":[],"result":{"tag":"P3TEAM","t":105,"id":100,"kind":"late","origin":"predeploy","event":"result","why":"balance_keep","from":1,"to":1,"gate":1,"actual":1},"locks":0}}
+{"name":"late/unknown","pass":true,"detail":{"mode":"unknown","sent":[],"result":{"tag":"P3TEAM","t":105,"id":100,"kind":"late","origin":"predeploy","event":"result","why":"unclassified","from":1,"to":0,"actual":1},"locks":0}}
+{"name":"late/deployEarly","pass":true,"detail":{"mode":"deployEarly","sent":[],"result":{"tag":"P3TEAM","t":102,"id":100,"kind":"late","origin":"predeploy","event":"result","why":"already_deployed","from":1,"to":0,"actual":1},"locks":0}}
+{"name":"late/unlockRetry","pass":true,"detail":{"mode":"unlockRetry","sent":[{"id":100,"from":1,"to":2,"t":108}],"result":{"tag":"P3TEAM","t":110,"id":100,"kind":"late","origin":"predeploy","event":"result","why":"confirmed","from":1,"to":2,"gate":2,"actual":2},"locks":0}}
+{"name":"late/setException","pass":true,"detail":{"mode":"setException","sent":[{"id":100,"to":2}],"result":{"tag":"P3TEAM","t":115,"id":100,"kind":"late","origin":"predeploy","event":"result","why":"exception","from":1,"to":2,"gate":1,"actual":1},"locks":0}}
+{"name":"late/two pending joins share only one real vacancy","pass":true,"detail":{"sent":[{"id":100,"from":1,"to":2,"t":105}],"actual":[2,1],"locks":0}}
+{"name":"late/round rollover cancels old gated request","pass":true,"detail":{"sent":[],"locks":0}}
+{"name":"late/stable tie random excludes joiner","pass":true,"detail":"tie selected once per request"}
+{"name":"late/old actor cannot clear another request","pass":true,"detail":"stale actor ignored"}
+{"name":"points/retry exact 998 and 999 without input claim","pass":true,"detail":{"reads":3,"enabled":[[999,true],[998,true]]}}
+{"name":"manual/disabled","pass":true,"detail":{"releases":0,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E_denied","disabled",null]],"tickets":[1000,900]}}
+{"name":"manual/notLive","pass":true,"detail":{"releases":0,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E_denied","not_live",null]],"tickets":[1000,900]}}
+{"name":"manual/bot","pass":true,"detail":{"releases":0,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E_denied","not_confirmed_human",null]],"tickets":[1000,900]}}
+{"name":"manual/notDeployed","pass":true,"detail":{"releases":0,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E_denied","not_deployed",null]],"tickets":[1000,900]}}
+{"name":"manual/dead","pass":true,"detail":{"releases":0,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E_denied","not_alive",null]],"tickets":[1000,900]}}
+{"name":"manual/unknownTeam","pass":true,"detail":{"releases":0,"sent":[],"side":0,"events":[["E_entry",null,null],["E_location",null,null],["E_denied","team_unknown",null]],"tickets":[1000,900]}}
+{"name":"manual/equal","pass":true,"detail":{"releases":0,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E",null,null],["E_denied","tickets",null]],"tickets":[1000,1000]}}
+{"name":"manual/losing","pass":true,"detail":{"releases":0,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E",null,null],["E_denied","tickets",null]],"tickets":[1000,1100]}}
+{"name":"manual/active","pass":true,"detail":{"releases":0,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E_denied","active_move",null]],"tickets":[1000,900]}}
+{"name":"manual/full","pass":true,"detail":{"releases":0,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E",null,null],["team_full",null,"manual_entry"],["E_denied","team_full",null]],"tickets":[1000,900]}}
+{"name":"manual/noAck","pass":true,"detail":{"releases":1,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E",null,null],["capacity_pass",null,"manual_entry"],["capacity_pass",null,"manual_undeploy"],["request",null,null],["release_evidence",null,null],["expired",null,null]],"tickets":[1000,900]}}
+{"name":"manual/fillAfterAck","pass":true,"detail":{"releases":1,"sent":[],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E",null,null],["capacity_pass",null,"manual_entry"],["capacity_pass",null,"manual_undeploy"],["request",null,null],["ack",null,null],["team_full",null,"manual_set"]],"tickets":[1000,900]}}
+{"name":"manual/setRefused","pass":true,"detail":{"releases":1,"sent":[{"id":71,"to":2}],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E",null,null],["capacity_pass",null,"manual_entry"],["capacity_pass",null,"manual_undeploy"],["request",null,null],["ack",null,null],["capacity_pass",null,"manual_set"],["set",null,null],["deploy_block",null,null],["verify",null,null],["carry_reservation","manual_unconfirmed",null],["deploy_allow",null,null]],"tickets":[1000,900]}}
+{"name":"manual/setException","pass":true,"detail":{"releases":1,"sent":[{"id":71,"to":2}],"side":1,"events":[["E_entry",null,null],["E_location",null,null],["E",null,null],["capacity_pass",null,"manual_entry"],["capacity_pass",null,"manual_undeploy"],["request",null,null],["ack",null,null],["capacity_pass",null,"manual_set"],["set",null,null],["exception",null,null],["deploy_block",null,null],["verify",null,null],["carry_reservation","manual_unconfirmed",null],["deploy_allow",null,null]],"tickets":[1000,900]}}
+{"name":"manual/success","pass":true,"detail":{"releases":1,"sent":[{"id":71,"from":1,"to":2,"t":100.1}],"side":2,"events":[["E_entry",null,null],["E_location",null,null],["E",null,null],["capacity_pass",null,"manual_entry"],["capacity_pass",null,"manual_undeploy"],["request",null,null],["ack",null,null],["capacity_pass",null,"manual_set"],["set",null,null],["verify",null,null],["hud",null,null]],"tickets":[1000,899]}}
+{"name":"manual/wrongPoint","pass":true,"detail":{"releases":0,"sent":[],"side":1,"events":[],"tickets":[1000,900]}}
+{"name":"admission/normal","pass":true,"detail":{"mode":"normal","toggles":[[93,false,100],[93,true,107]],"sent":[{"id":93,"from":1,"to":2,"t":105}],"side":2}}
+{"name":"admission/transient","pass":true,"detail":{"mode":"transient","toggles":[[93,false,100],[93,true,107]],"sent":[{"id":93,"from":1,"to":2,"t":105}],"side":2}}
+{"name":"admission/unavailable","pass":true,"detail":{"mode":"unavailable","toggles":[[93,false,100],[93,true,114.75]],"sent":[],"side":1}}
+{"name":"admission/full","pass":true,"detail":{"mode":"full","toggles":[[93,false,100],[93,true,111]],"sent":[],"side":1}}
+{"name":"admission/unknownThenHuman","pass":true,"detail":{"mode":"unknownThenHuman","toggles":[[93,false,100],[93,true,107]],"sent":[{"id":93,"from":1,"to":2,"t":105}],"side":2}}
+{"name":"admission/aliveBeforeCallback","pass":true,"detail":{"mode":"aliveBeforeCallback","toggles":[],"sent":[],"side":1}}
+{"name":"admission/deployDuringRead","pass":true,"detail":{"mode":"deployDuringRead","toggles":[[93,false,100],[93,true,101.25]],"sent":[],"side":1}}
+{"name":"late/wave 1 normal","pass":true,"detail":{"n":12,"from":1,"people":[10,10],"attempted":6,"latest":7.75}}
+{"name":"late/wave 1 slow","pass":true,"detail":{"n":16,"from":1,"people":[12,12],"attempted":8,"latest":8.75}}
+{"name":"late/wave 1 rejected","pass":true,"detail":{"n":12,"from":1,"people":[10,10],"attempted":7,"latest":15}}
+{"name":"late/wave 2 normal","pass":true,"detail":{"n":12,"from":2,"people":[10,10],"attempted":6,"latest":7.75}}
+{"name":"late/wave 2 slow","pass":true,"detail":{"n":16,"from":2,"people":[12,12],"attempted":8,"latest":8.75}}
+{"name":"late/wave 2 rejected","pass":true,"detail":{"n":12,"from":2,"people":[10,10],"attempted":7,"latest":15}}
+{"name":"late/classification human","pass":true,"detail":{"mode":"human","toggles":[[false,0],[true,7]],"sent":[{"id":90,"from":1,"to":2,"t":105}]}}
+{"name":"late/classification slow","pass":true,"detail":{"mode":"slow","toggles":[[false,0],[true,7]],"sent":[{"id":90,"from":1,"to":2,"t":105}]}}
+{"name":"late/classification bot","pass":true,"detail":{"mode":"bot","toggles":[[false,0],[true,1]],"sent":[]}}
+{"name":"late/classification unknown","pass":true,"detail":{"mode":"unknown","toggles":[[false,0],[true,5]],"sent":[]}}
+{"name":"late/classification early","pass":true,"detail":{"mode":"early","toggles":[[false,0],[true,0.25]],"sent":[]}}
+{"name":"manual/last seat vs late true false","pass":true,"detail":{"manualFirst":true,"fill":false,"sent":[{"id":71,"from":1,"to":2,"t":105}],"undeployed":[71]}}
+{"name":"manual/last seat vs late false false","pass":true,"detail":{"manualFirst":false,"fill":false,"sent":[{"id":350,"from":1,"to":2,"t":105}],"undeployed":[]}}
+{"name":"manual/last seat vs late true true","pass":true,"detail":{"manualFirst":true,"fill":true,"sent":[],"undeployed":[71]}}
+{"name":"manual/recheck joining","pass":true,"detail":{"stage":"joining","releases":0,"sent":[]}}
+{"name":"manual/recheck tie","pass":true,"detail":{"stage":"tie","releases":1,"sent":[]}}
+{"name":"manual/recheck lead_lost","pass":true,"detail":{"stage":"lead_lost","releases":1,"sent":[]}}
+{"name":"manual/repeated callback while waiting for ACK","pass":true,"detail":{"sent":[{"id":71,"from":1,"to":2,"t":100.19999999999999}],"releases":1}}
+{"name":"overlap/1/manualNoAck","pass":true,"detail":{"sent":[],"people":[2,2]}}
+{"name":"overlap/1/manualOK","pass":true,"detail":{"sent":[[80,2,104.4],[81,1,107]],"people":[2,2]}}
+{"name":"overlap/1/manualReject","pass":true,"detail":{"sent":[[80,2,104.4]],"people":[2,2]}}
+{"name":"overlap/1/manualUndo","pass":true,"detail":{"sent":[[80,2,104.4]],"people":[2,2]}}
+{"name":"overlap/1/reject","pass":true,"detail":{"sent":[[80,2,105]],"people":[2,1]}}
+{"name":"overlap/1/undo","pass":true,"detail":{"sent":[[80,2,105],[81,2,109.5]],"people":[2,2]}}
+{"name":"overlap/2/manualNoAck","pass":true,"detail":{"sent":[],"people":[2,2]}}
+{"name":"overlap/2/manualOK","pass":true,"detail":{"sent":[[80,1,104.4],[81,2,107]],"people":[2,2]}}
+{"name":"overlap/2/manualReject","pass":true,"detail":{"sent":[[80,1,104.4]],"people":[2,2]}}
+{"name":"overlap/2/manualUndo","pass":true,"detail":{"sent":[[80,1,104.4]],"people":[2,2]}}
+{"name":"overlap/2/reject","pass":true,"detail":{"sent":[[80,1,105]],"people":[1,2]}}
+{"name":"overlap/2/undo","pass":true,"detail":{"sent":[[80,1,105],[81,1,109.5]],"people":[2,2]}}
+{"name":"identity/unknown","pass":true,"detail":{"side":2,"locked":true,"released":true}}
+{"name":"identity/invalid","pass":true,"detail":{"side":2,"locked":true,"released":true}}
+{"name":"identity/reuseRelease","pass":true,"detail":{"side":2,"locked":true,"released":true}}
+{"name":"identity/reuseLive","pass":true,"detail":{"side":2,"locked":true,"released":true}}
+{"name":"identity/revived","pass":true,"detail":{"side":1,"locked":false,"released":true}}
+{"name":"identity/expire","pass":true,"detail":{"side":1,"locked":true,"released":true}}
+{"name":"HQ signals/staleAck","pass":true,"detail":{"mode":"staleAck","sets":[],"locked":false,"score":[999,900]}}
+{"name":"HQ signals/staleDied","pass":true,"detail":{"mode":"staleDied","sets":[[1,2,false,false]],"locked":false,"score":[1000,899]}}
+{"name":"HQ signals/lagLive","pass":true,"detail":{"mode":"lagLive","sets":[[1,2,false,false]],"locked":false,"score":[1000,899]}}
+{"name":"HQ signals/transientAlive","pass":true,"detail":{"mode":"transientAlive","sets":[[1,2,false,false]],"locked":false,"score":[1000,899]}}
+{"name":"HQ signals/revive","pass":true,"detail":{"mode":"revive","sets":[],"locked":false,"score":[999,900]}}
+{"name":"HQ signals/ai","pass":true,"detail":{"mode":"ai","sets":[],"locked":false,"score":[999,900]}}
+{"name":"HQ signals/respawn","pass":true,"detail":{"mode":"respawn","sets":[],"locked":false,"score":[999,900]}}
+{"name":"HQ signals/alive","pass":true,"detail":{"mode":"alive","sets":[],"locked":false,"score":[999,900]}}
+{"name":"HQ signals/duplicateJoin","pass":true,"detail":{"mode":"duplicateJoin","sets":[[1,2,false,false]],"locked":false,"score":[1000,899]}}
+{"name":"HQ signals/realDied","pass":true,"detail":{"mode":"realDied","sets":[],"locked":false,"score":[998,900]}}
+{"name":"HQ signals/lagTeam","pass":true,"detail":{"mode":"lagTeam","sets":[[1,2,false,false]],"locked":true,"score":[1000,899]}}
+{"name":"HQ signals/unlock","pass":true,"detail":{"mode":"unlock","sets":[[1,2,false,false]],"locked":true,"score":[1000,899]}}
+{"name":"HQ signals/queuedThrow","pass":true,"detail":{"mode":"queuedThrow","sets":[[1,2,false,false]],"locked":true,"score":[1000,899]}}
+{"name":"HQ pending/secondEarly","pass":true,"detail":{"mode":"secondEarly","sets":[[1,2,false]],"blocked":false}}
+{"name":"HQ pending/secondLate","pass":true,"detail":{"mode":"secondLate","sets":[[1,2,false]],"blocked":false}}
+{"name":"HQ pending/leave","pass":true,"detail":{"mode":"leave","sets":[[1,2,false]],"blocked":true}}
+{"name":"HQ pending/replace","pass":true,"detail":{"mode":"replace","sets":[[1,2,false]],"blocked":false}}
+{"name":"HQ pending/oldDeploy","pass":true,"detail":{"mode":"oldDeploy","sets":[[1,2,false]],"blocked":true}}
+{"name":"HQ pending/oldRevive","pass":true,"detail":{"mode":"oldRevive","sets":[[1,2,false]],"blocked":true}}
+{"name":"HQ pending/delayedNotice","pass":true,"detail":{"mode":"delayedNotice","sets":[[1,2,false]],"blocked":true}}
+{"name":"HQ pending/earlyNotice","pass":true,"detail":{"mode":"earlyNotice","sets":[[1,2,false]],"blocked":true}}
+{"name":"HQ pending/syncNotice","pass":true,"detail":{"mode":"syncNotice","sets":[[1,2,false]],"blocked":true}}
+{"name":"HQ down/atEntry","pass":true,"detail":{"stage":"atEntry","calls":[],"events":["E_entry","E_location","E_denied","point_setup","point_setup","point_setup","point_setup"]}}
+{"name":"HQ down/old","pass":true,"detail":{"stage":"old","calls":["release"],"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","abort","point_setup","point_setup"]}}
+{"name":"HQ down/atRelease","pass":true,"detail":{"stage":"atRelease","calls":["release"],"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","abort","point_setup","point_setup"]}}
+{"name":"HQ down/afterAck","pass":true,"detail":{"stage":"afterAck","calls":["release"],"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","ack","abort","point_setup","point_setup","point_setup","point_setup"]}}
+{"name":"switch notice/readonly and unknown actor","pass":true,"detail":[{"tag":"P3SW40","t":100,"wall":1798832165790,"id":71,"notice":2,"actual":1,"context":"none","phase":"none","target":0,"gated":false,"alive":true}]}
+{"name":"late readback/delayed","pass":true,"detail":{"mode":"delayed","calls":[[96,2,105]],"allowed":[108.25],"reason":"confirmed","side":2}}
+{"name":"late readback/queuedThrow","pass":true,"detail":{"mode":"queuedThrow","calls":[[96,2,105]],"allowed":[108.25],"reason":"confirmed","side":2}}
+{"name":"late readback/rejected","pass":true,"detail":{"mode":"rejected","calls":[[96,2,105]],"allowed":[115],"reason":"exception","side":1}}
+{"name":"late readback/invalid","pass":true,"detail":{"mode":"invalid","calls":[[96,2,105]],"allowed":[108.25],"reason":"confirmed","side":2}}
+{"name":"late readback/idError","pass":true,"detail":{"mode":"idError","calls":[[96,2,105]],"allowed":[108.25],"reason":"confirmed","side":2}}
+{"name":"late readback/override","pass":true,"detail":{"mode":"override","calls":[[96,2,105]],"allowed":[115],"reason":"overwritten_or_unstable","side":1}}
+{"name":"late readback/settles","pass":true,"detail":{"mode":"settles","calls":[[96,2,105]],"allowed":[109.5],"reason":"confirmed","side":2}}
+{"name":"HQ release/sticky","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_confirmed","ack","capacity_pass","set","verify","hud","point_setup","point_setup"],"sent":[[2,1]]}}
+{"name":"HQ release/ordinary","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_confirmed","ack","capacity_pass","set","verify","hud","point_setup","point_setup"],"sent":[[2,1]]}}
+{"name":"HQ release/missing","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_confirmed","ack","capacity_pass","set","verify","hud","point_setup","point_setup"],"sent":[[2,1]]}}
+{"name":"HQ release/slow","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_confirmed","ack","capacity_pass","set","verify","hud","point_setup","point_setup"],"sent":[[2,1]]}}
+{"name":"HQ release/realTwice","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_confirmed","ack","capacity_pass","set","verify","hud","point_setup","point_setup"],"sent":[[2,1]]}}
+{"name":"HQ release/old","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","stale_release","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/staleFalse","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","stale_release","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/oneFrame","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","stale_release","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/noEvent","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/normalPosition","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","stale_release","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/normalInventory","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","stale_release","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/slotError","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","stale_release","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/posError","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","stale_release","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/invalidDistance","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","stale_release","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/down","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/patient","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/reviver","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/briefDown","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_evidence","expired","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/respawn","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","abort","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/revived","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","abort","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/returning","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_confirmed","ack","abort","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/refilled","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_confirmed","ack","team_full","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ release/tie","pass":true,"detail":{"events":["E_entry","E_location","E","capacity_pass","capacity_pass","request","point_setup","point_setup","release_confirmed","ack","abort","point_setup","point_setup"],"sent":[]}}
+{"name":"HQ locator/1","pass":true,"detail":["hq_change_team","hq_tied","hq_behind","hq_lead","hq_change_team"]}
+{"name":"HQ locator/2","pass":true,"detail":["hq_change_team","hq_tied","hq_behind","hq_lead","hq_change_team"]}
+{"name":"late notice/normal","pass":true,"detail":{"mode":"normal","labels":["deploy_balancing","late_verify"]}}
+{"name":"late notice/full","pass":true,"detail":{"mode":"full","labels":["deploy_balancing","late_capacity"]}}
+{"name":"late notice/opens","pass":true,"detail":{"mode":"opens","labels":["deploy_balancing","late_capacity","late_verify"]}}
+{"name":"late notice/exit","pass":true,"detail":{"mode":"exit","labels":["deploy_balancing"]}}
+{"name":"late notice/uiFail","pass":true,"detail":{"mode":"uiFail","labels":["deploy_balancing","late_verify"]}}
+{"name":"late notice/syncDeploy","pass":true,"detail":{"mode":"syncDeploy","labels":["deploy_balancing"]}}
+{"total":142,"failed":0}

@@ -1,0 +1,11 @@
+{"scriptSha":"c7642b3c1f2eee3ee05c87099f3d708891fc6473f64d05afcef572fadbc7172b","exports":36}
+{"name":"manual eligibility follows winning logical ledger, not reversed mirrors","pass":true,"detail":{"ledger":[1000,900],"sent":[[71,2]]}}
+{"name":"manual eligibility denies a logical losing side even if mirrors show lead","pass":true,"detail":{"ledger":[900,1000],"released":[]}}
+{"name":"manual eligibility survives unreadable mirror with available ledger","pass":true,"detail":{"ledger":[1000,900],"sent":[[71,2]]}}
+{"name":"manual pending release before final result cannot issue SetTeam afterward","pass":true,"detail":{"goal":[1],"ledger":[1000,0],"sent":[]}}
+{"name":"opening pending on capacity/qualification cannot dispatch into ended match","pass":true,"detail":{"sent":0,"waits":3,"stage":"observed"}}
+{"name":"unconfirmed transfer, redeploy, then death charges original side once and determines winner","pass":true,"detail":{"goal":[2],"ledger":[0,900]}}
+{"name":"Metro pressure and logical ticket condition stay consistent during manual transfer","pass":true,"detail":{"before":[1500,1048],"after":[1500,1048],"sent":[[71,2]]}}
+{"name":"Metro rollover to another map clears all manual reservations and initializes new ledger","pass":true,"detail":{"ledger":[1500,1500],"layout":5,"sent":[]}}
+{"name":"persistent final mirror fault never sends unsupported winner or admits manual move","pass":true,"detail":{"ledger":[1000,0],"sdk":[1000,900],"goal":[]}}
+{"total":9,"failed":0}

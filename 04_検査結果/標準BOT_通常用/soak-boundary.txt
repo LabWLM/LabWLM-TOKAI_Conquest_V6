@@ -8,7 +8,7 @@
   locks: 0,
   pending: 0,
   waits: 0,
-  ui: 89,
+  ui: 83,
   hud: 0
 }
 {
@@ -21,7 +21,7 @@
   locks: 0,
   pending: 0,
   waits: 0,
-  ui: 89,
+  ui: 83,
   hud: 0
 }
 {
@@ -34,7 +34,7 @@
   locks: 0,
   pending: 0,
   waits: 0,
-  ui: 89,
+  ui: 83,
   hud: 0
 }
 {
@@ -47,7 +47,7 @@
   locks: 0,
   pending: 0,
   waits: 0,
-  ui: 89,
+  ui: 83,
   hud: 0
 }
 {
@@ -60,7 +60,7 @@
   locks: 0,
   pending: 0,
   waits: 0,
-  ui: 89,
+  ui: 83,
   hud: 0
 }
 {
@@ -73,7 +73,7 @@
   locks: 0,
   pending: 0,
   waits: 0,
-  ui: 89,
+  ui: 83,
   hud: 0
 }
 {
@@ -86,7 +86,7 @@
   locks: 0,
   pending: 0,
   waits: 0,
-  ui: 89,
+  ui: 83,
   hud: 0
 }
 {
@@ -99,7 +99,7 @@
   locks: 0,
   pending: 0,
   waits: 0,
-  ui: 89,
+  ui: 83,
   hud: 0
 }
 {
@@ -112,7 +112,7 @@
   locks: 0,
   pending: 0,
   waits: 0,
-  ui: 89,
+  ui: 83,
   hud: 0
 }
 {
@@ -125,18 +125,28 @@
   locks: 0,
   pending: 0,
   waits: 0,
-  ui: 89,
+  ui: 83,
   hud: 0
 }
-summary 3f8d774a0f671b51499a6ecd7f3a39f476e22ac2800815dd6d12e41f7ca5c10d 2700 10 46775127 {
+summary c7642b3c1f2eee3ee05c87099f3d708891fc6473f64d05afcef572fadbc7172b 2700 10 40659470 {
+  '[PCONTRIB]': 1120,
   '[P3B20]': 910,
+  '[R22] layout_verified_Capstone': 10,
   '[OP08]': 110,
+  '[P3OPEN]': 610,
+  '[P3PRE40]': 10,
   '[P3TEAM-WINDOW]': 10,
-  '[P3TEAM]': 160,
+  '[P3TEAM]': 176,
+  '[P3MIX40]': 12,
+  '[R35-SHUFFLE] {"eligible":0,"pairs":0,"waits":0,"sent":0,"confirmed":0,"kept":0,': 10,
+  '[P3MOVE]': 60,
+  '[P3POST40]': 15,
   '[SQ2]': 900,
   '[SQ2H]': 900,
   '[SQ2A]': 5160,
   '[P3B20-TX]': 8,
+  '[P3FINAL]': 10,
+  '[P3RESULTVIEW]': 30,
   '[R22] end_return_unconfirmed_1': 1,
   '[R22] ending_event_1_after_returned': 1,
   '[R22] start_deferred_1': 1,

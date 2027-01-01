@@ -1,0 +1,3 @@
+{"map":true,"sdkCalls":168,"wallReadsAdded":8,"hctime":1,"ordinaryLogs":4}
+{"map":false,"sdkCalls":73,"wallReadsAdded":0,"hctime":0,"ordinaryLogs":2}
+{"tests":2,"failures":0}
