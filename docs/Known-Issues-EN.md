@@ -1,6 +1,12 @@
-# Known issues and fixes · ver261228
+# Known issues and fixes · ver270102
 
 [Home](../README.md#english) · [Guide](Portal-Guide-EN.md) · [日本語](Known-Issues-JA.md)
+
+Test builds showed both win and loss screens, ammo replenishment, vehicle boarding, JB-2 damage processing and artillery credit. The merged release with regular squad costs passed offline checks. Full online coverage of all nine maps is pending. The small JB-2 effect remains for a future update.
+
+Players reported a damaged deployment map and an ammo station going on cooldown before interaction in a test build. The cause and reproducibility on this release remain unknown. Full teams cannot swap players. Large late joins, HQ transfers and Metro ticket loss need further online checks.
+
+## Historical report for ver261228
 
 Updated December 28, 2026. The [previous report](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/blob/5aa236bb276f770007c7f5b52c7a6b0f67764353/docs/Known-Issues-EN.md) covers the December 25 online session and follow-up simulations. All 273 local checks passed on ver261228. Large online matches still need verification.
 

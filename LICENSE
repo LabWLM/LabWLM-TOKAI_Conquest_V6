@@ -19,3 +19,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Additional credits for TOKAI Conquest V6 (MIT)
+LabWLM — TOKAI Conquest V6 modifications and integration, 2026–2027.
+petra (GitHub: marituki) — end-of-round scoring basis, supply drop,
+armored transport, JB-2 and associated support logic, adapted by LabWLM.
+Source: https://github.com/marituki/-modified-by-petra-LabWLM-TOKAI_Conquest_V6
+Revision: e458bc6c475abcfcd15b11aecbd29625edba6136
+The original MIT notice above is retained in full.

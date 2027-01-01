@@ -1,10 +1,10 @@
-# TOKAI Conquest ver261228 の最新9マップ配置データ
+# TOKAI Conquest ver270102 の最新9マップ配置データ
 
 [MAP PACK v1.2.0（9マップ・Godot編集データ）をダウンロード](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/map-pack-v1.2.0/tokai-conquest-nine-map-pack-v1.2.0.zip) · [リリースノート](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/tag/map-pack-v1.2.0)
 
 [配置ファイル一覧](layouts/) · [SHA-256](layouts/SHA256.txt) · [日本語名・内部ID一覧（TSV）](layouts/LAYOUTS.tsv)
 
-2026年12月28日のPortal保存データと照合した登録順です。ハーゲンタール基地を9番目から3番目に移しました。旧9マップ版の各配置はそのまま使えます。新規導入には[ver261228の9マップ導入パック](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver261228/TOKAI-Conquest-ver261228-9maps-Complete-Pack.zip)を使用してください。
+2027年1月2日のPortal保存データと照合した登録順です。ver261228と同じくハーゲンタール基地は3番目です。旧9マップ版の各配置はそのまま使えます。新規導入には[ver270102の9マップ導入パック](https://github.com/LabWLM/LabWLM-TOKAI_Conquest_V6/releases/download/ver270102/TOKAI-Conquest-ver270102-9maps-Complete-Pack.zip)を使用してください。
 
 | 順番 | 日本語マップ名（Portal表示） | 内部マップID | Portal投入用 |
 | ---: | --- | --- | --- |

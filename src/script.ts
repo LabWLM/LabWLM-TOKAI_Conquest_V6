@@ -1778,12 +1778,9 @@ async function resupplyPlayerAmmo(player: mod.Player) {
     return;
   }
   ammoResupplyLastUsedByPlayerId.set(playerId, now);
-  for (const slot of AMMO_MAG_REFILL_SLOTS) {
-    try {
-      mod.SetInventoryMagazineAmmo(player, slot, AMMO_DIRECT_REFILL_AMOUNT);
-    } catch (_error) {
-      void _error;
-    }
+  if (refillPlayerAmmo(player) === 0) {
+    ammoResupplyLastUsedByPlayerId.delete(playerId);
+    return;
   }
   miniNote(player, "s324", AMMO_RESUPPLY_NOTICE_SECONDS);
 }
@@ -2224,6 +2221,15 @@ class TeamTickets {
     return balance;
   }
   score(team: mod.Team): number { return this.scoreForSide(teamId(team)); }
+  alignResultBasis(left: number, right: number) {
+    if (left === right) return;
+    // 目標を先に変える。0のままだと、点数を入れ直す間に両チームが目標に届いてしまう。
+    mod.SetGameModeTargetScore(Math.max(left, right));
+    for (const side of [1, 2]) mod.SetGameModeInitialScore(mod.GetTeam(side), 0);
+    // 開始点の変更で点数が0に戻る場合があるので入れ直す。発表直前にも再確認する。
+    const check = this.confirmFinalScores(left, right);
+    console.log("[RESULT] " + JSON.stringify({ scores: [left, right], target: Math.max(left, right), sdk: check.sdk }));
+  }
   confirmFinalScores(left: number, right: number) {
     const local: (number | null)[] = [null, null];
     const sdk: (number | null)[] = [null, null];
@@ -3982,6 +3988,7 @@ async function OngoingGlobal_End_Game_Action() {
   try {
     roundStep("pause", () => mod.PauseGameModeTime(true));
     roundStep("score_end", Scoreboard);
+    if (!shouldHoldEndPresentation()) roundStep("result_basis", () => tickets.alignResultBasis(left, right));
     // Retain the existing short boundary grace and deferred-start guard.
     await mod.Wait(1);
     if (!current() || shouldHoldEndPresentation()) return;
@@ -6278,6 +6285,7 @@ export function OnPlayerEarnedKill(
   const eventInfo = { eventPlayer, eventOtherPlayer, eventDeathType, eventWeaponUnlock };
   let eventNum = 0;
   OnPlayerEarnedKill_Earn_Kill(modlib.getPlayerCondition(eventPlayer, eventNum++), eventInfo);
+  k81Observe("earned",eventOtherPlayer,eventPlayer);
 }
 export function OnPlayerEarnedKillAssist(eventPlayer: mod.Player, eventOtherPlayer: mod.Player) {
   if (deferBoundaryLifecycle(() => OnPlayerEarnedKillAssist(eventPlayer, eventOtherPlayer))) return;
@@ -6350,6 +6358,7 @@ export async function OnPlayerDied(
   }
   if (observed) observed.suspectDeath = undefined;
   if (observed?.oob) DisableOutOfBounds({ eventPlayer });
+  k81Observe("died",eventPlayer,eventOtherPlayer);
   areaHit(eventPlayer, eventOtherPlayer, undefined, eventDeathType, true);
   slDeath(eventPlayer);
   tickets.noteDeath(eventPlayer);
@@ -6394,6 +6403,7 @@ export async function OnPlayerDamaged(
   eventWeaponUnlock: mod.WeaponUnlock
 ) {
   const eventInfo = { eventPlayer, eventOtherPlayer, eventDamageType, eventWeaponUnlock };
+  k81Observe("damaged",eventPlayer,eventOtherPlayer);
   areaHit(eventPlayer, eventOtherPlayer, eventDamageType);
 }
 export function OnPlayerDeployed(eventPlayer: mod.Player) {
@@ -6770,6 +6780,7 @@ function finishPlayerLeave(eventNumber: number, owner: RosterOwner) {
   enrolledIds.delete(eventNumber);
   earlyLife.delete(eventNumber);
   ammoResupplyLastUsedByPlayerId.delete(eventNumber);
+  supplyUsed.delete(eventNumber);
 }
 export function OnCapturePointCaptured(eventCapturePoint: mod.CapturePoint) {
   if (deferBoundaryLifecycle(() => OnCapturePointCaptured(eventCapturePoint))) return;
@@ -6875,6 +6886,7 @@ async function OnPlayerInteract_Team_Switcher_and_Repel_Logic(conditionState: an
 }
 export function OnVehicleDestroyed(eventVehicle: mod.Vehicle) {
   areaVehicleEvent(eventVehicle, "destroyed");
+  apcDestroyed(eventVehicle);
 }
 export function OnVehicleSpawned(eventVehicle: mod.Vehicle) {
   areaVehicleEvent(eventVehicle, "spawned");
@@ -7098,7 +7110,7 @@ class SquadScores {
   private readonly accounts = new Map<string, SquadAccount>();
   readonly views = new Map<
     number,
-    { player: mod.Player; widget: mod.UIWidget; points: number; choice: number; seconds: number }
+    { player: mod.Player; widget: mod.UIWidget; points: number; choice: number; seconds: number; privateKey?: string; privateAlpha?: number }
   >();
   get squadDeparted(): ReadonlySet<number> { return this.departedIds; }
   private readonly departedIds = new Set<number>();
@@ -7426,11 +7438,12 @@ class SquadScores {
     const points = h.v ?? -1;
     try {
       const req = h.q ? slBusy.get(h.q) : undefined;
-      const remaining = req && req.epoch === initialEpoch ? Math.ceil(req.due - slNow()) : 0;
+      const displayNow = req || g81Done.has(id) ? slNow() : 0;
+      const remaining = req && req.epoch === initialEpoch ? Math.ceil(req.due - displayNow) : 0;
       const seconds = req?.art?.index
         ? req.art.index
         : remaining > 0
-          ? Math.min(req?.sm ? SM_DELAY : ART.delay, remaining)
+          ? Math.min(req ? slDelay(req.choice) : 0, remaining)
           : 0;
       const choice =
         req && seconds
@@ -7440,8 +7453,13 @@ class SquadScores {
               ? slOptions.length
               : req.choice
           : -1;
-      const size = () => mod.CreateVector(seconds ? 411 : 214, 32, 0);
+      const personal = req || g81Done.has(id) ? g81PersonalLabel(player, id, h.q, req, remaining, displayNow) : undefined;
+      const privateKey = personal ? personal.key + ":" + (personal.arg ?? "") : undefined;
+      const privateAlpha = personal?.alpha;
+      const wide = !!personal || !!seconds;
+      const size = () => mod.CreateVector(wide ? 411 : 214, 32, 0);
       const text = () =>
+        personal ? (personal.arg === undefined ? message(mod.stringkeys[personal.key]) : message(mod.stringkeys[personal.key], personal.arg)) :
         seconds
           ? message(mod.stringkeys[slTimeStrings[choice]], points, seconds)
           : message(mod.stringkeys.squad_score, points >= 0 ? points : "--");
@@ -7452,13 +7470,20 @@ class SquadScores {
         (view.player === player || mod.Equals(view.player, player)) &&
         mod.HasUIWidgetWithName(name)
       ) {
-        if (view.points !== points || view.choice !== choice || view.seconds !== seconds) {
-          if (!!view.seconds !== !!seconds) mod.SetUIWidgetSize(view.widget, size());
+        if (view.points !== points || view.choice !== choice || view.seconds !== seconds ||
+            view.privateKey !== privateKey || view.privateAlpha !== privateAlpha) {
+          if ((!!view.privateKey || !!view.seconds) !== wide) mod.SetUIWidgetSize(view.widget, size());
+          if (view.privateAlpha !== privateAlpha) {
+            mod.SetUITextAlpha(view.widget, privateAlpha ?? 1);
+            mod.SetUIWidgetBgAlpha(view.widget, 0.72 * (privateAlpha ?? 1));
+          }
           h.ui = "update";
           mod.SetUITextLabel(view.widget, text());
           view.points = points;
           view.choice = choice;
           view.seconds = seconds;
+          view.privateKey = privateKey;
+          view.privateAlpha = privateAlpha;
           ++this.sqDraw[1];
         }
       } else {
@@ -7472,7 +7497,7 @@ class SquadScores {
         h.ui = "find";
         const widget = find(name);
         if (widget == null) return;
-        view = { player, widget, points, choice, seconds };
+        view = { player, widget, points, choice, seconds, privateKey, privateAlpha };
         this.views.set(id, view);
         this.squadPendingUI.delete(id);
         ++this.sqDraw[0];
@@ -7482,11 +7507,11 @@ class SquadScores {
           mod.SetUIWidgetDepth(widget, mod.UIDepth.AboveGameUI);
           mod.SetUITextSize(widget, 19);
           mod.SetUITextColor(widget, mod.CreateVector(1, 1, 1));
-          mod.SetUITextAlpha(widget, 1);
+          mod.SetUITextAlpha(widget, privateAlpha ?? 1);
           mod.SetUITextAnchor(widget, mod.UIAnchor.Center);
           mod.SetUIWidgetBgFill(widget, mod.UIBgFill.Solid);
           mod.SetUIWidgetBgColor(widget, BLACK());
-          mod.SetUIWidgetBgAlpha(widget, 0.72);
+          mod.SetUIWidgetBgAlpha(widget, 0.72 * (privateAlpha ?? 1));
         } catch {
           ++this.sqE[2];
         }
@@ -7666,7 +7691,7 @@ class SquadScores {
       balance = this.balance(q);
     return (
       Number.isSafeInteger(cost) &&
-      (cost > 0 || (REQUEST12_FREE && cost === 0)) &&
+      cost > 0 &&
       Number.isFinite(balance) &&
       balance >= cost
     );
@@ -7686,36 +7711,95 @@ type SQBucket = {
   last?: string;
 };
 
-// Released support: smoke and artillery only.
+// ---- 分隊支援（共通） ----
+
+// 調整用: 分隊支援の消費ポイント
 const SUPPORT_COST_PT = {
+  supply: 1000, // 弾薬補給
+  apc: 3500, // 装甲輸送車
+  jb2: 10000, // JB-2ロケット
   smoke: 1500, // 煙幕
-  recon: 2500, // 偵察
   artillery: 5000 // 砲撃
 } as const;
-const slOptions = ["sr_art", "sr_smoke"];
-const slNames = ["artillery", "smoke"];
-const slReadyStrings = slOptions.map((k) => k + "_ready"),
-  slTimeStrings = [...slOptions.map((k) => k + "_time"), "sr_dense_time", "sr_impact_time"];
-const slCancelId = slOptions.length,
-  slMenuOrder = [1, 0, slCancelId];
+
+// ---- 分隊支援（弾薬補給） ----
+
+// 調整用: 弾薬補給(投下から消滅まで、その場にいる味方の弾薬を補給)
+const SUPPLY = {
+  delay: 6, // 要請から着地までの秒数
+  fall: 3, // そのうち箱が落ちてくる演出の秒数
+  height: 60, // 落下開始の高さ(m)
+  life: 90, // 箱が残る秒数
+  radius: 6, // 補給できる距離(m)
+  cooldown: 20 // 同じ人が次に補給を受けられるまでの秒数
+};
+
+// ---- 分隊支援（装甲輸送車） ----
+
+// 調整用: 装甲輸送車。types は上から順に試し、そのマップで出せない車両なら次へ進む
+const APC = {
+  delay: 8, // 要請から投下までの秒数
+  types: [mod.VehicleList.Marauder, mod.VehicleList.Vector, mod.VehicleList.Flyer60],
+  lift: 3, // 地面からの出現高さ(m)
+  perTeam: 2, // 1陣営が同時に持てる台数
+  verifySeconds: 2, // 車両が出たかを確認する秒数
+  abandonSeconds: 90, // 放置と見なすまでの秒数
+  abandonRadius: 60 // この距離に人がいれば放置と見なさない(m)
+};
+
+// ---- 分隊支援（JB-2 ロケット） ----
+
+// 調整用: JB-2ロケット。敵だけにダメージが入る(味方・自分・味方車両は0)
+const JB2 = {
+  delay: 10, // 要請から着弾までの秒数
+  damage: 300, // 中心部で敵兵が受けるダメージ(兵士の体力は通常100)
+  edgeDamage: 40, // 範囲の端で敵兵が受けるダメージ
+  vehicleDamage: 1500, // 中心部で敵車両が受けるダメージ
+  vehicleEdgeDamage: 300, // 範囲の端で敵車両が受けるダメージ
+  core: 10, // ダメージが減らない中心部の半径(m)
+  radius: 25, // ダメージが届く半径(m)。core より大きくする
+  flight: 4, // 飛んでくる演出の秒数
+  distance: 350, // 飛んでくる水平距離(m)
+  height: 250, // 飛んでくる高さ(m)
+  audible: 250, // 飛来音が聞こえる距離(m)
+  fxScale: 4 // 爆発の見た目の大きさ
+};
+// ---- 分隊支援（煙幕・砲撃） ----
+// 煙幕：要請から着弾までの秒数と、発射の間隔（秒）
 const SM_DELAY = 8,
   SM_GAP = 1;
+// slOptions が支援の種類です。番号（choice）は 0 砲撃、1 煙幕、2 弾薬補給、3 装甲輸送車、4 JB-2。
+// 支援を増やすときは、slOptions・slNames・slMenuOrder・slPrices と strings.json に追加します。
+// ============================================================
+
+const SL_SUPPLY = 2,
+  SL_APC = 3,
+  SL_JB2 = 4;
+
+const slOptions = ["sr_art", "sr_smoke", "sr_supply", "sr_apc", "sr_jb2"];
+const slNames = ["artillery", "smoke", "supply", "apc", "jb2"];
+
+const slReadyStrings = slOptions.map((k) => k + "_ready"),
+  slTimeStrings = [...slOptions.map((k) => k + "_time"), "sr_dense_time", "sr_impact_time"];
+
+const slCancelId = slOptions.length,
+  slMenuOrder = [SL_SUPPLY, 1, SL_APC, 0, SL_JB2, slCancelId];
+
+function slDelay(c: number) {
+  return c === SL_SUPPLY ? SUPPLY.delay : c === SL_APC ? APC.delay : c === SL_JB2 ? JB2.delay : c === 1 ? SM_DELAY : ART.delay;
+}
 function slSmoke(c: number) {
   return c === 1;
 }
+
 function slProhibited(c: number): boolean {
-  return (c === 0 || slSmoke(c)) && mod.IsCurrentMap(mod.Maps.Subsurface) === true;
+  return (c === 0 || slSmoke(c) || c === SL_APC || c === SL_JB2) && mod.IsCurrentMap(mod.Maps.Subsurface) === true;
 }
-const REQUEST12_FREE = false;
-const slPrices = slOptions.map((_, c) =>
-  REQUEST12_FREE
-    ? 0
-    : c === 0
-      ? SUPPORT_COST_PT.artillery
-      : c === 2
-        ? SUPPORT_COST_PT.recon
-        : SUPPORT_COST_PT.smoke
-);
+
+const slPrices = [
+  SUPPORT_COST_PT.artillery, SUPPORT_COST_PT.smoke, SUPPORT_COST_PT.supply,
+  SUPPORT_COST_PT.apc, SUPPORT_COST_PT.jb2
+];
 type SMPlan = {
   acceptedAt: number;
   burstAt?: number;
@@ -7750,6 +7834,8 @@ type SLState = {
   life: ScoreLife;
   epoch: number;
   menu: string;
+  menuPress?: string;
+  openOnRelease?: boolean;
   until: number;
   aim: boolean;
   fire: boolean;
@@ -7769,6 +7855,8 @@ type SLRay = {
   aim: mod.Vector;
 };
 type SLRequest = {
+  giver81?: K81Source;
+  drop?: DropPlan;
   art?: ArtPlan;
   sm?: SMPlan;
   cost: number;
@@ -7789,6 +7877,88 @@ const SL_RAY_TIMEOUT = 5,
 const slReserved = new Map<string, SLRay>(),
   slBusy = new Map<string, SLRequest>(),
   slAccepted = new Set<SLRequest>();
+// Private after-action display for the squad leader who requested artillery.
+type G81Label = { key: string; arg?: number; alpha: number };
+type G81Done = { req: SLRequest; at: number; nextDraw: number };
+// Display-only conservative tally of existing positive event receipts.
+// This is a correlation of the existing notifications, not a proof of engine causation.
+// Never count a change in personal or squad points, or use a numeric ID alone.
+function g81CompletionLabel(age: number, confirmedTotal?: number): G81Label | undefined {
+  if (!Number.isFinite(age) || age < 0 || age >= 3) return;
+  const alpha = Math.min(1, Math.ceil((3 - age) * 5) / 15);
+  if (Number.isSafeInteger(confirmedTotal) && confirmedTotal! > 0) {
+    return confirmedTotal === 1
+      ? { key: "g81_done_one", alpha }
+      : { key: "g81_done_many", arg: confirmedTotal, alpha };
+  }
+  return { key: "g81_done", alpha };
+}
+const g81Done = new Map<number, G81Done>();
+type G81Evidence = { req: SLRequest; life: ScoreLife; trace: object; at: number };
+type G81Receipt = { trace: object; stage: "damaged" | "died" | "earned" | "ambiguous" };
+const g81Receipts = new WeakMap<SLRequest, Map<ScoreLife, G81Receipt>>();
+function g81ReceiptCount(req: SLRequest): number {
+  let count = 0;
+  for (const receipt of g81Receipts.get(req)?.values() ?? []) if (receipt.stage === "earned") ++count;
+  return count;
+}
+function g81RecordEvent(kind: string, t: number, facts: G81Evidence[]) {
+  try {
+    if (!Number.isFinite(t) || !facts.length ||
+        (kind !== "damaged" && kind !== "died" && kind !== "earned")) return;
+    for (const fact of facts) {
+      if (fact.req.epoch !== initialEpoch || !Number.isFinite(fact.at) || t < fact.at) continue;
+      let byLife = g81Receipts.get(fact.req);
+      const old = byLife?.get(fact.life);
+      if (old?.stage === "earned" || old?.stage === "ambiguous") continue;
+      // A new receipt begins only with the immediately corresponding existing
+      // damage notification; never guess from an earned notification alone.
+      if (!old && (kind !== "damaged" || t !== fact.at)) continue;
+      if (!byLife) {
+        byLife = new Map();
+        g81Receipts.set(fact.req, byLife);
+      }
+      if (facts.length !== 1 || (old && old.trace !== fact.trace)) {
+        byLife.set(fact.life, { trace: fact.trace, stage: "ambiguous" });
+        continue;
+      }
+      if (!old) byLife.set(fact.life, { trace: fact.trace, stage: "damaged" });
+      else if (kind === "died" && old.stage === "damaged" && t === fact.at) old.stage = "died";
+      else if (kind === "earned" && old.stage === "died") old.stage = "earned";
+      // Delayed earned is accepted only for a previously paired death of the
+      // same life and trace, still in the existing observer's eligible window.
+    }
+  } catch {}
+}
+function g81OwnsDisplay(req: SLRequest, p: mod.Player, id: number, q: string | null): boolean {
+  const g = req.giver81;
+  return !!g && req.choice === 0 && !!req.art && req.epoch === initialEpoch &&
+    req.q === q && g.id === id && rosterOwners.get(id) === g.owner &&
+    !squadScores.squadDeparted.has(id) && !roundFinishing && squadScores.live &&
+    slSame(g.p, p);
+}
+function g81PersonalLabel(p: mod.Player, id: number, q: string | null, req: SLRequest | undefined,
+  remaining: number, now: number): G81Label | undefined {
+  try {
+    if (!Number.isFinite(now)) return;
+    if (req) {
+      if (!g81OwnsDisplay(req, p, id, q)) return;
+      return req.art!.index > 0 || remaining <= 0
+        ? { key: "g81_active", alpha: 1 }
+        : { key: "g81_wait", arg: Math.min(ART.delay, remaining), alpha: 1 };
+    }
+    const done = g81Done.get(id);
+    if (done && g81OwnsDisplay(done.req, p, id, q)) return g81CompletionLabel(now - done.at, g81ReceiptCount(done.req));
+  } catch {}
+}
+function g81NoteComplete(req: SLRequest, t: number) {
+  try {
+    const g = req.giver81;
+    if (!g || !req.art || req.art.index <= 0 || req.art.index !== req.art.spots.length ||
+        !Number.isFinite(t) || !g81OwnsDisplay(req, g.p, g.id, req.q)) return;
+    g81Done.set(g.id, { req, at: t, nextDraw: t + 0.2 });
+  } catch {}
+}
 const slUnlock = new Map<number, mod.Player>(),
   slTrash = new Set<string>();
 let slSeq = 0,
@@ -7842,13 +8012,14 @@ function slNotice(p: mod.Player, k: string) {
   miniNote(p, k);
 }
 function smStageDue(req: SLRequest, t: number) {
-  return t + (req.sm || req.art ? 0.001 : 0) >= req.due; // tolerate game clock float rounding at both stages
+  return t + (req.sm || req.art || req.drop ? 0.001 : 0) >= req.due; // tolerate game clock float rounding at both stages
 }
 function slVacant(occupied: Set<string>) {
   for (const q of slBusy.keys()) if (!occupied.has(q)) slBusy.delete(q);
   for (const [id, o] of slOps) if (!occupied.has(o.q)) slEndOp(id, "empty");
 }
 function slLeave(id: number) {
+  g81Done.delete(id);
   artHide(id);
   openingJoins.delete(id);
   miniClear(id);
@@ -7861,6 +8032,8 @@ function slLeave(id: number) {
   slDraining.delete(id);
 }
 function slReset() {
+  dropReset();
+  g81Done.clear();
   artAlertReset();
   for (const id of miniNotes.keys()) miniClear(id);
   areaReset();
@@ -7884,11 +8057,12 @@ function slReset() {
 function slTick(t: number) {
   if (squadScores.live) invFast(t);
   if (!squadScores.live || !Number.isFinite(t)) return;
+  dropFly(t);
   if (slDraining.size) for (const id of slDraining.keys()) slBlocked(id, t);
   if (t < slNext) {
     let due = false;
     for (const r of slAccepted)
-      if ((r.sm || r.art) && smStageDue(r, t)) {
+      if ((r.sm || r.art || r.drop) && smStageDue(r, t)) {
         due = true;
         break;
       }
@@ -7899,9 +8073,18 @@ function slTick(t: number) {
     for (const [id, p] of slUnlock) slFree(id, p);
     for (const name of slTrash) slClear(name);
     for (const [id, note] of miniNotes) if (t >= note.until) miniClear(id);
+    for (const [id, done] of g81Done) {
+      const current = done.req.epoch === initialEpoch && rosterOwners.get(id) === done.req.giver81?.owner;
+      const expired = t < done.at || t >= done.at + 3;
+      if (!current || expired) g81Done.delete(id);
+      if (current && (expired || t >= done.nextDraw)) {
+        done.nextDraw = t + 0.2;
+        slRefreshMember(id, done.req.q);
+      }
+    }
     smTick(t);
     artTick(t);
-    for (const req of slAccepted)
+      for (const req of slAccepted)
       if (smStageDue(req, t) || req.epoch !== initialEpoch) {
         if (req.epoch === initialEpoch && req.art && !artStep(req, t)) {
           if (slBusy.get(req.q) === req) slRefreshScore(req.q);
@@ -7914,17 +8097,22 @@ function slTick(t: number) {
         }
         slAccepted.delete(req);
         if (req.art) artAlertEnd(req);
+        if (req.epoch !== initialEpoch) dropClean(req);
         if (req.epoch === initialEpoch) {
           if (req.sm) smDispatch(req, t);
+          else if (req.drop) dropArrive(req, t);
           else if (!req.art)
             slLog("complete", { q: req.q, n: req.serial, c: req.choice, cost: req.cost, effect: false });
         }
         if (slBusy.get(req.q) === req) {
+          g81NoteComplete(req, t);
           slBusy.delete(req.q);
           slRefreshScore(req.q);
         }
       }
     for (const req of slAccepted) if (req.art && req.epoch === initialEpoch) artProbe(req, t);
+    for (const req of slAccepted) if (req.drop && req.epoch === initialEpoch) dropProbe(req, t);
+    dropTick(t);
     artAlertTick(t);
     areaTick(t);
     const scan = slCheck !== Math.floor(t);
@@ -8027,6 +8215,7 @@ function slFree(id: number, p: mod.Player) {
   }
 }
 function slClose(o: SLState) {
+  o.menuPress = undefined;
   if (o.menu) {
     const name = o.menu;
     o.menu = "";
@@ -8043,6 +8232,7 @@ function slHide(o: SLState) {
   }
 }
 function slCancel(o: SLState) {
+  o.openOnRelease = false;
   o.quote = undefined;
   slClose(o);
   slHide(o);
@@ -8052,7 +8242,7 @@ function slFundsLabel(balance: number) {
   return mod.Message(mod.stringkeys.sr_trial, balance);
 }
 function slPriceLabel(c: number, balance: number) {
-  if (slProhibited(c)) return mod.Message(c === 0 ? mod.stringkeys.sr_art : mod.stringkeys.sr_smoke);
+  if (slProhibited(c)) return mod.Message(mod.stringkeys[slOptions[c]]);
   const cost = slPrices[c],
     short = cost - balance;
   return short > 0
@@ -8087,7 +8277,7 @@ function slMenu(o: SLState) {
     mod.AddUIContainer(
       name,
       slVec(0, 0),
-      slVec(520, 300),
+      slVec(520, 98 + 52 * slMenuOrder.length),
       a.Center,
       mod.GetUIRoot(),
       true,
@@ -8161,6 +8351,7 @@ function slMenu(o: SLState) {
         d,
         p
       );
+      mod.EnableUIButtonEvent(mod.FindUIWidgetWithName(b), mod.UIButtonEvent.ButtonDown, true);
       mod.EnableUIButtonEvent(mod.FindUIWidgetWithName(b), mod.UIButtonEvent.ButtonUp, true);
       label(
         "_text" + i,
@@ -8248,11 +8439,13 @@ function slDot(o: SLState, t: number) {
   }
 }
 function slRefreshScore(q: string) {
-  for (const [id, key] of squadScores.members)
+  for (const [id, key] of squadScores.members) if (key === q) slRefreshMember(id, q);
+}
+function slRefreshMember(id: number, q: string) {
     try {
-      if (key !== q || squadScores.squadDeparted.has(id)) continue;
+      if (squadScores.members.get(id) !== q || squadScores.squadDeparted.has(id)) return;
       const p = squadScores.squadOwners.get(id);
-      if (!p || !mod.IsPlayerValid(p) || squadScores.sqWho(p, id) !== 0) continue;
+      if (!p || !mod.IsPlayerValid(p) || squadScores.sqWho(p, id) !== 0) return;
       const probe: SQProbe = { s: "", a: "-" },
         live = squadScores.readKey(p, probe);
       squadScores.displaySquadScore(p, id, {
@@ -8615,12 +8808,13 @@ function slCommit(ray: SLRay, xyz: number[], t: number) {
     slBusy.has(q) ||
     slReserved.has(q) ||
     squadScores.wallet(q) !== wallet ||
-    !squadScores.canPay(q, c)
+    !squadScores.canPay(q, c) ||
+    (c === SL_APC && apcCount(o.side) >= APC.perTeam)
   ) {
     slLog("failed", { q, n, c, cost, balance: squadScores.balance(q), stage: "accept" });
     return false;
   }
-  const delay = slSmoke(c) ? SM_DELAY : ART.delay;
+  const delay = slDelay(c);
   const req: SLRequest = {
     cost,
     serial: n,
@@ -8632,8 +8826,12 @@ function slCommit(ray: SLRay, xyz: number[], t: number) {
     seconds: delay,
     point: xyz
   };
-  if (c === 0) req.art = artBegin(xyz, t);
+  if (c === 0) {
+    req.art = artBegin(xyz,t);
+    if (!k81Attach(req,o)) { slLog("art_k81_rejected",{n,q}); return false; }
+  }
   if (slSmoke(c)) req.sm = smBegin(o, wallet, xyz, t);
+  if (c >= SL_SUPPLY) req.drop = dropBegin(o, ray, xyz, t);
   const at = xyz.map((x) => Math.round(x * 100) / 100),
     ledger = squadScores.sqBucket(q),
     before = wallet.points,
@@ -8657,8 +8855,10 @@ function slCommit(ray: SLRay, xyz: number[], t: number) {
     return false;
   }
   slLog("accepted", { q, n, c, variant: slNames[c], team: req.side, at, cost, before, after, due: req.due });
+  if (req.giver81) slLog("art_k81_owner",{n,q,giver:req.giver81.id,cost,before,after:wallet.points});
   smAccepted(req, ray);
   if (req.art) artAlertStart(req);
+  if (req.drop) dropAccepted(req);
   return true;
 }
 function slStartRay(o: SLState, t: number) {
@@ -8760,20 +8960,14 @@ function slAimStart(p: mod.Player) {
   let o: SLState | undefined;
   try {
     o = slInput(p);
-    if (!o || o.aim) return;
+    if (!o || o.menu || o.aim) return;
     o.aim = true;
-    if (o.menu) {
-      slCancel(o);
-      slLog("cancel", { q: o.q });
-      return;
-    }
-    if (slBlocked(o.id, slNow())) {
-      slNotice(p, "sr_expired");
-      return;
-    }
-    if (slUnlock.has(o.id) || slBusy.has(o.q) || slReserved.has(o.q)) return;
+    // Right click dismisses only unaccepted UI state. Accepted requests are untouched.
+    const pending = slRays.get(o.id);
+    if (!o.menu && o.pick < 0 && !o.openOnRelease && (!pending || pending.op !== o)) return;
+    if (pending?.op === o) slAbandon(pending, "ui_cancel");
     slCancel(o);
-    slMenu(o);
+    slLog("cancel", { q: o.q });
   } catch {
     if (o) slCancel(o);
   }
@@ -8782,20 +8976,52 @@ function slStop(p: mod.Player, aim: boolean) {
   try {
     const o = slOps.get(mod.GetObjId(p));
     if (!o || !slSame(p, o.p)) return;
-    if (aim) o.aim = false;
-    else o.fire = false;
+    if (aim) {
+      o.aim = false;
+      return;
+    }
+    const open = o.fire && o.openOnRelease === true;
+    o.fire = false;
+    o.openOnRelease = false;
+    // Open on the release of a complete click, not while the opening mouse button is held.
+    if (!open || o.menu || o.pick >= 0 || o.aim || slInput(p) !== o) return;
+    if (slBlocked(o.id, slNow())) {
+      slNotice(p, "sr_expired");
+      return;
+    }
+    if (slUnlock.has(o.id) || slBusy.has(o.q) || slReserved.has(o.q)) return;
+    slCancel(o);
+    slMenu(o);
   } catch {}
 }
 function slButton(p: mod.Player, b: mod.UIWidget, e: mod.UIButtonEvent) {
   let o: SLState | undefined;
   try {
-    if (!mod.Equals(e, mod.UIButtonEvent.ButtonUp)) return;
+    const down = mod.Equals(e, mod.UIButtonEvent.ButtonDown);
+    const up = mod.Equals(e, mod.UIButtonEvent.ButtonUp);
+    if (!down && !up) return;
     o = slInput(p);
     if (!o?.menu) return;
     const name = mod.GetUIWidgetName(b);
     let choice = -1;
     for (const i of slMenuOrder) if (name === o.menu + "_" + i) choice = i;
     if (choice < 0) return;
+    if (down) {
+      o.menuPress = name;
+      return;
+    }
+    // A release without a matching press on this exact current menu is not a selection.
+    const pressed = o.menuPress;
+    o.menuPress = undefined;
+    if (pressed !== name && choice !== slCancelId) return;
+    o.openOnRelease = false;
+    // ButtonUp is a UI event. It alone cannot release a held gadget trigger.
+    // If input focus ate FireStop, only an explicit released state may clear the latch.
+    if (o.fire) {
+      try {
+        if (mod.GetSoldierState(p, mod.SoldierStateBool.IsFiring) === false) o.fire = false;
+      } catch {}
+    }
     const t = slNow();
     if (choice < slCancelId && Number.isFinite(t) && t < o.until && !squadScores.canPay(o.q, choice)) {
       slLog("short", {
@@ -8820,7 +9046,11 @@ function slButton(p: mod.Player, b: mod.UIWidget, e: mod.UIButtonEvent) {
       slLog("cancel", { q: o.q });
       return;
     }
-    o.quote = squadScores.wallet(o.q, REQUEST12_FREE && slPrices[choice] === 0);
+    if (choice === SL_APC && apcCount(o.side) >= APC.perTeam) {
+      slNotice(p, "sr_apc_limit");
+      return;
+    }
+    o.quote = squadScores.wallet(o.q);
     o.pick = choice;
     o.ready = t + 0.5;
     slLog("select", { q: o.q, c: choice, cost: slPrices[choice], balance: squadScores.balance(o.q) });
@@ -8835,7 +9065,11 @@ function slFireStart(p: mod.Player) {
     o = slInput(p);
     if (!o || o.fire) return;
     o.fire = true;
-    if (o.menu || o.pick < 0) return;
+    if (o.menu) return;
+    if (o.pick < 0) {
+      o.openOnRelease = !o.aim && !slRays.has(o.id);
+      return;
+    }
     const t = slNow();
     if (
       !Number.isFinite(t) ||
@@ -9541,7 +9775,7 @@ function artRay(req: SLRequest, t: number, from: number[], to: number[], reply: 
           o.fire ||
           slBusy.get(o.q) !== req ||
           !vertical ||
-          t + 7 > req.due + (7 - req.art!.index) * ART.spacing)
+          (req.art ? t + 7 > req.due + (7 - req.art.index) * ART.spacing : t + ART.timeout > req.due))
       )
         continue;
       const m = mixSeen.get(id);
@@ -9752,6 +9986,7 @@ type Watch15 = {
 };
 const areaW = new Set<Watch15>();
 function areaReset() {
+  k81Traces.clear();
   areaW.clear();
   resetArtilleryLog();
 }
@@ -9894,30 +10129,12 @@ function areaWatch(req: SLRequest, at: number[], t: number) {
     side: req.side,
     radius: AREA15.radius,
     impulse: AREA15.impulse,
-    damage: AREA15.damage,
+    damage: 0, playerDamage: AREA15.damage,
     players: w.players.map((x) => x.row),
     vehicles: w.vehicles.map((x) => x.row),
     total,
     vehRead
   });
-  const from = [at[0], at[1] + 0.06, at[2]];
-  let probes = 0;
-  for (const a of w.players)
-    try {
-      if (!a.eye || probes >= 4) continue;
-      if (
-        artRay(req, t, from, a.eye, (result, point) =>
-          slLog("art_cover", {
-            n: w.n,
-            shell: w.shell,
-            id: a.id,
-            result,
-            pos: point ? slXYZ(point).map(smRound) : null
-          })
-        )
-      )
-        probes++;
-    } catch {}
   return w;
 }
 function areaAfter(w: Watch15, t: number, phase: string) {
@@ -9947,8 +10164,128 @@ function areaAfter(w: Watch15, t: number, phase: string) {
     slLog("art_after", { n: w.n, shell: w.shell, dt: smRound(t - w.t), phase, players, vehicles });
 }
 
+// Credit each artillery request to its registered participant,
+// not the current squad leader, a numeric ID or a particular deployment.
+type K81Source = { p: mod.Player; id: number; owner: RosterOwner };
+type K81Trace = { w: Watch15; a: AP15; t: number; inside: boolean; events: number };
+const k81Traces = new Set<K81Trace>();
+function k81Registered(id: number, p: mod.Player) {
+  try {
+    if (!Number.isSafeInteger(id) || id < 0 || !squadScores.live || roundFinishing ||
+        mod.IsPlayerValid(p) !== true || mod.GetObjId(p) !== id || activeMove(id) ||
+        pendingRosterChanges.has(id) || pendingRosterLeaves.has(id) || squadScores.squadDeparted.has(id)) return;
+    const owner = rosterOwners.get(id), member = squadScores.squadOwners.get(id);
+    if (owner && member && slSame(owner.player, p) && slSame(member, p)) return owner;
+  } catch {}
+}
+function k81Attach(req: SLRequest, o: SLState) {
+  const owner = k81Registered(o.id, o.p);
+  if (!owner || req.epoch !== initialEpoch || req.side !== o.side || !req.art ||
+      (o.side !== 1 && o.side !== 2) || squadScores.sqWho(o.p, o.id) !== 0) return false;
+  req.giver81 = { p: o.p, id: o.id, owner };
+  return true;
+}
+function k81Owner(req: SLRequest) {
+  const g = req.giver81;
+  if (!g || req.epoch !== initialEpoch || !areaAllowed(req) || k81Registered(g.id, g.p) !== g.owner ||
+      initialTeam(g.p) !== req.side || squadScores.sqWho(g.p, g.id) !== 0) return;
+  return g;
+}
+function k81Counts(req: SLRequest) {
+  try {
+    const g = k81Owner(req);
+    if (!g) return null;
+    const p = g.p;
+    return { native: mod.GetPlayerKills(p), kills: mod.GetVariable(mod.ObjectVariable(p, PlayerKillsPlayerVar)),
+      score: mod.GetVariable(mod.ObjectVariable(p, ScorePlayerVar)), squad: squadScores.balance(req.q) };
+  } catch { return null; }
+}
+function k81Tag(w: Watch15, a: AP15) {
+  return { n:w.n, shell:w.shell, giver:w.req.giver81?.id, victim:a.id };
+}
+// No award/score mutation here. The existing EarnedKill path is the sole scorer.
+function k81Observe(kind: string, victim: mod.Player, attacker: mod.Player) {
+  if (!k81Traces.size) return;
+  try {
+    const t = slNow(), id = areaId(victim), other = areaId(attacker);
+    const uiFacts: G81Evidence[] = [];
+    for (const x of k81Traces) {
+      const {w,a} = x;
+      if (x.events >= 8 || a.id !== id || !slSame(a.p, victim) ||
+          w.req.epoch !== initialEpoch || t < x.t || t - x.t > AREA15.tail) continue;
+      const g = k81Owner(w.req);
+      x.events++;
+      const matches = !!g && other === g.id && slSame(attacker,g.p);
+      const sameLife = playerScores.life(victim) === a.life;
+      slLog("art_k81_event", { ...k81Tag(w,a), kind, other, matches,
+        sameLife, inside:x.inside, dt:smRound(t-x.t),
+        counts:k81Counts(w.req) });
+      if (matches && sameLife) uiFacts.push({ req: w.req, life: a.life, trace: x, at: x.t });
+    }
+    g81RecordEvent(kind, t, uiFacts);
+  } catch {}
+}
+function k81Sweep(t: number) {
+  for (const x of k81Traces) {
+    const {w,a} = x;
+    if (t - x.t < AREA15.tail && t >= x.t && w.req.epoch === initialEpoch) continue;
+    k81Traces.delete(x);
+    slLog("art_k81_after", { ...k81Tag(w,a), events:x.events, counts:k81Counts(w.req) });
+  }
+}
+function k81Eligible(w: Watch15, a: AP15) {
+  try {
+    const {p,id,life} = a, b = mod.SoldierStateBool, giver = k81Owner(w.req);
+    if (!giver || giver.id === id || !k81Registered(id,p) || playerScores.life(p) !== life ||
+        life.held || life.death || life.spawnOOB || initialTeam(p) !== 3 - w.req.side ||
+        mod.GetSoldierState(p,b.IsAlive) !== true || mod.GetSoldierState(p,b.IsManDown) !== false ||
+        mod.GetSoldierState(p,b.IsInVehicle) !== false) return false;
+    const at = slXYZ(mod.GetSoldierState(p,mod.SoldierStateVector.GetPosition));
+    return at.every(Number.isFinite) && artDistance(at,w.at) <= AREA15.radius;
+  } catch { return false; }
+}
+function k81Fire(w: Watch15) {
+  const {req,at,t} = w;
+  if (!k81Owner(req)) { slLog("art_k81_no_owner",{n:w.n,shell:w.shell}); return; }
+  const from = [at[0], at[1]+0.06, at[2]], visited = new Set<number>();
+  for (const a of w.players) {
+    try {
+      const end = a.eye;
+      if (!end || visited.has(a.id) || !k81Eligible(w,a)) continue;
+      visited.add(a.id);
+      let resolved = false;
+      const tag = k81Tag(w,a);
+      const queued = artRay(req,t,from,end,(state) => {
+        if (resolved) return;
+        resolved = true;
+        slLog("art_k81_cover", { ...tag, state });
+        if (state !== "miss") return; // Terrain, obstacles, vehicles, timeouts and unknowns block the hit.
+        const now = slNow(), g = k81Owner(req);
+        if (!g || !areaW.has(w) || !Number.isFinite(now) || now < t || now - t >= ART.timeout ||
+            !k81Eligible(w,a)) { slLog("art_k81_skip",{ ...tag, reason:"stale" }); return; }
+        const eye = slXYZ(mod.GetSoldierState(a.p,mod.SoldierStateVector.EyePosition));
+        if (!eye.every(Number.isFinite) || artDistance(eye,end) > 0.9) {
+          slLog("art_k81_skip",{ ...tag, reason:"moved" }); return;
+        }
+        const x: K81Trace = {w,a,t:now,inside:true,events:0};
+        k81Traces.add(x);
+        slLog("art_k81_before",{ ...tag, counts:k81Counts(req), hp:areaHp(a.p) });
+        try {
+          if (k81Owner(req) !== g || !k81Eligible(w,a)) {
+            k81Traces.delete(x); slLog("art_k81_skip",{ ...tag,reason:"changed" }); return;
+          }
+          mod.DealDamage(a.p,AREA15.damage,g.p);
+          slLog("art_k81_return",{ ...tag,counts:k81Counts(req) });
+        } catch { slLog("art_k81_error",tag); }
+        finally { x.inside = false; }
+      });
+      if (!queued) slLog("art_k81_skip",{ ...tag, reason:"no_ray" });
+    } catch { slLog("art_k81_error",k81Tag(w,a)); }
+  }
+}
+
 function areaCall(req: SLRequest, at: number[], t: number) {
-  if (!areaAllowed(req)) return { area: "prohibited_or_unavailable" };
+  if (!areaAllowed(req) || !k81Owner(req)) return { area: "prohibited_or_unavailable" };
   let w: Watch15 | undefined;
   try {
     w = areaWatch(req, at, t);
@@ -9958,7 +10295,9 @@ function areaCall(req: SLRequest, at: number[], t: number) {
   let area = "error";
   try {
     if (w) w.sync = true;
-    mod.ApplyAreaImpulseAndDamage(slVec(at[0], at[1], at[2]), AREA15.radius, AREA15.impulse, AREA15.damage);
+    // Keep the existing impulse. Player damage is issued once after checking cover.
+    mod.ApplyAreaImpulseAndDamage(slVec(at[0], at[1], at[2]), AREA15.radius, AREA15.impulse, 0);
+    if (w) k81Fire(w);
     req.art!.calls++;
     area = "issued";
   } catch {
@@ -10043,6 +10382,7 @@ function areaVehicleEvent(v: mod.Vehicle, kind: string) {
   } catch {}
 }
 function areaTick(t: number) {
+  k81Sweep(t);
   try {
     for (const w of areaW) {
       if (t <= w.t) continue;
@@ -10250,3 +10590,484 @@ function artAlertReset() {
   for (const id of artBadges.keys()) artHide(id);
   for (let i = 0; i < 2; i++) for (const obj of artTrash.keys()) artDispose(obj);
 }
+
+function refillPlayerAmmo(player: mod.Player, current: () => boolean = () => true) {
+    let returned = 0, thrown = 0;
+    for (const slot of AMMO_MAG_REFILL_SLOTS) {
+      // A confirmed leave/round reset or replacement may invalidate this claim.
+      if (!current()) return 0;
+      // The squad terminal replaces GadgetTwo with an unlimited-use item.
+      // A native request on that slot can log SetAmmoRequest and still return.
+      if (slot === mod.InventorySlots.GadgetTwo) {
+        let terminal: boolean | undefined;
+        try { terminal = mod.HasEquipment(player, mod.Gadgets.Misc_PortalGadget); }
+        catch { terminal = undefined; }
+        if (!current()) return 0;
+        if (terminal !== false) {
+          if (terminal !== true) {
+            try { console.log("[AMMO62] terminal_unknown skip=GadgetTwo"); } catch {}
+          }
+          continue;
+        }
+      }
+      try {
+        mod.SetInventoryMagazineAmmo(player, slot, AMMO_DIRECT_REFILL_AMOUNT);
+        returned++;
+      } catch {
+        thrown++;
+      }
+    }
+    if (thrown) { try { console.log("[AMMO55] returned=" + returned + " thrown=" + thrown + " effect=unverified"); } catch {} }
+    if (!current()) return 0;
+    return returned;
+}
+// ============================================================
+// SupportDrop.ts : 分隊支援：投下物の共通部分（落下地点の確認・演出・払い戻し）
+//
+// 弾薬補給・装甲輸送車・JB-2 の3つが使います。
+// ============================================================
+
+type DropFx = { raw: mod.Object; fx?: mod.VFX; until: number };
+
+type DropPlan = {
+  by: { p: mod.Player; id: number; owner?: RosterOwner };
+  wallet: SquadAccount;
+  from: number[]; // where the squad leader stood, used for the approach direction
+  at: number[];   // current best landing point
+  status: "new" | "waiting" | "ready" | "roof";
+  floor?: boolean; // second probe below a roof
+  tries: number;
+  next: number;
+  icon?: mod.WorldIcon;
+  mover?: DropFx;
+  sound?: mod.SFX;
+};
+
+type SupplyCrate = { at: number[]; side: number; epoch: number; q: string; until: number; next: number; objs: DropFx[]; icon?: mod.WorldIcon };
+
+type ApcJob = {
+  req: SLRequest; at: number[]; side: number; epoch: number; type: number; next: number;
+  forced: boolean; before: Set<number>; spawner?: mod.VehicleSpawner; raw?: mod.Object;
+  vehicle?: mod.Vehicle; id?: number;
+};
+
+const dropFxLive = new Set<DropFx>(),
+  supplyCrates = new Set<SupplyCrate>(),
+  apcJobs = new Set<ApcJob>(),
+  supplyUsed = new Map<number, number>();
+
+let apcCheck = 0;
+
+function dropBegin(o: SLState, ray: SLRay, xyz: number[], t: number): DropPlan {
+  return { by: { p: o.p, id: o.id, owner: rosterOwners.get(o.id) }, wallet: ray.wallet, from: slXYZ(ray.start), at: xyz, status: "new", tries: 0, next: t };
+}
+
+function dropFinite(v: number[]) { return v.length === 3 && v.every(Number.isFinite); }
+
+function dropObject(prefab: mod.RuntimeSpawn_Common, at: number[], yaw = 0, scale = 1): mod.Object | undefined {
+  try {
+    const raw = mod.SpawnObject(prefab, slVec(at[0], at[1], at[2]), slVec(0, yaw), slVec(scale, scale, scale));
+    if (raw != null && raw !== false && raw !== -1) return raw as mod.Object;
+  } catch {}
+  return;
+}
+
+function dropVfx(prefab: mod.RuntimeSpawn_Common, at: number[], until: number, scale = 1): DropFx | undefined {
+  const raw = dropObject(prefab, at);
+  if (raw === undefined) return;
+  const item: DropFx = { raw, until };
+  dropFxLive.add(item);
+  try {
+    const fx = typeof raw === "number" ? mod.GetVFX(raw) : (raw as unknown as mod.VFX);
+    item.fx = fx;
+    if (typeof raw === "number") item.raw = fx as unknown as mod.Object;
+    if (scale !== 1) try { mod.SetVFXScale(fx, scale); } catch {}
+    mod.EnableVFX(fx, true);
+  } catch {}
+  return item;
+}
+
+function dropFree(item?: DropFx) {
+  if (!item) return;
+  dropFxLive.delete(item);
+  if (item.fx != null) try { mod.EnableVFX(item.fx, false); } catch {}
+  artDispose(item.raw);
+}
+
+function dropIcon(side: number, at: number[], key: string, image: mod.WorldIconImages, color: mod.Vector, lift: number) {
+  const raw = dropObject(mod.RuntimeSpawn_Common.WorldIcon, [at[0], at[1] + lift, at[2]]);
+  if (raw === undefined) return;
+  let icon: mod.WorldIcon | undefined;
+  try {
+    icon = typeof raw === "number" ? mod.GetWorldIcon(raw) : (raw as unknown as mod.WorldIcon);
+    // Set the owner first: an icon without an owner is visible to the enemy.
+    mod.EnableWorldIconImage(icon, false);
+    mod.EnableWorldIconText(icon, false);
+    mod.SetWorldIconOwner(icon, mod.GetTeam(side));
+    mod.SetWorldIconImage(icon, image);
+    mod.SetWorldIconColor(icon, color);
+    mod.SetWorldIconText(icon, mod.Message(mod.stringkeys[key]));
+    mod.EnableWorldIconImage(icon, true);
+    mod.EnableWorldIconText(icon, true);
+    return icon;
+  } catch {
+    if (icon) artDispose(icon);
+  }
+  return;
+}
+
+function dropAccepted(req: SLRequest) {
+  const d = req.drop!, w = mod.WorldIconImages;
+  const [key, image, color, lift] = req.choice === SL_SUPPLY ? ["sr_supply_marker", w.Assist, slVec(0.3, 0.9, 0.45), 1.8] as const
+    : req.choice === SL_APC ? ["sr_apc_marker", w.Triangle, slVec(0.3, 0.75, 1), 3] as const
+    : ["sr_jb2_marker", w.Explosion, slVec(1, 0.35, 0.05), 2] as const;
+  d.icon = dropIcon(req.side, d.at, key, image, color, lift);
+}
+
+function dropRefund(req: SLRequest, why: string, notice: string) {
+  const d = req.drop!;
+  let paid = 0;
+  if (req.epoch === initialEpoch && req.cost > 0 && squadScores.wallet(req.q) === d.wallet) {
+    squadScores.refund(d.wallet, squadScores.sqBucket(req.q), req.cost);
+    paid = req.cost;
+    slRefreshScore(req.q);
+  }
+  slLog("refund", { q: req.q, n: req.serial, c: req.choice, cost: paid, stage: why });
+  try { if (rosterOwners.get(d.by.id) === d.by.owner && mod.IsPlayerValid(d.by.p)) miniNote(d.by.p, notice, 4); } catch {}
+}
+
+function dropClean(req: SLRequest) {
+  const d = req.drop;
+  if (!d) return;
+  if (d.icon) artDispose(d.icon);
+  dropFree(d.mover);
+  if (d.sound) { try { mod.StopSound(d.sound); } catch {} artDispose(d.sound); }
+  d.icon = d.mover = d.sound = undefined;
+}
+
+// Find the open-sky surface above the aimed point. Shares the artillery ray pool.
+function dropProbe(req: SLRequest, t: number) {
+  const d = req.drop!;
+  if (d.status !== "new" || t < d.next || d.tries >= 4) return;
+  const aim = req.point;
+  let from = [aim[0], aim[1] + 2000, aim[2]], to = [aim[0], aim[1] - 500, aim[2]];
+  if (d.floor) {
+    // Indoors: step back from a wall toward the leader, then look for the floor.
+    const dx = d.from[0] - aim[0], dz = d.from[2] - aim[2], n = Math.hypot(dx, dz) || 1;
+    from = [aim[0] + (dx / n) * 0.6, aim[1] + 0.5, aim[2] + (dz / n) * 0.6];
+    to = [from[0], from[1] - 40, from[2]];
+  }
+  d.status = "waiting";
+  const issued = artRay(req, t, from, to, (state, point) => {
+    if (d.status !== "waiting") return;
+    const v = state === "hit" && point ? slXYZ(point) : undefined;
+    if (!v || !dropFinite(v) || Math.hypot(v[0] - from[0], v[2] - from[2]) > 0.1) {
+      d.status = "new";
+      d.next = slNow() + 0.2;
+      return;
+    }
+    if (!d.floor && v[1] > aim[1] + 2.5) {
+      if (req.choice === SL_APC) { d.status = "roof"; req.due = slNow(); return; } // refund at once
+      if (req.choice === SL_SUPPLY) { d.floor = true; d.status = "new"; d.tries = 0; return; }
+    }
+    d.at = v;
+    d.status = "ready";
+  });
+  if (issued) d.tries++;
+  else { d.status = "new"; d.next = t + 0.2; }
+}
+
+// Smooth motion of a falling crate or an incoming rocket, once per game tick.
+function dropFly(t: number) {
+  for (const req of slAccepted) {
+    const d = req.drop;
+    if (!d || req.epoch !== initialEpoch || req.choice === SL_APC) continue;
+    const jb2 = req.choice === SL_JB2, flight = jb2 ? JB2.flight : SUPPLY.fall;
+    const left = req.due - t;
+    if (left > flight || left < 0) continue;
+    try {
+      const k = left / flight, dx = d.at[0] - d.from[0], dz = d.at[2] - d.from[2], n = Math.hypot(dx, dz) || 1;
+      const pos = jb2
+        ? [d.at[0] - (dx / n) * JB2.distance * k, d.at[1] + JB2.height * k, d.at[2] - (dz / n) * JB2.distance * k]
+        : [d.at[0], d.at[1] + SUPPLY.height * k, d.at[2]];
+      if (!d.mover) {
+        if (d.sound) continue; // the model failed to spawn. Do not retry every tick
+        const c = mod.RuntimeSpawn_Common;
+        d.sound = (dropObject(jb2 ? c.SFX_Projectiles_Flybys_Large_Rocket_Missile_Trail_SimpleLoop3D
+          : c.SFX_Soldier_Parachute_Glide_SimpleLoop3D, d.at) as unknown as mod.SFX | undefined);
+        if (jb2) d.mover = dropVfx(c.FX_Missile_Javelin_Launch_SmokeTrail, pos, req.due + 2, 3);
+        else {
+          const raw = dropObject(c.CrateAmmo_01, pos);
+          if (raw !== undefined) dropFxLive.add(d.mover = { raw, until: req.due + 5 });
+        }
+        if (d.sound) {
+          if (typeof d.sound === "number") d.sound = mod.GetSFX(d.sound);
+          // Everyone hears it, the enemy too. That is the only warning they get.
+          mod.PlaySound(d.sound, 1, slVec(d.at[0], d.at[1] + 10, d.at[2]), jb2 ? JB2.audible : 60);
+        }
+      } else if (jb2) {
+        if (d.mover.fx) mod.MoveVFX(d.mover.fx, slVec(pos[0], pos[1], pos[2]), slVec(0, 0));
+      } else mod.SetObjectTransform(d.mover.raw as unknown as mod.SpatialObject,
+        mod.CreateTransform(slVec(pos[0], pos[1], pos[2]), slVec(0, 0)));
+    } catch {}
+  }
+}
+
+function dropArrive(req: SLRequest, t: number) {
+  const d = req.drop!;
+  if (d.status === "roof") dropRefund(req, "roof", "sr_apc_roof");
+  else if (req.choice === SL_SUPPLY) supplyLand(req, t);
+  else if (req.choice === SL_APC) apcBegin(req, t);
+  else jb2Hit(req, t);
+  dropClean(req);
+}
+
+function dropTick(t: number) {
+  for (const item of dropFxLive) if (t >= item.until) dropFree(item);
+  for (const c of supplyCrates) supplyStep(c, t);
+  for (const j of apcJobs) if (!j.vehicle) apcStep(j, t);
+  if (t >= apcCheck) {
+    apcCheck = t + 3;
+    for (const j of apcJobs)
+      if (j.vehicle) try { if (mod.IsValid(j.vehicle) === false) apcEnd(j); } catch {}
+  }
+}
+
+function dropReset() {
+  for (const req of slAccepted) dropClean(req);
+  for (const c of supplyCrates) supplyEnd(c);
+  for (const j of apcJobs) apcEnd(j);
+  for (const item of dropFxLive) dropFree(item);
+  supplyUsed.clear();
+  apcCheck = 0;
+}
+;
+// ============================================================
+// SupportSupply.ts : 分隊支援：弾薬補給
+//
+// 箱の近くにいる味方の弾薬を補充します。数字は Config.ts の SUPPLY。
+// ============================================================
+
+function supplyLand(req: SLRequest, t: number) {
+  const at = req.drop!.at, c = mod.RuntimeSpawn_Common, objs: DropFx[] = [];
+  for (const old of supplyCrates) if (old.q === req.q) supplyEnd(old); // one crate per squad
+  const raw = dropObject(c.CrateAmmo_01, at);
+  if (raw !== undefined) objs.push({ raw, until: Infinity });
+  const ring = dropVfx(c.FX_Gadget_SupplyCrate_Range_Indicator, at, t + SUPPLY.life);
+  if (ring) { dropFxLive.delete(ring); objs.push(ring); } // crate owns the ring, including early replacement
+  dropVfx(c.FX_Impact_SupplyDrop_Dirt, at, t + 5);
+  const icon = dropIcon(req.side, at, "sr_supply_marker", mod.WorldIconImages.Assist, slVec(0.3, 0.9, 0.45), 1.8);
+  supplyCrates.add({ at, side: req.side, epoch: req.epoch, q: req.q, until: t + SUPPLY.life, next: t, objs, icon });
+  slLog("complete", { q: req.q, n: req.serial, c: req.choice, cost: req.cost, effect: "supply", at: at.map(smRound), crate: raw !== undefined });
+}
+
+function supplyEnd(c: SupplyCrate) {
+  supplyCrates.delete(c);
+  for (const o of c.objs) dropFree(o);
+  if (c.icon) artDispose(c.icon);
+}
+
+function supplyStep(c: SupplyCrate, t: number) {
+  if (t >= c.until || c.epoch !== initialEpoch) return supplyEnd(c);
+  if (t < c.next) return;
+  c.next = t + 0.5;
+  for (const [id, p] of squadScores.squadOwners)
+    try {
+      if (t < (supplyUsed.get(id) ?? -Infinity) || squadScores.squadDeparted.has(id) || !mod.IsPlayerValid(p) ||
+          initialTeam(p) !== c.side || squadScores.sqWho(p, id) !== 0) continue;
+      const b = mod.SoldierStateBool;
+      if (mod.GetSoldierState(p, b.IsAlive) !== true || mod.GetSoldierState(p, b.IsManDown) !== false ||
+          mod.GetSoldierState(p, b.IsInVehicle) === true) continue;
+      const pos = slXYZ(mod.GetSoldierState(p, mod.SoldierStateVector.GetPosition));
+      if (!dropFinite(pos) || artDistance(pos, c.at) > SUPPLY.radius) continue;
+      const current = () => c.epoch === initialEpoch && supplyCrates.has(c) &&
+        !squadScores.squadDeparted.has(id) && squadScores.squadOwners.get(id) === p;
+      const returned = refillPlayerAmmo(p, current);
+      if (!current()) continue;
+      supplyUsed.set(id, t + (returned ? SUPPLY.cooldown : 5));
+      if (returned) miniNote(p, "sr_supply_got", 2.5);
+    } catch {}
+}
+;
+// ============================================================
+// SupportApc.ts : 分隊支援：装甲輸送車の投下
+//
+// マップで出せない車種なら次の車種を試し、全て出せなければ払い戻します。
+// 数字は Config.ts の APC。
+// ============================================================
+
+function apcCount(side: number) {
+  let n = 0;
+  for (const j of apcJobs) if (j.side === side) n++;
+  for (const r of slAccepted) if (r.choice === SL_APC && r.side === side && r.epoch === initialEpoch) n++;
+  return n;
+}
+
+function apcVehicles() {
+  const all = mod.GetAllVehicles(), list: { v: mod.Vehicle; id: number }[] = [];
+  for (const i of portalIndices(mod.CountOf(all))) {
+    const v = portalValue<mod.Vehicle>(all, i), id = areaId(v);
+    if (id !== null) list.push({ v, id });
+  }
+  return list;
+}
+
+function apcBegin(req: SLRequest, t: number) {
+  const j: ApcJob = { req, at: req.drop!.at, side: req.side, epoch: req.epoch, type: 0, next: t + 0.5, forced: false, before: new Set() };
+  apcJobs.add(j);
+  try {
+    for (const { id } of apcVehicles()) j.before.add(id);
+    const at = [j.at[0], j.at[1] + APC.lift, j.at[2]], from = req.drop!.from;
+    const raw = dropObject(mod.RuntimeSpawn_Common.VehicleSpawner, at, Math.atan2(at[0] - from[0], at[2] - from[2]));
+    if (raw === undefined) throw Error("spawner");
+    j.raw = raw;
+    j.spawner = typeof raw === "number" ? mod.GetVehicleSpawner(raw) : (raw as unknown as mod.VehicleSpawner);
+    if (typeof raw === "number") j.raw = j.spawner as unknown as mod.Object;
+    // One vehicle per call. Never let the spawner refill itself.
+    mod.SetVehicleSpawnerAutoSpawn(j.spawner, false);
+    mod.SetVehicleSpawnerVehicleType(j.spawner, APC.types[0]);
+    try {
+      mod.SetVehicleSpawnerTimeUntilAbandon(j.spawner, APC.abandonSeconds);
+      mod.SetVehicleSpawnerKeepAliveAbandonRadius(j.spawner, APC.abandonRadius);
+      mod.SetVehicleSpawnerKeepAliveSpawnerRadius(j.spawner, 0);
+      mod.SetVehicleSpawnerApplyDamageToAbandonVehicle(j.spawner, true);
+    } catch {}
+    dropVfx(mod.RuntimeSpawn_Common.FX_Impact_SupplyDrop_Dirt, j.at, t + 5, 2);
+  } catch {
+    apcFail(j, "spawner");
+  }
+}
+
+function apcFail(j: ApcJob, why: string) {
+  apcEnd(j);
+  dropRefund(j.req, "apc_" + why, "sr_apc_failed");
+}
+
+function apcEnd(j: ApcJob) {
+  apcJobs.delete(j);
+  if (j.raw) artDispose(j.raw);
+  j.raw = undefined;
+}
+
+// The SDK reports nothing from the spawn call, so look for a new vehicle at the
+// drop point. If none appears (type not available on this map), try the next type.
+function apcStep(j: ApcJob, t: number) {
+  if (j.epoch !== initialEpoch) return apcEnd(j);
+  try {
+    for (const { v, id } of apcVehicles()) {
+      if (j.before.has(id)) continue;
+      const pos = slXYZ(mod.GetVehicleState(v, mod.VehicleStateVector.VehiclePosition));
+      if (!dropFinite(pos) || artDistance(pos, j.at) > 20) continue;
+      if ([...apcJobs].some(o => o !== j && o.id === id)) continue;
+      j.vehicle = v;
+      j.id = id;
+      slLog("complete", { q: j.req.q, n: j.req.serial, c: j.req.choice, cost: j.req.cost, effect: "apc", id, type: j.type });
+      return;
+    }
+    if (t < j.next) return;
+    if (j.forced && ++j.type >= APC.types.length) return apcFail(j, "no_vehicle");
+    mod.SetVehicleSpawnerVehicleType(j.spawner!, APC.types[j.type]);
+    mod.ForceVehicleSpawnerSpawn(j.spawner!);
+    j.forced = true;
+    j.next = t + APC.verifySeconds;
+  } catch {
+    apcFail(j, "error");
+  }
+}
+
+function apcDestroyed(v: mod.Vehicle) {
+  if (!apcJobs.size) return;
+  const id = areaId(v);
+  for (const j of apcJobs) if (j.vehicle && (j.vehicle === v || (id !== null && j.id === id))) apcEnd(j);
+}
+;
+// ============================================================
+// SupportJb2.ts : 分隊支援：JB-2 ロケット
+//
+// 敵だけにダメージを与えます。威力と範囲は Config.ts の JB2。
+// ============================================================
+
+function jb2Amount(d: number, core: number, edge: number) {
+  if (!(d <= JB2.radius)) return 0;
+  if (d <= JB2.core) return core;
+  return core + ((edge - core) * (d - JB2.core)) / (JB2.radius - JB2.core);
+}
+
+// Damage is dealt to each enemy separately. ApplyAreaImpulseAndDamage cannot
+// tell teams apart, so it must never be used here.
+function jb2Hit(req: SLRequest, t: number) {
+  const d = req.drop!, at = d.at, enemy = 3 - req.side, c = mod.RuntimeSpawn_Common;
+  dropVfx(c.FX_Bomb_Mk82_AIR_Detonation, at, t + 15, JB2.fxScale);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3, r = JB2.radius * 0.5;
+    dropVfx(c.FX_ArtilleryStrike_Explosion_GS, [at[0] + r * Math.cos(a), at[1] + 0.25, at[2] + r * Math.sin(a)], t + 12, 2);
+  }
+  // Kill credit only while the caller is still on the side that called it.
+  let giver: mod.Player | undefined;
+  try { if (rosterOwners.get(d.by.id) === d.by.owner && mod.IsPlayerValid(d.by.p) && initialTeam(d.by.p) === req.side) giver = d.by.p; } catch {}
+  let players = 0, vehicles = 0, errors = 0;
+  const b = mod.SoldierStateBool, roster = mod.AllPlayers();
+  for (const i of portalIndices(mod.CountOf(roster)))
+    try {
+      const p = portalValue<mod.Player>(roster, i);
+      if (!mod.IsPlayerValid(p) || initialTeam(p) !== enemy || mod.GetSoldierState(p, b.IsAlive) !== true ||
+          mod.GetSoldierState(p, b.IsInVehicle) === true) continue;
+      const pos = slXYZ(mod.GetSoldierState(p, mod.SoldierStateVector.GetPosition));
+      const amount = dropFinite(pos) ? jb2Amount(artDistance(pos, at), JB2.damage, JB2.edgeDamage) : 0;
+      if (amount <= 0) continue;
+      if (giver) mod.DealDamage(p, amount, giver);
+      else mod.DealDamage(p, amount);
+      players++;
+    } catch { errors++; }
+  try {
+    for (const { v } of apcVehicles())
+      try {
+        const pos = slXYZ(mod.GetVehicleState(v, mod.VehicleStateVector.VehiclePosition));
+        const amount = dropFinite(pos) ? jb2Amount(artDistance(pos, at), JB2.vehicleDamage, JB2.vehicleEdgeDamage) : 0;
+        if (amount <= 0 || !jb2EnemyVehicle(v, enemy)) continue;
+        mod.DealDamage(v, amount);
+        vehicles++;
+      } catch { errors++; }
+  } catch { errors++; }
+  slLog("complete", { q: req.q, n: req.serial, c: req.choice, cost: req.cost, effect: "jb2", at: at.map(smRound), players, vehicles, errors });
+}
+
+// A stolen vehicle keeps its crew's side. Any friendly on board protects it.
+function jb2EnemyVehicle(v: mod.Vehicle, enemy: number) {
+  const riders = mod.GetAllPlayersInVehicle(v), n = mod.CountOf(riders);
+  if (!n) return mod.Equals(mod.GetVehicleTeam(v), mod.GetTeam(enemy)) === true;
+  for (const i of portalIndices(n)) if (initialTeam(portalValue<mod.Player>(riders, i)) !== enemy) return false;
+  return true;
+}
+
+/*
+MIT License
+
+Copyright (c) 2025 PlumRice
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Additional credits for TOKAI Conquest V6 (MIT)
+LabWLM — TOKAI Conquest V6 modifications and integration, 2026–2027.
+petra (GitHub: marituki) — end-of-round scoring basis, supply drop,
+armored transport, JB-2 and associated support logic, adapted by LabWLM.
+Source: https://github.com/marituki/-modified-by-petra-LabWLM-TOKAI_Conquest_V6
+Revision: e458bc6c475abcfcd15b11aecbd29625edba6136
+The original MIT notice above is retained in full.
+*/
